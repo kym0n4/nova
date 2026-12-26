@@ -62,16 +62,11 @@ async function installMod() {
   if (!settings.minecraftDir || !fs.existsSync(settings.minecraftDir)) {
     throw new Error('Сначала выбери существующую папку .minecraft в разделе «Настройки».');
   }
-  const releases = JSON.parse((await requestBuffer('https://api.github.com/repos/kym0n4/nova/releases?per_page=30', { Accept: 'application/vnd.github+json' })).toString('utf8'));
-  let asset;
-  for (const release of releases) {
-    asset = (release.assets || []).find(item => item.name === 'hova-visuals-1.21.11.jar');
-    if (asset) break;
-  }
-  if (!asset) throw new Error('Сборка для Minecraft 1.21.11 ещё не опубликована. Попробуй позже.');
+  const bundledMod = path.join(process.resourcesPath, 'hova-visuals-1.21.11.jar');
+  if (!fs.existsSync(bundledMod)) throw new Error('В установщике не найден файл мода для Minecraft 1.21.11.');
   const modsDir = path.join(settings.minecraftDir, 'mods');
   fs.mkdirSync(modsDir, { recursive: true });
-  const modJar = await requestBuffer(asset.browser_download_url);
+  const modJar = fs.readFileSync(bundledMod);
   const apiUrl = 'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.139.5+1.21.11/fabric-api-0.139.5+1.21.11.jar';
   const fabricApi = await requestBuffer(apiUrl);
   fs.writeFileSync(path.join(modsDir, 'hova-visuals-1.21.11.jar'), modJar);
