@@ -15,8 +15,35 @@
   "build": {
     "appId": "team.lineteam.hovavisuals",
     "productName": "Hova Visuals",
-    "directories": { "output": "dist" },
-    "files": ["src/**/*", "package.json"],
-    "win": { "target": "nsis", "artifactName": "Hova-Visuals-Setup-${version}.${ext}" }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "Hova-Visuals-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hova Visuals",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "displayLanguageSelector": false,
+      "installerLanguages": ["en_US", "ru_RU"],
+      "language": "Russian",
+      "menuCategory": "Hova Visuals"
+    }
   }
 }
