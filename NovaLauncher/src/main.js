@@ -3,7 +3,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const https = require('node:https');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const { pipeline } = require('node:stream/promises');
 
 let serverProcess = null;
@@ -246,6 +246,23 @@ async function resolveModloader(gameVersion, selected) {
   }
   throw new Error('Неизвестный загрузчик модов.');
 }
+function requiredJavaMajor(version) {
+  const parts = version.split('.').map(Number);
+  if (parts[1] >= 20 && (parts[1] > 20 || (parts[1] === 20 && (parts[2] || 0) >= 5))) return 21;
+  if (parts[1] >= 18) return 17;
+  if (parts[1] === 17) return 16;
+  return 8;
+}
+function findCompatibleSystemJava(version) {
+  const result = spawnSync('java', ['-version'], { encoding: 'utf8', windowsHide: true });
+  if (result.error || result.status !== 0) return null;
+  const output = String(result.stderr || result.stdout || '');
+  const match = output.match(/version "([^"]+)"/i);
+  if (!match) return null;
+  const raw = match[1];
+  const major = raw.startsWith('1.') ? Number(raw.split('.')[1]) : Number(raw.split('.')[0]);
+  return Number.isFinite(major) && major >= requiredJavaMajor(version) ? 'java' : null;
+}
 async function createOfflineGame(cfg) {
   const nickname = String(cfg.nickname || '').trim();
   const version = String(cfg.version || '').trim();
@@ -253,9 +270,15 @@ async function createOfflineGame(cfg) {
   if (!/^\d+\.\d+(?:\.\d+)?$/.test(version)) throw new Error('Выбери корректную версию Minecraft.');
   const { Instance, offlineAuth, RuntimeManager, getJavaComponent } = require('node-launcher-kit');
   const root = mcDir();
-  const runtimeManager = new RuntimeManager(path.join(root, 'java'));
-  runtimeManager.on('progress', progress => send('game:progress', { stage: 'java', progress }));
-  const javaExecutable = await runtimeManager.use(await getJavaComponent(version));
+  let javaExecutable = findCompatibleSystemJava(version);
+  if (javaExecutable) {
+    send('game:progress', { stage: 'java', message: 'Найдена подходящая Java в системе — повторная загрузка не нужна.' });
+  } else {
+    send('game:progress', { stage: 'java', message: 'Подходящая Java не найдена. Загружаем нужную версию…' });
+    const runtimeManager = new RuntimeManager(path.join(root, 'java'));
+    runtimeManager.on('progress', progress => send('game:progress', { stage: 'java', progress }));
+    javaExecutable = await runtimeManager.use(await getJavaComponent(version));
+  }
   const modloader = await resolveModloader(version, cfg.loader || 'vanilla');
   const instance = new Instance({
     version,
