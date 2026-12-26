@@ -4,25 +4,37 @@ on:
   push:
     paths:
       - 'HovaVisualsApp/**'
+      - 'HovaVisuals/fabric-1.21.11/**'
       - '.github/workflows/hova-visuals-app.yml'
   workflow_dispatch:
 
 jobs:
   build-windows:
     runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: HovaVisualsApp
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node.js
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14'
+      - name: Build Minecraft 1.21.11 mod
+        working-directory: HovaVisuals/fabric-1.21.11
+        run: gradle clean build --no-daemon
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Install dependencies
+          node-version: 22
+      - name: Install desktop dependencies
+        working-directory: HovaVisualsApp
         run: npm install
       - name: Build Windows installer
+        working-directory: HovaVisualsApp
         run: npm run dist
       - name: Upload installer
         uses: actions/upload-artifact@v4
