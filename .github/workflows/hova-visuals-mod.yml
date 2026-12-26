@@ -35,6 +35,13 @@ jobs:
           $jar = "HovaVisuals/fabric-1.20.1/build/libs/hova-visuals-0.1.0.jar"
           if (!(Test-Path $jar)) { throw "Expected mod JAR not found: $jar" }
 
+      - name: Download Fabric API dependency
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "HovaVisuals/fabric-1.20.1/deps" | Out-Null
+          Invoke-WebRequest -Uri "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.92.2+1.20.1/fabric-api-0.92.2+1.20.1.jar" -OutFile "HovaVisuals/fabric-1.20.1/deps/fabric-api-0.92.2+1.20.1.jar"
+          if (!(Test-Path "HovaVisuals/fabric-1.20.1/deps/fabric-api-0.92.2+1.20.1.jar")) { throw "Fabric API download failed" }
+
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
 
