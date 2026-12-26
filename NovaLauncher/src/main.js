@@ -204,3 +204,60 @@ ipcMain.handle('server:command', async (_e, command) => {
   // Server stdin support is added in the server process configuration in a later build.
   return {sent:false,message:'Отправка консольных команд появится в следующем обновлении.'};
 });
+
+
+// --- NovaLauncher Minecraft Java runtime (offline profile) ---
+let gameProcess = null;
+async function createOfflineGame(cfg) {
+  const nickname = String(cfg.nickname || '').trim();
+  const version = String(cfg.version || '').trim();
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(nickname)) throw new Error('Ник должен содержать 3–16 латинских букв, цифр или _.');
+  if (!/^\d+\.\d+(?:\.\d+)?$/.test(version)) throw new Error('Выбери корректную версию Minecraft.');
+  const { Instance, offlineAuth, RuntimeManager, getJavaComponent } = await import('node-launcher-kit');
+  const root = mcDir();
+  const runtimeManager = new RuntimeManager(path.join(root, 'java'));
+  runtimeManager.on('progress', progress => send('game:progress', { stage: 'java', progress }));
+  const javaComponent = await getJavaComponent(version);
+  const javaExecutable = await runtimeManager.use(javaComponent);
+  const instance = new Instance({
+    version,
+    auth: offlineAuth(nickname),
+    paths: {
+      root,
+      instance: path.join(root, 'instances', 'NovaLauncher', version)
+    },
+    javaExecutable
+  });
+  instance.on('progress', progress => send('game:progress', { stage: 'minecraft', progress }));
+  instance.on('log', (step, message) => send('game:log', { step, message: String(message) }));
+  return instance;
+}
+ipcMain.handle('game:install', async (_e, cfg) => {
+  const instance = await createOfflineGame(cfg);
+  send('game:progress', { stage: 'minecraft', message: 'Подготавливаем файлы Minecraft…' });
+  await instance.install();
+  send('game:progress', { stage: 'done', message: 'Minecraft установлен и готов к запуску.' });
+  return { installed: true, version: String(cfg.version), folder: path.join(mcDir(), 'instances', 'NovaLauncher', String(cfg.version)) };
+});
+ipcMain.handle('game:launch', async (_e, cfg) => {
+  if (gameProcess && !gameProcess.killed) throw new Error('Minecraft уже запущен.');
+  const instance = await createOfflineGame(cfg);
+  send('game:progress', { stage: 'minecraft', message: 'Проверяем и докачиваем файлы игры…' });
+  await instance.install();
+  send('game:progress', { stage: 'launch', message: 'Запускаем Minecraft Java Edition…' });
+  gameProcess = await instance.launch();
+  gameProcess.stdout?.on('data', data => send('game:log', { step: 'stdout', message: data.toString() }));
+  gameProcess.stderr?.on('data', data => send('game:log', { step: 'stderr', message: data.toString() }));
+  gameProcess.once('close', code => {
+    send('game:state', { running: false, code });
+    gameProcess = null;
+  });
+  send('game:state', { running: true });
+  return { started: true };
+});
+ipcMain.handle('game:stop', async () => {
+  if (gameProcess && !gameProcess.killed) gameProcess.kill();
+  gameProcess = null;
+  send('game:state', { running: false });
+  return { stopped: true };
+});
