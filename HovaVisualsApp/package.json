@@ -1,0 +1,22 @@
+{
+  "name": "hova-visuals",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone Hova Visuals desktop companion",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^31.0.2",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "team.lineteam.hovavisuals",
+    "productName": "Hova Visuals",
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": "nsis", "artifactName": "Hova-Visuals-Setup-${version}.${ext}" }
+  }
+}
