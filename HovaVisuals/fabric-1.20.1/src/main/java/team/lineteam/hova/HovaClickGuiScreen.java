@@ -39,17 +39,20 @@ public final class HovaClickGuiScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(hudLabel("FPS"), b -> {
             HovaHud.showFps = !HovaHud.showFps;
             status = hudStatus("FPS");
-            HovaConfig.save();\n            refresh();
+            HovaConfig.save();
+            refresh();
         }).dimensions(x, y + 108, w, 20).build());
         addDrawableChild(ButtonWidget.builder(hudLabel("Ping"), b -> {
             HovaHud.showPing = !HovaHud.showPing;
             status = hudStatus("Ping");
-            HovaConfig.save();\n            refresh();
+            HovaConfig.save();
+            refresh();
         }).dimensions(x, y + 133, w, 20).build());
         addDrawableChild(ButtonWidget.builder(hudLabel("Coordinates"), b -> {
             HovaHud.showCoordinates = !HovaHud.showCoordinates;
             status = hudStatus("Coordinates");
-            HovaConfig.save();\n            refresh();
+            HovaConfig.save();
+            refresh();
         }).dimensions(x, y + 158, w, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Close"), b -> close())
             .dimensions(x, y + 191, w, 20).build());
