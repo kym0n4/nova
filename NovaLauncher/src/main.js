@@ -208,33 +208,70 @@ ipcMain.handle('server:command', async (_e, command) => {
 
 // --- NovaLauncher Minecraft Java runtime (offline profile) ---
 let gameProcess = null;
+function getText(url) {
+  return new Promise((resolve, reject) => {
+    https.get(url, {headers:{'User-Agent':'NovaLauncher/0.5.0'}}, res => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) return getText(res.headers.location).then(resolve,reject);
+      if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode} while reading loader metadata`));
+      let data=''; res.setEncoding('utf8'); res.on('data', d => data += d); res.on('end', () => resolve(data));
+    }).on('error', reject);
+  });
+}
+async function resolveModloader(gameVersion, selected) {
+  if (!selected || selected === 'vanilla') return undefined;
+  if (selected === 'optifine' || selected === 'forgeoptifine') {
+    throw new Error('Автоматическая установка OptiFine пока не поддерживается. Vanilla, Forge, Fabric и NeoForge доступны отдельно.');
+  }
+  if (selected === 'fabric') {
+    const versions = await getJson(`https://meta.fabricmc.net/v2/versions/loader/${encodeURIComponent(gameVersion)}`);
+    const chosen = versions.find(item => item.loader?.stable) || versions[0];
+    if (!chosen?.loader?.version) throw new Error('Для этой версии Minecraft не найден Fabric Loader.');
+    return { name: 'fabric', version: chosen.loader.version };
+  }
+  if (selected === 'forge') {
+    const xml = await getText('https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml');
+    const escaped = gameVersion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const matches = [...xml.matchAll(/<version>([^<]+)<\\/version>/g)].map(m => m[1]).filter(v => v.startsWith(gameVersion + '-'));
+    const latest = matches[matches.length - 1];
+    if (!latest) throw new Error('Для этой версии Minecraft не найден Forge.');
+    return { name: 'forge', version: latest.slice(gameVersion.length + 1) };
+  }
+  if (selected === 'neoforge') {
+    const xml = await getText('https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml');
+    const parts = gameVersion.split('.');
+    const prefix = parts.length >= 3 ? `${parts[1]}.${parts[2]}.` : `${parts[1]}.`;
+    const matches = [...xml.matchAll(/<version>([^<]+)<\\/version>/g)].map(m => m[1]).filter(v => v.startsWith(prefix));
+    const latest = matches[matches.length - 1];
+    if (!latest) throw new Error('Для этой версии Minecraft не найден NeoForge.');
+    return { name: 'neoforge', version: latest };
+  }
+  throw new Error('Неизвестный загрузчик модов.');
+}
 async function createOfflineGame(cfg) {
   const nickname = String(cfg.nickname || '').trim();
   const version = String(cfg.version || '').trim();
   if (!/^[A-Za-z0-9_]{3,16}$/.test(nickname)) throw new Error('Ник должен содержать 3–16 латинских букв, цифр или _.');
-  if (!/^\d+\.\d+(?:\.\d+)?$/.test(version)) throw new Error('Выбери корректную версию Minecraft.');
+  if (!/^\\d+\\.\\d+(?:\\.\\d+)?$/.test(version)) throw new Error('Выбери корректную версию Minecraft.');
   const { Instance, offlineAuth, RuntimeManager, getJavaComponent } = await import('node-launcher-kit');
   const root = mcDir();
   const runtimeManager = new RuntimeManager(path.join(root, 'java'));
   runtimeManager.on('progress', progress => send('game:progress', { stage: 'java', progress }));
-  const javaComponent = await getJavaComponent(version);
-  const javaExecutable = await runtimeManager.use(javaComponent);
+  const javaExecutable = await runtimeManager.use(await getJavaComponent(version));
+  const modloader = await resolveModloader(version, cfg.loader || 'vanilla');
   const instance = new Instance({
     version,
     auth: offlineAuth(nickname),
-    paths: {
-      root,
-      instance: path.join(root, 'instances', 'NovaLauncher', version)
-    },
-    javaExecutable
+    paths: { root, instance: path.join(root, 'instances', 'NovaLauncher', modloader ? `${version}-${modloader.name}-${modloader.version}` : version) },
+    javaExecutable,
+    ...(modloader ? { modloader } : {})
   });
-  instance.on('progress', progress => send('game:progress', { stage: 'minecraft', progress }));
+  instance.on('progress', (type, done, total, doneSize, totalSize) => send('game:progress', { stage: type, done, total, doneSize, totalSize }));
   instance.on('log', (step, message) => send('game:log', { step, message: String(message) }));
   return instance;
 }
 ipcMain.handle('game:install', async (_e, cfg) => {
   const instance = await createOfflineGame(cfg);
-  send('game:progress', { stage: 'minecraft', message: 'Подготавливаем файлы Minecraft…' });
+  send('game:progress', { stage: 'install', message: 'Подготавливаем файлы Minecraft…' });
   await instance.install();
   send('game:progress', { stage: 'done', message: 'Minecraft установлен и готов к запуску.' });
   return { installed: true, version: String(cfg.version), folder: path.join(mcDir(), 'instances', 'NovaLauncher', String(cfg.version)) };
@@ -242,7 +279,7 @@ ipcMain.handle('game:install', async (_e, cfg) => {
 ipcMain.handle('game:launch', async (_e, cfg) => {
   if (gameProcess && !gameProcess.killed) throw new Error('Minecraft уже запущен.');
   const instance = await createOfflineGame(cfg);
-  send('game:progress', { stage: 'minecraft', message: 'Проверяем и докачиваем файлы игры…' });
+  send('game:progress', { stage: 'install', message: 'Проверяем и докачиваем файлы игры…' });
   await instance.install();
   send('game:progress', { stage: 'launch', message: 'Запускаем Minecraft Java Edition…' });
   gameProcess = await instance.launch();
