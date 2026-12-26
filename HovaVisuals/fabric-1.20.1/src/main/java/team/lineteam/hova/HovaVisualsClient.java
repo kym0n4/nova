@@ -1,19 +1,35 @@
 package team.lineteam.hova;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Client entrypoint for Hova Visuals.
- * Visual modules are initialized here as they become available.
- */
 public final class HovaVisualsClient implements ClientModInitializer {
     public static final String MOD_ID = "hova_visuals";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    private static KeyBinding openMenuKey;
 
     @Override
     public void onInitializeClient() {
-        LOGGER.info("Hova Visuals client initialized.");
+        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.hova_visuals.open_menu",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_RIGHT_SHIFT,
+            "category.hova_visuals"
+        ));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openMenuKey.wasPressed()) {
+                if (client.currentScreen == null) {
+                    client.setScreen(new HovaClickGuiScreen());
+                }
+            }
+        });
+        LOGGER.info("Hova Visuals loaded. Press Right Shift to open the menu.");
     }
 }
