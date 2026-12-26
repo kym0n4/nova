@@ -56,11 +56,10 @@ $('openMinecraftFolder').onclick=async()=>{try{await window.nova.openMinecraftFo
 $('installVersion').onclick=async()=>{
  const version=$('versionSelect').value;
  const loader=$('loaderSelect').value;
- if(loader!=='vanilla'){msg('versionMessage','Сейчас подключена установка Vanilla. Forge, Fabric, NeoForge и OptiFine добавим следующим этапом — не выбирай их, пока они не поддерживаются.');return}
  if(!version){msg('versionMessage','Сначала выбери версию Minecraft.');return}
  $('installVersion').disabled=true;msg('versionMessage',`Подготавливаем Minecraft ${version}…`);
  try{
-  const result=await window.nova.installGame({version,nickname:$('nickname').value.trim()||'NovaPlayer'});
+  const result=await window.nova.installGame({version,loader,nickname:$('nickname').value.trim()||'NovaPlayer'});
   $('homeVersion').value=version;
   msg('versionMessage',`Minecraft ${result.version} установлен. Можно запускать игру.`);
  }catch(e){msg('versionMessage',`Ошибка установки: ${e.message}`)}
@@ -71,11 +70,11 @@ $('playBtn').onclick=async()=>{
  const version=$('homeVersion').value;
  if(!version){msg('homeMessage','Сначала выбери версию Minecraft.');return}
  $('playBtn').disabled=true;msg('homeMessage',`Подготавливаем запуск Minecraft ${version}…`);
- try{await window.nova.launchGame({version,nickname:$('nickname').value.trim()});msg('homeMessage','Minecraft запускается. Приятной игры!')}
+ try{await window.nova.launchGame({version,loader:$('loaderSelect').value,nickname:$('nickname').value.trim()});msg('homeMessage','Minecraft запускается. Приятной игры!')}
  catch(e){msg('homeMessage',`Не удалось запустить игру: ${e.message}`);$('playBtn').disabled=false}
 };
 window.nova.onGameProgress(data=>{
- const text=data.message || (data.stage==='java'?'Загружаем подходящую Java…':data.stage==='minecraft'?'Скачиваем файлы Minecraft…':data.stage==='launch'?'Запускаем игру…':'Готово.');
+ const text=data.message || (data.stage==='java'?'Загружаем подходящую Java…':String(data.stage||'').startsWith('install-')?'Установка: '+data.stage.replace('install-','')+'…':data.stage==='launch'?'Запускаем игру…':'Подготовка Minecraft…');
  msg('homeMessage',text);
  msg('versionMessage',text);
 });
