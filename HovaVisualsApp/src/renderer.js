@@ -72,7 +72,7 @@ content.addEventListener('click', async event => {
   const action = event.target.closest('[data-action]')?.dataset.action;
     if (action === 'folder') {
     const result = await window.hova.chooseMinecraftFolder();
-    if (result) { settings = result; show('Профили игры'); setStatus('Папка Minecraft сохранена.'); }
+    if (result) { settings = result; show('Настройки'); setStatus('Папка Minecraft сохранена, конфиг мода обновлён.'); }
   }
   });
 content.addEventListener('change', async event => {
@@ -80,6 +80,6 @@ content.addEventListener('change', async event => {
   if (!input) return;
   settings.visuals[input.dataset.visual] = input.checked;
   await window.hova.saveSettings({ visuals: settings.visuals });
-  setStatus('Настройки сохранены и синхронизированы с .minecraft.');
+  setStatus(settings.minecraftDir ? 'Настройки сохранены и синхронизированы с .minecraft.' : 'Настройки сохранены. Сначала выбери папку .minecraft в разделе «Настройки».');
 });
 (async () => { await refreshSettings(); show('Главная'); })();
