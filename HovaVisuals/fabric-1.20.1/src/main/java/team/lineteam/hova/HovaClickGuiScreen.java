@@ -33,7 +33,7 @@ public final class HovaClickGuiScreen extends Screen {
             .dimensions(x, y + 50, w, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Восстановить графику"), b -> {
             FpsBoostController.disableAndRestore();
-            status = "Previous graphics settings restored.";
+            status = "Настройки графики восстановлены.";
         }).dimensions(x, y + 75, w, 20).build());
 
         addDrawableChild(ButtonWidget.builder(hudLabel("FPS"), b -> {
@@ -64,15 +64,15 @@ public final class HovaClickGuiScreen extends Screen {
             case "Ping", "Пинг" -> HovaHud.showPing;
             default -> HovaHud.showCoordinates;
         };
-        return Text.literal(name + " HUD: " + (enabled ? "ON" : "OFF"));
+        return Text.literal(name + ": " + (enabled ? "ВКЛ" : "ВЫКЛ"));
     }
 
     private String hudStatus(String name) {
-        return name + " HUD " + (switch (name) {
+        return name + " " + (switch (name) {
             case "FPS" -> HovaHud.showFps;
             case "Ping" -> HovaHud.showPing;
             default -> HovaHud.showCoordinates;
-        } ? "enabled." : "disabled.");
+        } ? "включён." : "выключен.");
     }
 
     private void refresh() {
@@ -82,7 +82,7 @@ public final class HovaClickGuiScreen extends Screen {
 
     private void apply(FpsBoostController.Preset preset) {
         FpsBoostController.apply(preset);
-        status = "Applied " + preset.name().replace('_', ' ').toLowerCase() + " preset.";
+        status = "Профиль применён: " + preset.name().replace('_', ' ').toLowerCase();
     }
 
     @Override
