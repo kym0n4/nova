@@ -230,7 +230,6 @@ async function resolveModloader(gameVersion, selected) {
   }
   if (selected === 'forge') {
     const xml = await getText('https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml');
-    const escaped = gameVersion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const matches = [...xml.matchAll(/<version>([^<]+)<\\/version>/g)].map(m => m[1]).filter(v => v.startsWith(gameVersion + '-'));
     const latest = matches[matches.length - 1];
     if (!latest) throw new Error('Для этой версии Minecraft не найден Forge.');
