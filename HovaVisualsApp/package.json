@@ -26,7 +26,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "artifactName": "Hova-Visuals-Setup-${version}.${ext}"
@@ -41,8 +43,17 @@
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
       "displayLanguageSelector": false,
-      "installerLanguages": ["en_US", "ru_RU"],
+      "installerLanguages": [
+        "en_US",
+        "ru_RU"
+      ],
       "menuCategory": "Hova Visuals"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "../HovaVisuals/fabric-1.21.11/build/libs/hova-visuals-1.21.11-0.3.0.jar",
+        "to": "hova-visuals-1.21.11.jar"
+      }
+    ]
   }
 }
