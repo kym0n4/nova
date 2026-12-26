@@ -53,8 +53,37 @@ async function loadMinecraftFolder(){
 $('refreshMinecraftFolder').onclick=loadMinecraftFolder;
 $('openMinecraftFolder').onclick=async()=>{try{await window.nova.openMinecraftFolder();msg('minecraftFolderPath','Папка открыта в Проводнике.')}catch(e){msg('minecraftFolderPath','Ошибка: '+e.message)}};
 
-$('installVersion').onclick=()=>msg('versionMessage','Выбор сохранён. Автоматическая установка клиента и Forge/OptiFine ещё не подключена в этой сборке.');
-$('playBtn').onclick=()=>{if(saveNick())msg('homeMessage','Профиль выбран. Игровой загрузчик и реальный запуск клиента ещё нужно подключить.')};
+$('installVersion').onclick=async()=>{
+ const version=$('versionSelect').value;
+ const loader=$('loaderSelect').value;
+ if(loader!=='vanilla'){msg('versionMessage','Сейчас подключена установка Vanilla. Forge, Fabric, NeoForge и OptiFine добавим следующим этапом — не выбирай их, пока они не поддерживаются.');return}
+ if(!version){msg('versionMessage','Сначала выбери версию Minecraft.');return}
+ $('installVersion').disabled=true;msg('versionMessage',`Подготавливаем Minecraft ${version}…`);
+ try{
+  const result=await window.nova.installGame({version,nickname:$('nickname').value.trim()||'NovaPlayer'});
+  $('homeVersion').value=version;
+  msg('versionMessage',`Minecraft ${result.version} установлен. Можно запускать игру.`);
+ }catch(e){msg('versionMessage',`Ошибка установки: ${e.message}`)}
+ finally{$('installVersion').disabled=false}
+};
+$('playBtn').onclick=async()=>{
+ if(!saveNick())return;
+ const version=$('homeVersion').value;
+ if(!version){msg('homeMessage','Сначала выбери версию Minecraft.');return}
+ $('playBtn').disabled=true;msg('homeMessage',`Подготавливаем запуск Minecraft ${version}…`);
+ try{await window.nova.launchGame({version,nickname:$('nickname').value.trim()});msg('homeMessage','Minecraft запускается. Приятной игры!')}
+ catch(e){msg('homeMessage',`Не удалось запустить игру: ${e.message}`);$('playBtn').disabled=false}
+};
+window.nova.onGameProgress(data=>{
+ const text=data.message || (data.stage==='java'?'Загружаем подходящую Java…':data.stage==='minecraft'?'Скачиваем файлы Minecraft…':data.stage==='launch'?'Запускаем игру…':'Готово.');
+ msg('homeMessage',text);
+ msg('versionMessage',text);
+});
+window.nova.onGameState(state=>{
+ if(!state.running){$('playBtn').disabled=false;msg('homeMessage',state.code===0?'Minecraft закрыт.':'Minecraft завершился. Проверь сообщения, если игра закрылась с ошибкой.')}
+});
+window.nova.onGameLog(data=>{if(data.message)console.log('[Nova Minecraft]',data.step,data.message)});
+
 document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>window.nova.openLink(b.dataset.url));
 async function loadFiles(kind){
  const names=await window.nova.listFiles(kind);const list=$(kind==='mods'?'modsList':'packsList');list.innerHTML='';
