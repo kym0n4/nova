@@ -22,12 +22,11 @@ public final class HovaVisualsClient implements ClientModInitializer {
             GLFW.GLFW_KEY_RIGHT_SHIFT,
             "category.hova_visuals"
         ));
+        HovaHud.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
-                if (client.currentScreen == null) {
-                    client.setScreen(new HovaClickGuiScreen());
-                }
+                if (client.currentScreen == null) client.setScreen(new HovaClickGuiScreen());
             }
         });
         LOGGER.info("Hova Visuals loaded. Press Right Shift to open the menu.");
