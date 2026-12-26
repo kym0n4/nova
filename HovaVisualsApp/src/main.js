@@ -1,32 +1,42 @@
 const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
-const { spawn } = require('node:child_process');
 
 let settingsPath;
 const defaults = {
   minecraftDir: '',
-  launcherPath: '',
   preset: 'balanced',
-  visuals: { fps: true, ping: true, coordinates: true, particles: true }
+  visuals: { fps: true, ping: true, coordinates: false }
 };
 function readSettings() {
-  try { return { ...defaults, ...JSON.parse(fs.readFileSync(settingsPath, 'utf8')) }; }
-  catch { return structuredClone(defaults); }
+  try {
+    const saved = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+    return { ...defaults, ...saved, visuals: { ...defaults.visuals, ...(saved.visuals || {}) } };
+  } catch { return structuredClone(defaults); }
+}
+function syncModConfig(settings) {
+  if (!settings.minecraftDir) return false;
+  const configDir = path.join(settings.minecraftDir, 'config');
+  fs.mkdirSync(configDir, { recursive: true });
+  const config = {
+    showFps: !!settings.visuals.fps,
+    showPing: !!settings.visuals.ping,
+    showCoordinates: !!settings.visuals.coordinates
+  };
+  fs.writeFileSync(path.join(configDir, 'hova-visuals.json'), JSON.stringify(config, null, 2), 'utf8');
+  return true;
 }
 function writeSettings(next) {
-  const merged = { ...readSettings(), ...next };
+  const current = readSettings();
+  const merged = {
+    ...current,
+    ...next,
+    visuals: { ...current.visuals, ...(next.visuals || {}) }
+  };
   fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
   fs.writeFileSync(settingsPath, JSON.stringify(merged, null, 2), 'utf8');
+  syncModConfig(merged);
   return merged;
-}
-function findLauncher() {
-  const candidates = [
-    process.env['PROGRAMFILES(X86)'] && path.join(process.env['PROGRAMFILES(X86)'], 'Minecraft Launcher', 'MinecraftLauncher.exe'),
-    process.env.PROGRAMFILES && path.join(process.env.PROGRAMFILES, 'Minecraft Launcher', 'MinecraftLauncher.exe'),
-    process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs', 'Minecraft Launcher', 'MinecraftLauncher.exe')
-  ].filter(Boolean);
-  return candidates.find(p => fs.existsSync(p)) || '';
 }
 function createWindow() {
   const win = new BrowserWindow({
@@ -46,31 +56,10 @@ ipcMain.handle('minecraft:choose-folder', async () => {
   if (result.canceled || !result.filePaths[0]) return null;
   return writeSettings({ minecraftDir: result.filePaths[0] });
 });
-ipcMain.handle('minecraft:choose-launcher', async () => {
-  const result = await dialog.showOpenDialog({
-    title: 'Выберите Minecraft Launcher', properties: ['openFile'],
-    filters: [{ name: 'Программы Windows', extensions: ['exe'] }]
-  });
-  if (result.canceled || !result.filePaths[0]) return null;
-  return writeSettings({ launcherPath: result.filePaths[0] });
-});
-ipcMain.handle('minecraft:launch', async () => {
-  const settings = readSettings();
-  const launcher = settings.launcherPath || findLauncher();
-  if (!launcher || !fs.existsSync(launcher)) {
-    return { ok: false, needsSetup: true, message: 'Не удалось найти Minecraft Launcher. Укажи путь к MinecraftLauncher.exe в разделе «Настройки».' };
-  }
-  try {
-    const child = spawn(launcher, [], { detached: true, stdio: 'ignore', windowsHide: false });
-    child.unref();
-    if (!settings.launcherPath) writeSettings({ launcherPath: launcher });
-    return { ok: true, message: 'Minecraft Launcher запущен. Выбери версию и нажми «Играть» в лаунчере.' };
-  } catch (error) {
-    return { ok: false, message: 'Не удалось запустить лаунчер: ' + error.message };
-  }
-});
 app.whenReady().then(() => {
   settingsPath = path.join(app.getPath('userData'), 'settings.json');
+  const saved = readSettings();
+  syncModConfig(saved);
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
