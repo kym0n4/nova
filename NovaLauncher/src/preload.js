@@ -1,6 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('nova', {
   paths: () => ipcRenderer.invoke('app:paths'),
+  openMinecraftFolder: () => ipcRenderer.invoke('app:openMinecraftFolder'),
+  minecraftFolderOverview: () => ipcRenderer.invoke('app:minecraftFolderOverview'),
   listVersions: () => ipcRenderer.invoke('versions:list'),
   pickInstall: kind => ipcRenderer.invoke('files:pickInstall',kind),
   listFiles: kind => ipcRenderer.invoke('files:list',kind),
