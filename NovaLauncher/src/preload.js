@@ -1,6 +1,12 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('nova', {
   paths: () => ipcRenderer.invoke('app:paths'),
+  installGame: cfg => ipcRenderer.invoke('game:install', cfg),
+  launchGame: cfg => ipcRenderer.invoke('game:launch', cfg),
+  stopGame: () => ipcRenderer.invoke('game:stop'),
+  onGameProgress: cb => ipcRenderer.on('game:progress', (_e, data) => cb(data)),
+  onGameLog: cb => ipcRenderer.on('game:log', (_e, data) => cb(data)),
+  onGameState: cb => ipcRenderer.on('game:state', (_e, data) => cb(data)),
   openMinecraftFolder: () => ipcRenderer.invoke('app:openMinecraftFolder'),
   minecraftFolderOverview: () => ipcRenderer.invoke('app:minecraftFolderOverview'),
   listVersions: () => ipcRenderer.invoke('versions:list'),
