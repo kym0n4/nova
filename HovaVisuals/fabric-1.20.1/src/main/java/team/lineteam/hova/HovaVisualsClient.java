@@ -16,6 +16,7 @@ public final class HovaVisualsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        HovaConfig.load();
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.hova_visuals.open_menu",
             InputUtil.Type.KEYSYM,
