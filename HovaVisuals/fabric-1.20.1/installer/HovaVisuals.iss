@@ -12,7 +12,6 @@ DisableProgramGroupPage=yes
 Uninstallable=no
 OutputDir=..\..\dist
 OutputBaseFilename=Hova-Visuals-Installer
-SetupIconFile=
 WizardStyle=modern
 PrivilegesRequired=lowest
 ArchitecturesInstallIn64BitMode=x64
