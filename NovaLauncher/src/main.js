@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -17,12 +17,13 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280, height: 820, minWidth: 980, minHeight: 680,
     backgroundColor: '#080d0a', title: 'NovaLauncher',
+    icon: path.join(__dirname, '..', 'build', 'icon.ico'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
 }
 app.setAppUserModelId('com.novalauncher.desktop');
-app.whenReady().then(createWindow);
+app.whenReady().then(() => { Menu.setApplicationMenu(null); createWindow(); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
 function mcDir() {
@@ -52,6 +53,25 @@ function download(url, dest) {
   });
 }
 ipcMain.handle('app:paths', () => ({ minecraft: mcDir(), servers: path.join(app.getPath('userData'),'servers') }));
+ipcMain.handle('app:openMinecraftFolder', async () => {
+  const folder = mcDir();
+  await fsp.mkdir(folder, { recursive: true });
+  const error = await shell.openPath(folder);
+  if (error) throw new Error(error);
+  return { opened: true, folder };
+});
+ipcMain.handle('app:minecraftFolderOverview', async () => {
+  const folder = mcDir();
+  await fsp.mkdir(folder, { recursive: true });
+  const entries = await fsp.readdir(folder, { withFileTypes: true });
+  const items = await Promise.all(entries.map(async entry => {
+    const full = path.join(folder, entry.name);
+    let size = 0;
+    if (entry.isFile()) { try { size = (await fsp.stat(full)).size; } catch {} }
+    return { name: entry.name, directory: entry.isDirectory(), size };
+  }));
+  return { folder, items: items.sort((a,b) => Number(b.directory)-Number(a.directory) || a.name.localeCompare(b.name)) };
+});
 ipcMain.handle('versions:list', async () => {
   const manifest = await getJson('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json');
   return {latest:manifest.latest, versions:manifest.versions.filter(v=>v.type==='release').slice(0,100).map(v=>({id:v.id,type:v.type}))};
