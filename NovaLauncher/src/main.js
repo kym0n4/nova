@@ -230,7 +230,7 @@ async function resolveModloader(gameVersion, selected) {
   }
   if (selected === 'forge') {
     const xml = await getText('https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml');
-    const matches = [...xml.matchAll(/<version>([^<]+)<\\/version>/g)].map(m => m[1]).filter(v => v.startsWith(gameVersion + '-'));
+    const matches = [...xml.matchAll(/<version>([^<]+)<\/version>/g)].map(m => m[1]).filter(v => v.startsWith(gameVersion + '-'));
     const latest = matches[matches.length - 1];
     if (!latest) throw new Error('Для этой версии Minecraft не найден Forge.');
     return { name: 'forge', version: latest.slice(gameVersion.length + 1) };
@@ -239,7 +239,7 @@ async function resolveModloader(gameVersion, selected) {
     const xml = await getText('https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml');
     const parts = gameVersion.split('.');
     const prefix = parts.length >= 3 ? `${parts[1]}.${parts[2]}.` : `${parts[1]}.`;
-    const matches = [...xml.matchAll(/<version>([^<]+)<\\/version>/g)].map(m => m[1]).filter(v => v.startsWith(prefix));
+    const matches = [...xml.matchAll(/<version>([^<]+)<\/version>/g)].map(m => m[1]).filter(v => v.startsWith(prefix));
     const latest = matches[matches.length - 1];
     if (!latest) throw new Error('Для этой версии Minecraft не найден NeoForge.');
     return { name: 'neoforge', version: latest };
@@ -250,7 +250,7 @@ async function createOfflineGame(cfg) {
   const nickname = String(cfg.nickname || '').trim();
   const version = String(cfg.version || '').trim();
   if (!/^[A-Za-z0-9_]{3,16}$/.test(nickname)) throw new Error('Ник должен содержать 3–16 латинских букв, цифр или _.');
-  if (!/^\\d+\\.\\d+(?:\\.\\d+)?$/.test(version)) throw new Error('Выбери корректную версию Minecraft.');
+  if (!/^\d+\\.\d+(?:\\.\d+)?$/.test(version)) throw new Error('Выбери корректную версию Minecraft.');
   const { Instance, offlineAuth, RuntimeManager, getJavaComponent } = await import('node-launcher-kit');
   const root = mcDir();
   const runtimeManager = new RuntimeManager(path.join(root, 'java'));
