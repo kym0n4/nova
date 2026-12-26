@@ -251,7 +251,7 @@ async function createOfflineGame(cfg) {
   const version = String(cfg.version || '').trim();
   if (!/^[A-Za-z0-9_]{3,16}$/.test(nickname)) throw new Error('Ник должен содержать 3–16 латинских букв, цифр или _.');
   if (!/^\d+\.\d+(?:\.\d+)?$/.test(version)) throw new Error('Выбери корректную версию Minecraft.');
-  const { Instance, offlineAuth, RuntimeManager, getJavaComponent } = await import('node-launcher-kit');
+  const { Instance, offlineAuth, RuntimeManager, getJavaComponent } = require('node-launcher-kit');
   const root = mcDir();
   const runtimeManager = new RuntimeManager(path.join(root, 'java'));
   runtimeManager.on('progress', progress => send('game:progress', { stage: 'java', progress }));
