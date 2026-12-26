@@ -9,6 +9,7 @@
   <button class="nav" data-page="mods">◇ <span>Моды</span></button>
   <button class="nav" data-page="packs">▧ <span>Ресурспаки</span></button>
   <button class="nav" data-page="servers">▣ <span>Сервер</span></button>
+  <button class="nav" data-page="folder">📁 <span>Папка Minecraft</span></button>
   <button class="nav" data-page="java">☕ <span>Установка Java</span></button>
   <button class="nav" data-page="settings">⚙ <span>Настройки</span></button>
  </nav>
@@ -50,6 +51,15 @@
  <div class="notice warning">Для игры друга через интернет серверу обычно нужен доступный внешний адрес и настройка роутера/защищённого туннеля. NovaLauncher не открывает порты автоматически. Не публикуй свой IP незнакомым людям.</div>
 </section>
 
+<section class="page" id="page-folder">
+ <div class="page-head"><div><small>ФАЙЛЫ ИГРЫ</small><h1>Папка Minecraft</h1><p>Открывай игровую папку и просматривай основные файлы.</p></div></div>
+ <div class="panel">
+  <div class="panel-head"><h3>Расположение игры</h3><div class="actions"><button class="outline" id="refreshMinecraftFolder">ОБНОВИТЬ</button><button class="primary" id="openMinecraftFolder">ОТКРЫТЬ ПАПКУ</button></div></div>
+  <div class="hint" id="minecraftFolderPath">Загрузка пути…</div>
+  <div id="minecraftFolderList" class="file-list"></div>
+ </div>
+ <div class="notice">Здесь находятся версии, библиотеки, ресурсы, моды и сохранённые миры Minecraft.</div>
+</section>
 <section class="page" id="page-java">
  <div class="page-head"><div><small>СРЕДА ВЫПОЛНЕНИЯ</small><h1>Установка Java</h1><p>Java нужна для запуска Minecraft и серверов.</p></div></div>
  <div class="panel java-panel"><div class="java-icon">☕</div><div><h3 id="javaTitle">Проверяем Java…</h3><p id="javaDetail">Проверка системной установки Java.</p></div><button class="outline" id="checkJava">ПРОВЕРИТЬ</button></div>
