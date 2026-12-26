@@ -5,15 +5,13 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
-/**
- * Lightweight, client-only Hova settings menu for Minecraft 1.20.1.
- */
+/** Client-only Hova settings menu for Minecraft 1.20.1. */
 public final class HovaClickGuiScreen extends Screen {
-    private static final int PANEL_WIDTH = 300;
-    private static final int PANEL_HEIGHT = 238;
+    private static final int PANEL_WIDTH = 330;
+    private static final int PANEL_HEIGHT = 310;
     private int panelX;
     private int panelY;
-    private String status = "Choose a visual or performance preset.";
+    private String status = "Hova Visuals is ready.";
 
     public HovaClickGuiScreen() {
         super(Text.literal("Hova Visuals"));
@@ -27,18 +25,56 @@ public final class HovaClickGuiScreen extends Screen {
         int w = PANEL_WIDTH - 36;
         int y = panelY + 58;
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Balanced FPS"), b -> apply(FpsBoostController.Preset.BALANCED))
+        addDrawableChild(ButtonWidget.builder(Text.literal("FPS: Balanced"), b -> apply(FpsBoostController.Preset.BALANCED))
             .dimensions(x, y, w, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Performance FPS"), b -> apply(FpsBoostController.Preset.PERFORMANCE))
-            .dimensions(x, y + 27, w, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Potato PC FPS"), b -> apply(FpsBoostController.Preset.POTATO))
-            .dimensions(x, y + 54, w, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Restore graphics"), b -> {
+        addDrawableChild(ButtonWidget.builder(Text.literal("FPS: Performance"), b -> apply(FpsBoostController.Preset.PERFORMANCE))
+            .dimensions(x, y + 25, w, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("FPS: Potato PC"), b -> apply(FpsBoostController.Preset.POTATO))
+            .dimensions(x, y + 50, w, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Restore graphics settings"), b -> {
             FpsBoostController.disableAndRestore();
-            status = "Your previous graphics settings were restored.";
-        }).dimensions(x, y + 81, w, 20).build());
+            status = "Previous graphics settings restored.";
+        }).dimensions(x, y + 75, w, 20).build());
+
+        addDrawableChild(ButtonWidget.builder(hudLabel("FPS"), b -> {
+            HovaHud.showFps = !HovaHud.showFps;
+            status = hudStatus("FPS");
+            refresh();
+        }).dimensions(x, y + 108, w, 20).build());
+        addDrawableChild(ButtonWidget.builder(hudLabel("Ping"), b -> {
+            HovaHud.showPing = !HovaHud.showPing;
+            status = hudStatus("Ping");
+            refresh();
+        }).dimensions(x, y + 133, w, 20).build());
+        addDrawableChild(ButtonWidget.builder(hudLabel("Coordinates"), b -> {
+            HovaHud.showCoordinates = !HovaHud.showCoordinates;
+            status = hudStatus("Coordinates");
+            refresh();
+        }).dimensions(x, y + 158, w, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Close"), b -> close())
-            .dimensions(x, y + 115, w, 20).build());
+            .dimensions(x, y + 191, w, 20).build());
+    }
+
+    private Text hudLabel(String name) {
+        boolean enabled = switch (name) {
+            case "FPS" -> HovaHud.showFps;
+            case "Ping" -> HovaHud.showPing;
+            default -> HovaHud.showCoordinates;
+        };
+        return Text.literal(name + " HUD: " + (enabled ? "ON" : "OFF"));
+    }
+
+    private String hudStatus(String name) {
+        return name + " HUD " + (switch (name) {
+            case "FPS" -> HovaHud.showFps;
+            case "Ping" -> HovaHud.showPing;
+            default -> HovaHud.showCoordinates;
+        } ? "enabled." : "disabled.");
+    }
+
+    private void refresh() {
+        clearChildren();
+        init();
     }
 
     private void apply(FpsBoostController.Preset preset) {
@@ -52,7 +88,7 @@ public final class HovaClickGuiScreen extends Screen {
         context.fill(panelX, panelY, panelX + PANEL_WIDTH, panelY + PANEL_HEIGHT, 0xF018201B);
         context.fill(panelX, panelY, panelX + PANEL_WIDTH, panelY + 3, 0xFF72E6A1);
         context.drawTextWithShadow(textRenderer, "HOVA VISUALS", panelX + 18, panelY + 16, 0xFF72E6A1);
-        context.drawTextWithShadow(textRenderer, "CLIENT SETTINGS  /  1.20.1", panelX + 18, panelY + 34, 0xFFB8C7BD);
+        context.drawTextWithShadow(textRenderer, "VISUAL HUD  /  PERFORMANCE", panelX + 18, panelY + 34, 0xFFB8C7BD);
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal(status), width / 2, panelY + PANEL_HEIGHT - 17, 0xFFD4E3D9);
     }
