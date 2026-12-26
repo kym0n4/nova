@@ -42,7 +42,6 @@
       "deleteAppDataOnUninstall": false,
       "displayLanguageSelector": false,
       "installerLanguages": ["en_US", "ru_RU"],
-      "language": "Russian",
       "menuCategory": "Hova Visuals"
     }
   }
