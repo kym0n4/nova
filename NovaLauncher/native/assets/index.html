@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaLauncher</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div><strong>NovaLauncher</strong><small>MINECRAFT JAVA</small></div>
+      </div>
+      <div class="nav-label">МЕНЮ</div>
+      <button class="nav-item active"><span>▣</span> Играть</button>
+      <button class="nav-item" id="modsNav"><span>◇</span> Моды <em>скоро</em></button>
+      <button class="nav-item" id="settingsNav"><span>⚙</span> Настройки</button>
+      <div class="sidebar-bottom">
+        <div class="account-card">
+          <div class="avatar">?</div>
+          <div><b id="profileName">Игрок</b><small>Локальный профиль</small></div>
+        </div>
+        <button class="login-button" id="profileBtn">СОХРАНИТЬ НИК</button>
+        <p class="legal">Локальный профиль. Сетевые серверы могут требовать официальную авторизацию.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="status"><i></i> СИСТЕМА ГОТОВА</div>
+        <div class="top-right"><span class="version-tag">NOVA 0.1.0 • BETA</span><div class="window-dot"></div></div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> ТВОЯ ИГРА. ТВОИ ПРАВИЛА.</div>
+          <h1>Добро пожаловать<br>в <span>новую эру.</span></h1>
+          <p>Запускай любимые миры Minecraft Java Edition.<br>Твой следующий мир начинается здесь.</p>
+          <div class="profile-entry">
+            <label for="nickname">ТВОЙ ИГРОВОЙ НИК</label>
+            <div class="nickname-row">
+              <input id="nickname" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Например, NovaPlayer">
+              <span id="nickCount">0/16</span>
+            </div>
+            <small>От 3 до 16 символов: латинские буквы, цифры и _</small>
+          </div>
+          <div class="hero-actions">
+            <button class="primary" id="playBtn"><span>▶</span> ЗАПУСТИТЬ ИГРУ</button>
+            <button class="secondary" id="versionsBtn">Версии игры <b>⌄</b></button>
+          </div>
+          <div class="notice" id="notice">Выбери ник и настрой версию. Профиль сохраняется на этом компьютере.</div>
+        </div>
+        <div class="orb-wrap" aria-hidden="true">
+          <div class="orb-glow"></div><div class="orb">N</div>
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="floating-chip chip-top">✦ JAVA EDITION</div>
+          <div class="floating-chip chip-bottom">● READY TO EXPLORE</div>
+        </div>
+      </section>
+
+      <section class="section-head">
+        <div><div class="eyebrow">БЫСТРЫЙ ДОСТУП</div><h2>Твоя конфигурация</h2></div>
+        <span class="muted">НАСТРОЙ ПЕРЕД ЗАПУСКОМ</span>
+      </section>
+      <section class="config-grid">
+        <article class="config-card">
+          <div class="card-icon">▤</div><div class="card-label">ВЕРСИЯ MINECRAFT</div>
+          <select id="version">
+            <option value="release">Последняя стабильная версия</option>
+            <option value="1.21.4">1.21.4</option><option value="1.20.4">1.20.4</option>
+            <option value="1.19.4">1.19.4</option><option value="1.18.2">1.18.2</option>
+          </select><small>Список пока демонстрационный</small>
+        </article>
+        <article class="config-card">
+          <div class="card-icon">▣</div><div class="card-label">JAVA RUNTIME</div>
+          <div class="runtime-row"><strong id="javaStatus">Проверка...</strong><button id="checkJava">Проверить</button></div>
+          <small id="javaDetail">Проверяем Java в системном PATH</small>
+        </article>
+        <article class="config-card">
+          <div class="card-icon">▥</div><div class="card-label">ОПЕРАТИВНАЯ ПАМЯТЬ</div>
+          <div class="ram-row"><strong><span id="ramValue">4</span> GB</strong><span>Рекомендуется 4–6 GB</span></div>
+          <input id="ram" type="range" min="2" max="12" value="4">
+          <small>Выделение памяти для игры</small>
+        </article>
+      </section>
+      <footer><span>© 2026 NovaLauncher • Не связан с Mojang или Microsoft.</span><span>СДЕЛАНО ДЛЯ ИССЛЕДОВАТЕЛЕЙ <b>✦</b></span></footer>
+    </main>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>

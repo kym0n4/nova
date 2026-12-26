@@ -1,0 +1,186 @@
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const fsp = require('node:fs/promises');
+const https = require('node:https');
+const { spawn } = require('node:child_process');
+const { pipeline } = require('node:stream/promises');
+
+let serverProcess = null;
+let serverLog = [];
+let mainWindow;
+
+function send(channel, payload) {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
+}
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1280, height: 820, minWidth: 980, minHeight: 680,
+    backgroundColor: '#080d0a', title: 'NovaLauncher',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
+  });
+  mainWindow.loadFile(path.join(__dirname, 'index.html'));
+}
+app.setAppUserModelId('com.novalauncher.desktop');
+app.whenReady().then(createWindow);
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+
+function mcDir() {
+  if (process.platform === 'win32') return path.join(process.env.APPDATA || app.getPath('appData'), '.minecraft');
+  if (process.platform === 'darwin') return path.join(app.getPath('home'), 'Library', 'Application Support', 'minecraft');
+  return path.join(app.getPath('home'), '.minecraft');
+}
+function getJson(url) {
+  return new Promise((resolve, reject) => {
+    https.get(url, {headers:{'User-Agent':'NovaLauncher/0.5.0'}}, res => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) return getJson(res.headers.location).then(resolve,reject);
+      let data=''; res.setEncoding('utf8'); res.on('data',d=>data+=d); res.on('end',()=> {
+        try { resolve(JSON.parse(data)); } catch(e) { reject(e); }
+      });
+    }).on('error',reject);
+  });
+}
+function download(url, dest) {
+  return new Promise((resolve,reject) => {
+    const request = https.get(url, {headers:{'User-Agent':'NovaLauncher/0.5.0'}}, response => {
+      if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) return download(response.headers.location,dest).then(resolve,reject);
+      if (response.statusCode !== 200) return reject(new Error(`HTTP ${response.statusCode}`));
+      const file = fs.createWriteStream(dest);
+      pipeline(response,file).then(resolve).catch(reject);
+    });
+    request.on('error',reject);
+  });
+}
+ipcMain.handle('app:paths', () => ({ minecraft: mcDir(), servers: path.join(app.getPath('userData'),'servers') }));
+ipcMain.handle('versions:list', async () => {
+  const manifest = await getJson('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json');
+  return {latest:manifest.latest, versions:manifest.versions.filter(v=>v.type==='release').slice(0,100).map(v=>({id:v.id,type:v.type}))};
+});
+ipcMain.handle('files:pickInstall', async (_e, kind) => {
+  const filters = kind === 'mods'
+    ? [{name:'Minecraft mods',extensions:['jar']}]
+    : [{name:'Resource packs',extensions:['zip']}];
+  const result = await dialog.showOpenDialog({properties:['openFile','multiSelections'],filters});
+  if (result.canceled) return {cancelled:true};
+  const folder = path.join(mcDir(), kind);
+  await fsp.mkdir(folder,{recursive:true});
+  const copied=[];
+  for (const source of result.filePaths) {
+    const dest=path.join(folder,path.basename(source));
+    await fsp.copyFile(source,dest); copied.push(path.basename(dest));
+  }
+  return {cancelled:false,folder,copied};
+});
+ipcMain.handle('files:list', async (_e, kind) => {
+  const folder=path.join(mcDir(),kind);
+  await fsp.mkdir(folder,{recursive:true});
+  return (await fsp.readdir(folder)).filter(n=>!n.startsWith('.'));
+});
+
+ipcMain.handle('catalog:search', async (_e, cfg) => {
+  const facets = [[`project_type:${cfg.kind}`]];
+  if (cfg.gameVersion) facets.push([`versions:${cfg.gameVersion}`]);
+  if (cfg.kind === 'mod' && cfg.loader && cfg.loader !== 'any') facets.push([`categories:${cfg.loader}`]);
+  const params = new URLSearchParams({
+    query: String(cfg.query || '').slice(0,80),
+    limit: '20',
+    index: 'relevance',
+    facets: JSON.stringify(facets)
+  });
+  const data = await getJson(`https://api.modrinth.com/v2/search?${params.toString()}`);
+  return (data.hits || []).map(x => ({
+    id:x.project_id, slug:x.slug, title:x.title, description:x.description,
+    downloads:x.downloads, icon:x.icon_url, projectType:x.project_type
+  }));
+});
+ipcMain.handle('catalog:install', async (_e, cfg) => {
+  if (!/^[A-Za-z0-9_-]{3,80}$/.test(cfg.projectId)) throw new Error('Некорректный ID проекта.');
+  const versions = await getJson(`https://api.modrinth.com/v2/project/${cfg.projectId}/version`);
+  const match = versions.find(v => (!cfg.gameVersion || v.game_versions.includes(cfg.gameVersion)) &&
+    (cfg.kind !== 'mod' || !cfg.loader || cfg.loader === 'any' || v.loaders.includes(cfg.loader)));
+  if (!match || !match.files?.length) throw new Error('Нет файла для выбранной версии Minecraft и загрузчика.');
+  const file = match.files.find(f => f.primary) || match.files[0];
+  const folderName = cfg.kind === 'resourcepack' ? 'resourcepacks' : 'mods';
+  const folder = path.join(mcDir(),folderName);
+  await fsp.mkdir(folder,{recursive:true});
+  const filename = path.basename(file.filename).replace(/[^A-Za-z0-9._-]/g,'_');
+  await download(file.url,path.join(folder,filename));
+  return {filename,folder,version:match.version_number};
+});
+
+ipcMain.handle('java:openDownload', async () => {
+  await shell.openExternal('https://adoptium.net/temurin/releases/');
+  return true;
+});
+ipcMain.handle('java:check', async () => new Promise(resolve => {
+  const p=spawn('java',['-version'],{windowsHide:true});
+  let output=''; p.stderr.on('data',d=>output+=d); p.stdout.on('data',d=>output+=d);
+  p.on('error',()=>resolve({installed:false,version:null}));
+  p.on('close',()=>{const m=output.match(/version "([^"]+)"/); resolve({installed:!!m,version:m?.[1]||null});});
+}));
+ipcMain.handle('links:open', async (_e,url) => {
+  const allowed=['https://files.minecraftforge.net/','https://optifine.net/','https://fabricmc.net/','https://modrinth.com/','https://www.curseforge.com/'];
+  if (!allowed.some(x=>url.startsWith(x))) throw new Error('Ссылка не разрешена');
+  await shell.openExternal(url); return true;
+});
+ipcMain.handle('server:create', async (_e, cfg) => {
+  const base=path.join(app.getPath('userData'),'servers');
+  const safe=(cfg.name||'MyServer').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,32)||'MyServer';
+  const folder=path.join(base,safe);
+  await fsp.mkdir(folder,{recursive:true});
+  const jar=path.join(folder,'server.jar');
+  let url, label;
+  if (cfg.type==='paper') {
+    const v=encodeURIComponent(cfg.version);
+    const builds=await getJson(`https://api.papermc.io/v2/projects/paper/versions/${v}/builds`);
+    const build=builds.builds[builds.builds.length-1];
+    if (!build) throw new Error('Для этой версии Paper пока нет сборки.');
+    url=`https://api.papermc.io/v2/projects/paper/versions/${v}/builds/${build.build}/downloads/${build.downloads.application.name}`;
+    label=`Paper ${cfg.version} build ${build.build}`;
+  } else {
+    const manifest=await getJson('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json');
+    const entry=manifest.versions.find(x=>x.id===cfg.version);
+    if (!entry) throw new Error('Версия Minecraft не найдена в официальном манифесте.');
+    const meta=await getJson(entry.url);
+    if (!meta.downloads?.server?.url) throw new Error('Для этой версии нет серверного файла.');
+    url=meta.downloads.server.url; label=`Vanilla ${cfg.version}`;
+  }
+  await download(url,jar);
+  await fsp.writeFile(path.join(folder,'eula.txt'),'eula=false\r\n');
+  await fsp.writeFile(path.join(folder,'server.properties'),'server-port=25565\r\nmotd=NovaLauncher Server\r\nonline-mode=true\r\n');
+  return {folder,jar,label,needsEula:true};
+});
+ipcMain.handle('server:acceptEula', async (_e, folder) => {
+  const resolved=path.resolve(folder);
+  const allowed=path.resolve(path.join(app.getPath('userData'),'servers'));
+  if (!resolved.startsWith(allowed)) throw new Error('Недопустимая папка сервера');
+  await fsp.writeFile(path.join(resolved,'eula.txt'),'eula=true\r\n');
+  return true;
+});
+ipcMain.handle('server:start', async (_e, cfg) => {
+  if (serverProcess) throw new Error('Сервер уже запущен.');
+  const folder=path.resolve(cfg.folder);
+  const allowed=path.resolve(path.join(app.getPath('userData'),'servers'));
+  if (!folder.startsWith(allowed)) throw new Error('Недопустимая папка сервера');
+  if (!fs.existsSync(path.join(folder,'eula.txt')) || !fs.readFileSync(path.join(folder,'eula.txt'),'utf8').includes('eula=true'))
+    throw new Error('Сначала прими EULA Minecraft.');
+  const java=cfg.javaPath || 'java';
+  serverProcess=spawn(java,[`-Xms${Math.max(1,Number(cfg.ram)||2)}G`,`-Xmx${Math.max(1,Number(cfg.ram)||2)}G`,'-jar','server.jar','nogui'],{cwd:folder,windowsHide:true});
+  serverLog=[];
+  const onData=d=>{const line=d.toString(); serverLog.push(line); if(serverLog.length>200)serverLog.shift(); send('server:log',line);};
+  serverProcess.stdout.on('data',onData); serverProcess.stderr.on('data',onData);
+  serverProcess.on('close',code=>{send('server:state',{running:false,code});serverProcess=null;});
+  serverProcess.on('error',err=>{send('server:log',`Ошибка запуска: ${err.message}`);serverProcess=null;});
+  send('server:state',{running:true});
+  return {started:true};
+});
+ipcMain.handle('server:stop', async () => {
+  if (!serverProcess) return {running:false};
+  serverProcess.kill(); serverProcess=null; send('server:state',{running:false}); return {running:false};
+});
+ipcMain.handle('server:command', async (_e, command) => {
+  if (!serverProcess) throw new Error('Сервер не запущен.');
+  const safe=String(command).replace(/[\r\n]/g,'').slice(0,200);
+  // Server stdin support is added in the server process configuration in a later build.
+  return {sent:false,message:'Отправка консольных команд появится в следующем обновлении.'};
+});

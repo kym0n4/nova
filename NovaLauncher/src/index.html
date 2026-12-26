@@ -1,0 +1,65 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NovaLauncher</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="shell">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">N</div><div><b>NovaLauncher</b><small>MINECRAFT JAVA</small></div></div>
+ <div class="nav-caption">РАЗДЕЛЫ</div>
+ <nav>
+  <button class="nav active" data-page="home">◈ <span>Главная</span></button>
+  <button class="nav" data-page="versions">▤ <span>Версии</span></button>
+  <button class="nav" data-page="mods">◇ <span>Моды</span></button>
+  <button class="nav" data-page="packs">▧ <span>Ресурспаки</span></button>
+  <button class="nav" data-page="servers">▣ <span>Сервер</span></button>
+  <button class="nav" data-page="java">☕ <span>Установка Java</span></button>
+  <button class="nav" data-page="settings">⚙ <span>Настройки</span></button>
+ </nav>
+ <div class="side-bottom"><div class="profile"><div class="avatar">N</div><div><b id="sideNick">Игрок</b><small>Локальный профиль</small></div></div><div class="side-note">NovaLauncher 0.5.0 BETA</div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="status"><i></i> NOVA SYSTEM</div><div class="top-right"><span>JAVA EDITION</span><b>●</b></div></header>
+
+<section class="page active" id="page-home">
+ <div class="hero"><div class="hero-text"><div class="eyebrow">ТВОЙ МИР. ТВОИ ПРАВИЛА.</div><h1>Время<br><span>играть.</span></h1><p>Управляй версиями, модами и серверами<br>в одном удобном месте.</p>
+ <label>ИГРОВОЙ НИК</label><div class="nick-row"><input id="nickname" maxlength="16" placeholder="NovaPlayer"><button id="saveNick">СОХРАНИТЬ</button></div>
+ <div class="play-row"><button class="primary" id="playBtn">▶ &nbsp; ЗАПУСТИТЬ ИГРУ</button><select id="homeVersion"><option value="">Загрузка версий...</option></select></div><div class="hint" id="homeMessage">Локальный ник не является аккаунтом Minecraft.</div></div><div class="hero-art"><div class="ring"></div><div class="cube">N</div><div class="float-tag">✦ NOVA EDITION</div></div></div>
+ <div class="section-title"><div><small>ОБЗОР</small><h2>Центр управления</h2></div></div>
+ <div class="stats"><div class="stat"><small>ПРОФИЛЬ</small><b id="statNick">Игрок</b><span>Локальный ник</span></div><div class="stat"><small>JAVA</small><b id="statJava">Проверка...</b><span id="statJavaDetail">Среда выполнения</span></div><div class="stat"><small>ИГРОВЫЕ ФАЙЛЫ</small><b id="statFiles">—</b><span>Моды и ресурспаки</span></div></div>
+</section>
+
+<section class="page" id="page-versions">
+ <div class="page-head"><div><small>УПРАВЛЕНИЕ ИГРОЙ</small><h1>Версии Minecraft</h1><p>Релизы, снапшоты и загрузчики модификаций.</p></div></div>
+ <div class="panel"><div class="panel-head"><h3>Версия игры</h3><button class="outline" id="refreshVersions">Обновить список</button></div><div class="form-grid"><label>Версия Minecraft<select id="versionSelect"></select></label><label>Тип установки<select id="loaderSelect"><option value="vanilla">Vanilla</option><option value="forge">Forge</option><option value="optifine">OptiFine</option><option value="forgeoptifine">Forge + OptiFine</option><option value="fabric">Fabric</option></select></label></div><div class="notice">Список релизов загружается из официального манифеста Mojang. Установщики Forge, Fabric и OptiFine требуют отдельных совместимых файлов; прямую установку этих загрузчиков подключим отдельно.</div><div class="actions"><button class="primary" id="installVersion">ПОДГОТОВИТЬ ВЕРСИЮ</button><span id="versionMessage" class="hint"></span></div></div>
+ <div class="panel"><h3>Загрузчики модов</h3><div class="loader-links"><button data-url="https://files.minecraftforge.net/">Forge ↗</button><button data-url="https://optifine.net/downloads">OptiFine ↗</button><button data-url="https://fabricmc.net/use/installer/">Fabric ↗</button></div><p class="muted">Комбинация Forge + OptiFine зависит от точной совместимости версий.</p></div>
+</section>
+
+<section class="page" id="page-mods">
+ <div class="page-head"><div><small>КОНТЕНТ</small><h1>Моды</h1><p>Добавляй .jar-файлы в папку Minecraft mods.</p></div></div>
+ <div class="panel"><div class="panel-head"><h3>Установленные моды</h3><button class="primary" id="addMods">＋ ДОБАВИТЬ МОДЫ</button></div><div class="catalog-search"><input id="modsQuery" placeholder="Найти мод на Modrinth…"><select id="modsGameVersion"></select><select id="modsLoader"><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option></select><button class="outline" id="searchMods">НАЙТИ</button></div><div id="modsCatalog" class="catalog-list"></div><div id="modsList" class="file-list"></div><div class="hint" id="modsPath"></div></div>
+ <div class="panel"><h3>Где искать моды</h3><div class="loader-links"><button data-url="https://modrinth.com/mods">Modrinth ↗</button><button data-url="https://www.curseforge.com/minecraft/search?class=mods">CurseForge ↗</button></div><p class="muted">Проверяй совместимость мода с версией игры и загрузчиком.</p></div>
+</section>
+
+<section class="page" id="page-packs">
+ <div class="page-head"><div><small>ВНЕШНИЙ ВИД</small><h1>Ресурспаки</h1><p>Устанавливай ZIP-ресурспаки в один клик.</p></div></div>
+ <div class="panel"><div class="panel-head"><h3>Установленные ресурспаки</h3><button class="primary" id="addPacks">＋ ДОБАВИТЬ ZIP</button></div><div class="catalog-search"><input id="packsQuery" placeholder="Найти ресурспак на Modrinth…"><select id="packsGameVersion"></select><button class="outline" id="searchPacks">НАЙТИ</button></div><div id="packsCatalog" class="catalog-list"></div><div id="packsList" class="file-list"></div><div class="hint" id="packsPath"></div></div>
+ <div class="notice">После копирования ресурспака включи его в Minecraft: Настройки → Наборы ресурсов.</div>
+</section>
+
+<section class="page" id="page-servers">
+ <div class="page-head"><div><small>СВОЙ МИР ДЛЯ ДРУЗЕЙ</small><h1>Сервер Minecraft</h1><p>Создай локальный сервер Vanilla или Paper.</p></div><div class="server-pill" id="serverState">● ОСТАНОВЛЕН</div></div>
+ <div class="panel"><h3>Создать сервер</h3><div class="form-grid"><label>Название сервера<input id="serverName" value="NovaWorld"></label><label>Тип сервера<select id="serverType"><option value="vanilla">Vanilla (официальный)</option><option value="paper">Paper (плагины)</option></select></label><label>Версия<select id="serverVersion"></select></label><label>Память RAM<select id="serverRam"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select></label></div><div class="actions"><button class="primary" id="createServer">СКАЧАТЬ И СОЗДАТЬ</button><span id="serverMessage" class="hint"></span></div></div>
+ <div class="panel"><h3>Управление сервером</h3><div class="actions"><button class="primary" id="startServer" disabled>▶ ЗАПУСТИТЬ</button><button class="outline" id="stopServer" disabled>■ ОСТАНОВИТЬ</button><label class="check"><input type="checkbox" id="eula"> Я принимаю <a href="https://aka.ms/MinecraftEULA" target="_blank">Minecraft EULA</a></label></div><div class="console" id="serverLog">Лог сервера появится здесь…</div><div class="hint" id="serverFolder"></div></div>
+ <div class="notice warning">Для игры друга через интернет серверу обычно нужен доступный внешний адрес и настройка роутера/защищённого туннеля. NovaLauncher не открывает порты автоматически. Не публикуй свой IP незнакомым людям.</div>
+</section>
+
+<section class="page" id="page-java">
+ <div class="page-head"><div><small>СРЕДА ВЫПОЛНЕНИЯ</small><h1>Установка Java</h1><p>Java нужна для запуска Minecraft и серверов.</p></div></div>
+ <div class="panel java-panel"><div class="java-icon">☕</div><div><h3 id="javaTitle">Проверяем Java…</h3><p id="javaDetail">Проверка системной установки Java.</p></div><button class="outline" id="checkJava">ПРОВЕРИТЬ</button></div>
+ <div class="panel"><h3>Установить Java</h3><p class="muted">Рекомендуется Temurin от Eclipse Adoptium. Для современных версий Minecraft обычно нужна Java 21; старым версиям могут требоваться Java 8 или 17.</p><div class="form-grid"><label>Версия Java<select id="javaVersion"><option value="21">Java 21 (современные версии)</option><option value="17">Java 17</option><option value="8">Java 8 (старые версии)</option></select></label><label>Система<input value="Windows x64" disabled></label></div><button class="primary" id="downloadJava">ОТКРЫТЬ СКАЧИВАНИЕ JAVA</button></div>
+</section>
+
+<section class="page" id="page-settings">
+ <div class="page-head"><div><small>ПЕРСОНАЛИЗАЦИЯ</small><h1>Настройки</h1><p>Настрой NovaLauncher под себя.</p></div></div>
+ <div class="panel"><h3>Цвет интерфейса</h3><p class="muted">Выбери основной акцентный цвет.</p><div class="swatches"><button class="swatch selected" data-color="#65e572" style="--swatch:#65e572" aria-label="Зелёный"></button><button class="swatch" data-color="#55b7ff" style="--swatch:#55b7ff" aria-label="Синий"></button><button class="swatch" data-color="#b58aff" style="--swatch:#b58aff" aria-label="Фиолетовый"></button><button class="swatch" data-color="#ffb45c" style="--swatch:#ffb45c" aria-label="Оранжевый"></button><button class="swatch" data-color="#ff6f91" style="--swatch:#ff6f91" aria-label="Розовый"></button></div></div>
+ <div class="panel"><h3>Игровой профиль</h3><label>Никнейм<input id="settingsNick" maxlength="16" placeholder="NovaPlayer"></label><p class="muted">Локальный ник не подтверждает владение аккаунтом Minecraft.</p><button class="primary" id="saveSettingsNick">СОХРАНИТЬ НИК</button></div>
+</section>
+<footer>© 2026 NovaLauncher <span>Не связан с Mojang или Microsoft</span></footer>
+</main></div><script src="renderer.js"></script></body></html>
