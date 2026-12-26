@@ -1,0 +1,53 @@
+name: Hova Visuals Mod Installer
+
+on:
+  push:
+    paths:
+      - 'HovaVisuals/fabric-1.20.1/**'
+      - '.github/workflows/hova-visuals-mod.yml'
+  workflow_dispatch:
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Fabric mod
+        working-directory: HovaVisuals/fabric-1.20.1
+        run: gradle build --no-daemon
+
+      - name: Verify mod JAR
+        shell: pwsh
+        run: |
+          $jar = "HovaVisuals/fabric-1.20.1/build/libs/hova-visuals-0.1.0.jar"
+          if (!(Test-Path $jar)) { throw "Expected mod JAR not found: $jar" }
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "HovaVisuals/fabric-1.20.1/dist" | Out-Null
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "HovaVisuals/fabric-1.20.1/installer/HovaVisuals.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hova-Visuals-Mod-Windows-Installer
+          path: HovaVisuals/fabric-1.20.1/dist/Hova-Visuals-Installer.exe
+          if-no-files-found: error
