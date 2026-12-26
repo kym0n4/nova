@@ -53,5 +53,8 @@
       "include": "build/installer.nsh"
     }
   },
-  "author": "LINE TEAM"
+  "author": "LINE TEAM",
+  "dependencies": {
+    "node-launcher-kit": "^2.0.0"
+  }
 }
