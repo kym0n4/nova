@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const pages=['home','versions','mods','packs','servers','java','settings'];
+const pages=['home','versions','mods','packs','servers','folder','java','settings'];
 let createdServer=null;
 function msg(id,text){$(id).textContent=text}
 function setNick(name){$('nickname').value=name;$('settingsNick').value=name;$('sideNick').textContent=name||'Игрок';$('statNick').textContent=name||'Игрок'}
@@ -11,7 +11,7 @@ function saveNick(){
 function navigate(page){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
- if(page==='mods')loadFiles('mods');if(page==='packs')loadFiles('resourcepacks');
+ if(page==='mods')loadFiles('mods');if(page==='packs')loadFiles('resourcepacks');if(page==='folder')loadMinecraftFolder();
 }
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('saveNick').onclick=saveNick;$('saveSettingsNick').onclick=()=>{$('nickname').value=$('settingsNick').value;saveNick()};
@@ -35,6 +35,24 @@ async function loadVersions(){
  }catch(e){msg('versionMessage',`Не удалось получить список: ${e.message}`)}
 }
 $('refreshVersions').onclick=loadVersions;loadVersions();
+async function loadMinecraftFolder(){
+ const target=$('minecraftFolderList'); target.innerHTML='<div class="hint">Загружаем содержимое…</div>';
+ try{
+  const data=await window.nova.minecraftFolderOverview();
+  $('minecraftFolderPath').textContent=data.folder;
+  target.innerHTML='';
+  if(!data.items.length){target.innerHTML='<div class="hint">Папка пока пустая. Установленные файлы Minecraft появятся здесь.</div>';return}
+  data.items.forEach(item=>{
+   const row=document.createElement('div');row.className='file-item';
+   const name=document.createElement('span');name.textContent=(item.directory?'📁 ':'📄 ')+item.name;
+   const size=document.createElement('small');size.textContent=item.directory?'Папка':(item.size<1024?item.size+' Б':(item.size/1024/1024).toFixed(1)+' МБ');
+   row.append(name,size);target.appendChild(row);
+  });
+ }catch(e){target.innerHTML='<div class="hint">Не удалось прочитать папку: '+e.message+'</div>'}
+}
+$('refreshMinecraftFolder').onclick=loadMinecraftFolder;
+$('openMinecraftFolder').onclick=async()=>{try{await window.nova.openMinecraftFolder();msg('minecraftFolderPath','Папка открыта в Проводнике.')}catch(e){msg('minecraftFolderPath','Ошибка: '+e.message)}};
+
 $('installVersion').onclick=()=>msg('versionMessage','Выбор сохранён. Автоматическая установка клиента и Forge/OptiFine ещё не подключена в этой сборке.');
 $('playBtn').onclick=()=>{if(saveNick())msg('homeMessage','Профиль выбран. Игровой загрузчик и реальный запуск клиента ещё нужно подключить.')};
 document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>window.nova.openLink(b.dataset.url));
