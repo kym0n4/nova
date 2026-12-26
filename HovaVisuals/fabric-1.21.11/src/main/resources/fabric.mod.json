@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "hova_visuals",
+  "version": "${version}",
+  "name": "Hova Visuals",
+  "description": "A customizable client-side visual and performance mod by LINE TEAM.",
+  "authors": ["LINE TEAM"],
+  "environment": "client",
+  "entrypoints": { "client": ["team.lineteam.hova.HovaVisualsClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
