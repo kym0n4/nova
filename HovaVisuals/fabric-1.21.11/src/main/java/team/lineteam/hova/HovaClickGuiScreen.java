@@ -123,7 +123,7 @@ public final class HovaClickGuiScreen extends Screen {
 
     private Text toggleText(ToggleEntry e) { return Text.literal(e.label()+": "+(e.enabled().get()?"ВКЛ":"ВЫКЛ")); }
     private void refresh() { clearChildren(); init(); }
-    private void apply(FpsBoostController.Preset preset) { FpsBoostController.apply(preset); status="Профиль применён."; }
+    private void apply(FpsBoostController.Preset preset) { HovaConfig.fpsBoost=true; HovaConfig.save(); FpsBoostController.apply(preset); status="Профиль производительности применён."; }
     @Override public void render(DrawContext context,int mouseX,int mouseY,float delta) {
         renderBackground(context,mouseX,mouseY,delta);
         boolean animate = HovaConfig.animateClickGui;
