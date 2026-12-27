@@ -7,8 +7,6 @@ const https = require('node:https');
 const { spawn, spawnSync } = require('node:child_process');
 const { pipeline } = require('node:stream/promises');
 
-let serverProcess = null;
-let serverLog = [];
 let mainWindow;
 
 function send(channel, payload) {
@@ -53,7 +51,7 @@ function download(url, dest) {
     request.on('error',reject);
   });
 }
-ipcMain.handle('app:paths', () => ({ minecraft: mcDir(), servers: path.join(app.getPath('userData'),'servers') }));
+ipcMain.handle('app:paths', () => ({ minecraft: mcDir() }));
 
 const VISUAL_DEFAULTS = {
  animateInventory:true,animateContainers:true,animateClickGui:true,fpsBoost:false,
@@ -217,101 +215,6 @@ ipcMain.handle('links:open', async (_e,url) => {
   if (!allowed.some(x=>url.startsWith(x))) throw new Error('Ссылка не разрешена');
   await shell.openExternal(url); return true;
 });
-let serverStarting = false;
-let serverPort = 25565;
-function serverRoot(){return path.resolve(app.getPath('userData'),'servers');}
-function isInsideServerRoot(folder){const root=serverRoot();const rel=path.relative(root,path.resolve(folder));return !!rel&&rel!=='..'&&!rel.startsWith('..'+path.sep)&&!path.isAbsolute(rel);}
-function safeServerName(value){const name=String(value||'NovaWorld').trim().replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,32);if(!name)throw new Error('Название сервера должно содержать латинские буквы или цифры.');return name;}
-function validateServerPort(value){const port=Number(value??25565);if(!Number.isInteger(port)||port<1||port>65535)throw new Error('Порт должен быть числом от 1 до 65535.');return port;}
-ipcMain.handle('server:create',async(_e,cfg={})=>{
- if(serverProcess||serverStarting)throw new Error('Сначала останови текущий сервер.');
- const version=String(cfg.version||'').trim();if(!/^\d+\.\d+(?:\.\d+)?$/.test(version))throw new Error('Выбери корректную release-версию Minecraft.');
- const type=cfg.type==='paper'?'paper':'vanilla',name=safeServerName(cfg.name),port=validateServerPort(cfg.port),base=serverRoot(),folder=path.join(base,name);
- await fsp.mkdir(base,{recursive:true});await fsp.mkdir(folder,{recursive:true});
- const jar=path.join(folder,'server.jar'),metaFile=path.join(folder,'nova-server.json');let oldMeta=null;
- try{oldMeta=JSON.parse(await fsp.readFile(metaFile,'utf8'));}catch{}
- if(fs.existsSync(jar)&&oldMeta&&(oldMeta.version!==version||oldMeta.type!==type))throw new Error('В этой папке уже создан сервер другой версии или типа. Измени название сервера.');
- let label=type==='paper'?'Paper '+version:'Vanilla '+version;
- if(!fs.existsSync(jar)){
-  const temp=jar+'.download';await fsp.rm(temp,{force:true});
-  try{
-   let url;
-   if(type==='paper'){
-    const builds=await getJson('https://api.papermc.io/v2/projects/paper/versions/'+encodeURIComponent(version)+'/builds');
-    const available=Array.isArray(builds.builds)?builds.builds:[];
-    const build=available.filter(x=>x?.downloads?.application?.name).sort((a,b)=>b.build-a.build)[0];
-    if(!build)throw new Error('Для этой версии Paper пока нет доступной сборки.');
-    url='https://api.papermc.io/v2/projects/paper/versions/'+encodeURIComponent(version)+'/builds/'+build.build+'/downloads/'+encodeURIComponent(build.downloads.application.name);
-    label+=' · build '+build.build;
-   }else{
-    const manifest=await getJson('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json');
-    const entry=(manifest.versions||[]).find(x=>x.id===version&&x.type==='release');
-    if(!entry)throw new Error('Эта release-версия Minecraft не найдена в официальном манифесте.');
-    const meta=await getJson(entry.url);if(!meta.downloads?.server?.url)throw new Error('Для этой версии Mojang не предоставляет серверный файл.');url=meta.downloads.server.url;
-   }
-   await download(url,temp);const stat=await fsp.stat(temp);if(stat.size<1024)throw new Error('Серверный файл скачался неполностью.');
-   const handle=await fsp.open(temp,'r');try{const header=Buffer.alloc(4);await handle.read(header,0,4,0);if(header[0]!==0x50||header[1]!==0x4b)throw new Error('Скачанный файл не является корректным JAR-архивом.');}finally{await handle.close();}
-   await fsp.rename(temp,jar);
-  }catch(error){await fsp.rm(temp,{force:true});throw new Error('Не удалось подготовить сервер: '+error.message);}
- }
- const eulaFile=path.join(folder,'eula.txt');if(!fs.existsSync(eulaFile))await fsp.writeFile(eulaFile,'eula=false\r\n','utf8');
- const properties=path.join(folder,'server.properties');
- if(!fs.existsSync(properties))await fsp.writeFile(properties,'server-ip=\r\nserver-port='+port+'\r\nmotd='+name+'\r\nonline-mode=true\r\n','utf8');
- else{let text=await fsp.readFile(properties,'utf8');if(/^server-port=/m.test(text))text=text.replace(/^server-port=.*$/m,'server-port='+port);else text+='\r\nserver-port='+port+'\r\n';await fsp.writeFile(properties,text,'utf8');}
- await fsp.writeFile(path.join(folder,'server-version.txt'),version+'\r\n','utf8');
- await fsp.writeFile(metaFile,JSON.stringify({name,type,version,port,createdAt:new Date().toISOString()},null,2),'utf8');
- serverPort=port;return{folder,jar,label,version,type,port,needsEula:!/^\\s*eula=true\\s*$/mi.test(await fsp.readFile(eulaFile,'utf8'))};
-});
-ipcMain.handle('server:getConnectionInfo',async()=>{
- const lan=[];for(const entries of Object.values(os.networkInterfaces()))for(const entry of entries||[]){const ipv4=entry.family==='IPv4'||entry.family===4;if(ipv4&&!entry.internal&&!entry.address.startsWith('169.254.'))lan.push(entry.address);}
- return{local:'127.0.0.1:'+serverPort,lan:[...new Set(lan)].map(address=>address+':'+serverPort),port:serverPort};
-});
-ipcMain.handle('server:acceptEula',async(_e,folder)=>{
- if(!isInsideServerRoot(folder))throw new Error('Недопустимая папка сервера.');
- const root=path.resolve(folder);if(!fs.existsSync(path.join(root,'server.jar')))throw new Error('Сначала создай сервер.');
- await fsp.writeFile(path.join(root,'eula.txt'),'eula=true\r\n','utf8');return true;
-});
-ipcMain.handle('server:start',async(_e,cfg={})=>{
- if(serverProcess||serverStarting)throw new Error('Сервер уже запущен или запускается.');
- const folder=path.resolve(String(cfg.folder||''));if(!isInsideServerRoot(folder))throw new Error('Папка сервера находится вне каталога NovaLauncher.');
- const jar=path.join(folder,'server.jar'),eulaFile=path.join(folder,'eula.txt');
- if(!fs.existsSync(jar))throw new Error('server.jar не найден. Создай сервер заново.');
- if(!fs.existsSync(eulaFile)||!/^\\s*eula=true\\s*$/mi.test(await fsp.readFile(eulaFile,'utf8')))throw new Error('Перед запуском необходимо принять Minecraft EULA.');
- const version=(await fsp.readFile(path.join(folder,'server-version.txt'),'utf8').catch(()=> '1.21.11')).trim()||'1.21.11';
- const ram=Number(cfg.ram??4);if(![2,3,4,6,8,10,12,16].includes(ram))throw new Error('Выбери допустимый объём RAM.');
- const properties=await fsp.readFile(path.join(folder,'server.properties'),'utf8').catch(()=> '');
- const portMatch=properties.match(/^server-port=(\d+)$/m);serverPort=validateServerPort(portMatch?portMatch[1]:25565);
- serverStarting=true;send('server:state',{running:false,starting:true});
- try{
-  const {RuntimeManager,getJavaComponent}=require('node-launcher-kit'),manager=new RuntimeManager(path.join(mcDir(),'java'));
-  manager.on('progress',progress=>send('server:log','Подготовка Java: '+JSON.stringify(progress)+'\n'));
-  send('server:log','Подготавливаем Java для Minecraft '+version+'…\n');
-  const java=await manager.use(await getJavaComponent(version));if(!java)throw new Error('Не удалось получить путь к Java.');
-  const child=spawn(java,['-Xms'+ram+'G','-Xmx'+ram+'G','-jar','server.jar','nogui'],{cwd:folder,windowsHide:true,stdio:['pipe','pipe','pipe']});
-  serverProcess=child;serverLog=[];
-  const onData=data=>{const chunk=data.toString();serverLog.push(chunk);if(serverLog.length>300)serverLog.splice(0,serverLog.length-300);send('server:log',chunk);};
-  child.stdout.on('data',onData);child.stderr.on('data',onData);
-  child.on('close',(code,signal)=>{if(serverProcess===child)serverProcess=null;serverStarting=false;send('server:state',{running:false,code,signal});});
-  await new Promise((resolve,reject)=>{
-   const onSpawn=()=>{child.removeListener('error',onError);serverStarting=false;send('server:state',{running:true,port:serverPort});resolve();};
-   const onError=error=>{child.removeListener('spawn',onSpawn);if(serverProcess===child)serverProcess=null;serverStarting=false;send('server:state',{running:false,error:error.message});reject(new Error('Не удалось запустить Java: '+error.message));};
-   child.once('spawn',onSpawn);child.once('error',onError);
-  });
-  return{started:true,port:serverPort,java};
- }catch(error){serverStarting=false;if(serverProcess&&serverProcess.exitCode!==null)serverProcess=null;send('server:state',{running:false,error:error.message});throw error;}
-});
-ipcMain.handle('server:stop',async()=>{
- const child=serverProcess;if(!child)return{running:false};
- if(child.stdin?.writable){try{child.stdin.write('stop\n');}catch{child.kill();}}else child.kill();
- const timer=setTimeout(()=>{if(serverProcess===child&&child.exitCode===null&&child.signalCode===null)child.kill();},10000);
- child.once('close',()=>clearTimeout(timer));return{stopping:true};
-});
-ipcMain.handle('server:command',async(_e,command)=>{
- if(!serverProcess||!serverProcess.stdin?.writable)throw new Error('Сервер не запущен.');
- const safe=String(command??'').replace(/[\r\n]/g,'').trim().slice(0,200);if(!safe)throw new Error('Введите команду.');
- serverProcess.stdin.write(safe+'\n');return{sent:true};
-});
-
 // --- NovaLauncher Minecraft Java runtime (offline profile) ---
 let gameProcess = null;
 function getText(url) {
