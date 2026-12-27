@@ -55,6 +55,169 @@ function download(url, dest) {
 }
 ipcMain.handle('app:paths', () => ({ minecraft: mcDir(), servers: path.join(app.getPath('userData'),'servers') }));
 
+const VISUAL_DEFAULTS = {
+ animateInventory:true,animateContainers:true,animateClickGui:true,fpsBoost:false,
+ showFps:true,showPing:true,showCoordinates:false,showArmorHud:true,showTargetHud:true,showPotionHud:true,showTotemCounter:true,showWorldClock:false,showHealth:true,showHunger:true,showSpeed:false,showDirection:false,showNear:true,showBiome:false,showDimension:false,showExperience:true,showHeldItem:false,showKeystrokes:true,showCompass:false,showCps:false,showYawPitch:false,showChunkCoords:false,showDayCount:false,showMoonPhase:false,showWeather:false,showLightLevel:false,showSkyLight:false,showBlockLight:false,showTargetBlock:false,showTargetDistance:false,showOffhand:false,showHotbarSlot:false,showEmptySlots:false,showArmorAverage:false,showEffectCount:false,showNearbyEntities:false,showNearbyMobs:false,showDroppedItems:false,showBiomeTemp:false,showBlockBelow:false,showMiniSword:false,showMiniShield:false,showMiniBow:false,showMiniCrossbow:false,showMiniTrident:false,showMiniTotem:false,showMiniPotion:false,showMiniGoldenApple:false,showMiniPearl:false,showMiniClock:false,showMiniCompass:false,showMiniElytra:false,showFlightStatus:false,showHeldDurabilityBar:false,showArmorDurabilityBars:false,showEnchantMarker:false,showHotbarItemName:false,showEffectIcons:false,showUseProgress:false,showOffhandIcon:false,
+ visualsEnabled:true,fpsStyle:1,fpsShowLabel:true,fpsShowIcon:true,timeToggleKey:298,timeOverrideEnabled:false,localNight:false,showTimeWidget:true,
+ cardPreset:0,cardBackgroundColor:-16447225,cardBorderColor:-14618534,cardTextColor:-1378836,cardAccentColor:-10095222,cardBackgroundAlpha:240,cardBorderWidth:2,cardCornerRadius:7,cardGlow:true,
+ statusCardX:-1,statusCardY:-1,nearbyCardX:-1,nearbyCardY:-1,targetCardX:-1,targetCardY:-1,armorCardX:-1,armorCardY:-1
+};
+const visualsConfigPaths = async () => {
+ const root=mcDir();
+ const loader=await resolveModloader('1.21.11','fabric');
+ const instance=path.join(root,'instances','NovaLauncher',`1.21.11-fabric-${loader.version}`);
+ return [path.join(instance,'config','hova-visuals.json'),path.join(root,'config','hova-visuals.json')];
+};
+ipcMain.handle('visuals:getConfig', async () => {
+ const files=await visualsConfigPaths();let saved={};
+ for(const file of files){try{saved=JSON.parse(await fsp.readFile(file,'utf8'));break;}catch{}}
+ return {...VISUAL_DEFAULTS,...saved,openMenuKey:Number.isInteger(saved.openMenuKey)?saved.openMenuKey:295};
+});
+ipcMain.handle('visuals:saveConfig', async (_e,cfg) => {
+ const files=await visualsConfigPaths();
+ let previous={};
+ for(const file of files){try{previous=JSON.parse(await fsp.readFile(file,'utf8'));break;}catch{}}
+ const keyValue=Number.isInteger(cfg?.openMenuKey)?cfg.openMenuKey:previous.openMenuKey;
+ const safe={...previous,...(cfg&&typeof cfg==='object'?cfg:{}),openMenuKey:Number.isInteger(keyValue)?Math.max(0,Math.min(400,keyValue)):295};
+ for(const key of Object.keys(VISUAL_DEFAULTS)){
+  if(['fpsStyle','timeToggleKey'].includes(key))safe[key]=Number.isInteger(cfg?.[key])?Math.max(0,Math.min(key==='fpsStyle'?3:400,cfg[key])):VISUAL_DEFAULTS[key];
+  else if(['cardBackgroundColor','cardBorderColor','cardTextColor','cardAccentColor'].includes(key))safe[key]=Number.isInteger(cfg?.[key])?cfg[key]|0:VISUAL_DEFAULTS[key];
+  else if(['cardPreset','cardBackgroundAlpha','cardBorderWidth','cardCornerRadius'].includes(key)){const limits={cardPreset:[0,5],cardBackgroundAlpha:[40,255],cardBorderWidth:[1,5],cardCornerRadius:[0,14]};const [lo,hi]=limits[key];safe[key]=Number.isInteger(cfg?.[key])?Math.max(lo,Math.min(hi,cfg[key])):VISUAL_DEFAULTS[key];}
+  else if(['statusCardX','statusCardY','nearbyCardX','nearbyCardY','targetCardX','targetCardY','armorCardX','armorCardY'].includes(key))safe[key]=Number.isInteger(cfg?.[key])?Math.max(-1,Math.min(10000,cfg[key])):VISUAL_DEFAULTS[key];
+  else safe[key]=typeof cfg?.[key]==='boolean'?cfg[key]:VISUAL_DEFAULTS[key];
+ }
+ for(const file of files){await fsp.mkdir(path.dirname(file),{recursive:true});const temp=file+'.tmp';await fsp.writeFile(temp,JSON.stringify(safe,null,2));await fsp.rm(file,{force:true});await fsp.rename(temp,file);}
+ return {saved:true,file:files[0],config:safe};
+});
+ipcMain.handle('visuals:install', async (_e, cfg = {}) => {
+ const gameVersion=String(cfg.gameVersion||'1.21.11');
+ const loader=String(cfg.loader||'fabric');
+ if(gameVersion!=='1.21.11') throw new Error('Пока поддерживается только Minecraft 1.21.11.');
+ if(loader==='optifine'){
+  await shell.openExternal('https://optifine.net/downloads');
+  return {external:true,loader,gameVersion,version:'HD U J9',url:'https://optifine.net/downloads'};
+ }
+ if(loader!=='fabric') throw new Error('Выбери Fabric или OptiFine.');
+ const root=mcDir();
+ const resolved=await resolveModloader(gameVersion,'fabric');
+ const instance=path.join(root,'instances','NovaLauncher',`${gameVersion}-fabric-${resolved.version}`);
+ const folders=[path.join(root,'mods'),path.join(instance,'mods')];
+ const bundledVisuals=app.isPackaged?path.join(process.resourcesPath,'hova-visuals-1.21.11.jar'):path.join(__dirname,'..','resources','hova-visuals-1.21.11.jar');
+ let visualsUrl=null;
+ if(!fs.existsSync(bundledVisuals)){
+  const release=await getJson('https://api.github.com/repos/kym0n4/nova/releases/tags/hova-visuals-latest');
+  const asset=(release.assets||[]).find(item=>item.name==='hova-visuals-1.21.11.jar'&&item.state==='uploaded');
+  if(!asset?.browser_download_url)throw new Error('В релизе Hova Visuals пока нет файла hova-visuals-1.21.11.jar. Повтори установку позже.');
+  visualsUrl=asset.browser_download_url;
+ }
+ const assets=[
+  {name:'hova-visuals-1.21.11.jar',url:visualsUrl,bundled:bundledVisuals},
+  {name:'fabric-api-0.139.5+1.21.11.jar',url:'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.139.5+1.21.11/fabric-api-0.139.5+1.21.11.jar'}
+ ];
+ for(const folder of folders){await fsp.mkdir(folder,{recursive:true});for(const asset of assets){const dest=path.join(folder,asset.name),temp=dest+'.download';try{if(asset.bundled&&fs.existsSync(asset.bundled))await fsp.copyFile(asset.bundled,temp);else await download(asset.url,temp);const fd=await fsp.open(temp,'r');try{const head=Buffer.alloc(4);await fd.read(head,0,4,0);if(head[0]!==0x50||head[1]!==0x4b)throw new Error('Скачанный файл не похож на JAR: '+asset.name);}finally{await fd.close();}await fsp.rm(dest,{force:true});await fsp.rename(temp,dest);}catch(error){await fsp.rm(temp,{force:true});throw new Error('Не удалось установить '+asset.name+': '+error.message);}}}
+ return {installed:true,loader,gameVersion,folder:folders[1],files:assets.map(x=>x.name)};
+});
+ipcMain.handle('app:openMinecraftFolder', async () => {
+  const folder = mcDir();
+  await fsp.mkdir(folder, { recursive: true });
+  const error = await shell.openPath(folder);
+  if (error) throw new Error(error);
+  return { opened: true, folder };
+});
+ipcMain.handle('app:minecraftFolderOverview', async () => {
+  const folder = mcDir();
+  await fsp.mkdir(folder, { recursive: true });
+  const entries = await fsp.readdir(folder, { withFileTypes: true });
+  const items = await Promise.all(entries.map(async entry => {
+    const full = path.join(folder, entry.name);
+    let size = 0;
+    if (entry.isFile()) { try { size = (await fsp.stat(full)).size; } catch {} }
+    return { name: entry.name, directory: entry.isDirectory(), size };
+  }));
+  return { folder, items: items.sort((a,b) => Number(b.directory)-Number(a.directory) || a.name.localeCompare(b.name)) };
+});
+ipcMain.handle('versions:list', async () => {
+  const manifest = await getJson('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json');
+  return {latest:manifest.latest, versions:manifest.versions.filter(v=>v.type==='release').slice(0,100).map(v=>({id:v.id,type:v.type}))};
+});
+ipcMain.handle('files:pickInstall', async (_e, kind) => {
+  const filters = kind === 'mods'
+    ? [{name:'Minecraft mods',extensions:['jar']}]
+    : [{name:'Resource packs',extensions:['zip']}];
+  const result = await dialog.showOpenDialog({properties:['openFile','multiSelections'],filters});
+  if (result.canceled) return {cancelled:true};
+  const folder = path.join(mcDir(), kind);
+  await fsp.mkdir(folder,{recursive:true});
+  const copied=[];
+  for (const source of result.filePaths) {
+    const dest=path.join(folder,path.basename(source));
+    await fsp.copyFile(source,dest); copied.push(path.basename(dest));
+  }
+  return {cancelled:false,folder,copied};
+});
+ipcMain.handle('files:list', async (_e, kind) => {
+  const folder=path.join(mcDir(),kind);
+  await fsp.mkdir(folder,{recursive:true});
+  return (await fsp.readdir(folder)).filter(n=>!n.startsWith('.'));
+});
+
+ipcMain.handle('catalog:search', async (_e, cfg) => {
+  const facets = [[`project_type:${cfg.kind}`]];
+  if (cfg.gameVersion) facets.push([`versions:${cfg.gameVersion}`]);
+  if (cfg.kind === 'mod' && cfg.loader && cfg.loader !== 'any') facets.push([`categories:${cfg.loader}`]);
+  const params = new URLSearchParams({
+    query: String(cfg.query || '').slice(0,80),
+    limit: '20',
+    index: 'relevance',
+    facets: JSON.stringify(facets)
+  });
+  const data = await getJson(`https://api.modrinth.com/v2/search?${params.toString()}`);
+  return (data.hits || []).map(x => ({
+    id:x.project_id, slug:x.slug, title:x.title, description:x.description,
+    downloads:x.downloads, icon:x.icon_url, projectType:x.project_type
+  }));
+});
+ipcMain.handle('catalog:install', async (_e, cfg) => {
+  if (!/^[A-Za-z0-9_-]{3,80}$/.test(cfg.projectId)) throw new Error('Некорректный ID проекта.');
+  const versions = await getJson(`https://api.modrinth.com/v2/project/${cfg.projectId}/version`);
+  const match = versions.find(v => (!cfg.gameVersion || v.game_versions.includes(cfg.gameVersion)) &&
+    (cfg.kind !== 'mod' || !cfg.loader || cfg.loader === 'any' || v.loaders.includes(cfg.loader)));
+  if (!match || !match.files?.length) throw new Error('Нет файла для выбранной версии Minecraft и загрузчика.');
+  const file = match.files.find(f => f.primary) || match.files[0];
+  const folderName = cfg.kind === 'resourcepack' ? 'resourcepacks' : 'mods';
+  const folder = path.join(mcDir(),folderName);
+  await fsp.mkdir(folder,{recursive:true});
+  const filename = path.basename(file.filename).replace(/[^A-Za-z0-9._-]/g,'_');
+  await download(file.url,path.join(folder,filename));
+  return {filename,folder,version:match.version_number};
+});
+
+ipcMain.handle('java:install', async (_e, major) => {
+  const versions = { 21: '1.21.11', 17: '1.19.4', 8: '1.16.5' };
+  const gameVersion = versions[Number(major)];
+  if (!gameVersion) throw new Error('Поддерживаются Java 8, 17 и 21.');
+  const { RuntimeManager, getJavaComponent } = require('node-launcher-kit');
+  const runtimeManager = new RuntimeManager(path.join(mcDir(), 'java'));
+  runtimeManager.on('progress', progress => send('java:progress', progress));
+  const executable = await runtimeManager.use(await getJavaComponent(gameVersion));
+  return { installed: true, major: Number(major), executable };
+});
+ipcMain.handle('java:openDownload', async () => {
+  await shell.openExternal('https://adoptium.net/temurin/releases/');
+  return true;
+});
+ipcMain.handle('java:check', async () => new Promise(resolve => {
+  const p=spawn('java',['-version'],{windowsHide:true});
+  let output=''; p.stderr.on('data',d=>output+=d); p.stdout.on('data',d=>output+=d);
+  p.on('error',()=>resolve({installed:false,version:null}));
+  p.on('close',()=>{const m=output.match(/version "([^"]+)"/); resolve({installed:!!m,version:m?.[1]||null});});
+}));
+ipcMain.handle('links:open', async (_e,url) => {
+  const allowed=['https://files.minecraftforge.net/','https://optifine.net/','https://fabricmc.net/','https://modrinth.com/','https://www.curseforge.com/'];
+  if (!allowed.some(x=>url.startsWith(x))) throw new Error('Ссылка не разрешена');
+  await shell.openExternal(url); return true;
+});
+
 ipcMain.handle('app:openMinecraftFolder', async () => {
   const folder = mcDir();
   await fsp.mkdir(folder, { recursive: true });
@@ -307,6 +470,82 @@ function findCompatibleSystemJava(version) {
   const major = raw.startsWith('1.') ? Number(raw.split('.')[1]) : Number(raw.split('.')[0]);
   return Number.isFinite(major) && major >= requiredJavaMajor(version) ? 'java' : null;
 }
+function parseMinecraftServerAddress(value){
+  const raw=String(value||'').trim();if(!raw||raw.length>253)throw new Error('Укажи корректный адрес сервера.');
+  let host=raw,port=25565;const colon=raw.lastIndexOf(':');
+  if(colon>0&&raw.indexOf(':')===colon){host=raw.slice(0,colon);const p=Number(raw.slice(colon+1));if(!Number.isInteger(p)||p<1||p>65535)throw new Error('Порт сервера должен быть от 1 до 65535.');port=p;}
+  const label='[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?';
+  const domain=new RegExp('^(?:'+label+')(?:\\.(?:'+label+'))*
+  const nickname = String(cfg.nickname || '').trim();
+  const version = String(cfg.version || '').trim();
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(nickname)) throw new Error('Ник должен содержать 3–16 латинских букв, цифр или _.');
+  if (!/^\d+\.\d+(?:\.\d+)?$/.test(version)) throw new Error('Выбери корректную версию Minecraft.');
+  const { Instance, offlineAuth, RuntimeManager, getJavaComponent } = require('node-launcher-kit');
+  const root = mcDir();
+  let javaExecutable = findCompatibleSystemJava(version);
+  if (javaExecutable) {
+    send('game:progress', { stage: 'java', message: 'Найдена подходящая Java в системе — повторная загрузка не нужна.' });
+  } else {
+    send('game:progress', { stage: 'java', message: 'Подходящая Java не найдена. Загружаем нужную версию…' });
+    const runtimeManager = new RuntimeManager(path.join(root, 'java'));
+    runtimeManager.on('progress', progress => send('game:progress', { stage: 'java', progress }));
+    javaExecutable = await runtimeManager.use(await getJavaComponent(version));
+  }
+  const modloader = await resolveModloader(version, cfg.loader || 'vanilla');
+  const serverTarget = cfg.serverAddress ? parseMinecraftServerAddress(cfg.serverAddress) : null;
+  const instance = new Instance({
+    version,
+    auth: offlineAuth(nickname),
+    paths: { root, instance: path.join(root, 'instances', 'NovaLauncher', modloader ? `${version}-${modloader.name}-${modloader.version}` : version) },
+    javaExecutable,
+    ...(serverTarget ? { args: { game: `--server ${serverTarget.host} --port ${serverTarget.port}` } } : {}),
+    ...(modloader ? { modloader } : {})
+  });
+  instance.on('progress', (type, done, total, doneSize, totalSize) => send('game:progress', { stage: type, done, total, doneSize, totalSize }));
+  instance.on('log', (step, message) => send('game:log', { step, message: String(message) }));
+  return instance;
+}
+ipcMain.handle('game:install', async (_e, cfg) => {
+  const instance = await createOfflineGame(cfg);
+  send('game:progress', { stage: 'install', message: 'Подготавливаем файлы Minecraft…' });
+  await instance.install();
+  send('game:progress', { stage: 'done', message: 'Minecraft установлен и готов к запуску.' });
+  return { installed: true, version: String(cfg.version), folder: path.join(mcDir(), 'instances', 'NovaLauncher', String(cfg.version)) };
+});
+ipcMain.handle('game:launch', async (_e, cfg) => {
+  if (gameProcess && !gameProcess.killed) throw new Error('Minecraft уже запущен.');
+  const instance = await createOfflineGame(cfg);
+  send('game:progress', { stage: 'install', message: 'Проверяем и докачиваем файлы игры…' });
+  await instance.install();
+  send('game:progress', { stage: 'launch', message: 'Запускаем Minecraft Java Edition…' });
+  gameProcess = await instance.launch();
+  gameProcess.stdout?.on('data', data => send('game:log', { step: 'stdout', message: data.toString() }));
+  gameProcess.stderr?.on('data', data => send('game:log', { step: 'stderr', message: data.toString() }));
+  gameProcess.once('close', code => {
+    send('game:state', { running: false, code });
+    gameProcess = null;
+  });
+  gameProcess.once('error', error => {
+    send('game:log', { step: 'launch', message: `Не удалось запустить Minecraft: ${error.message}` });
+    send('game:state', { running: false, error: error.message });
+    gameProcess = null;
+  });
+  send('game:state', { running: true });
+  // Оставляем NovaLauncher открытым во время игры. Minecraft получает фокус при запуске,
+  // поэтому F6 обрабатывает Fabric-мод внутри игрового окна, а не лаунчер.
+  return { started: true };
+});
+ipcMain.handle('game:stop', async () => {
+  if (gameProcess && !gameProcess.killed) gameProcess.kill();
+  gameProcess = null;
+  send('game:state', { running: false });
+  return { stopped: true };
+});
+);
+  if(!domain.test(host))throw new Error('Адрес должен быть доменом или IPv4, например nova.mc или 192.168.1.10:25565.');
+  return {host,port};
+}
+
 async function createOfflineGame(cfg) {
   const nickname = String(cfg.nickname || '').trim();
   const version = String(cfg.version || '').trim();
