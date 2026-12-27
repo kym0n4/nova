@@ -23,6 +23,9 @@ public final class HovaConfig {
             HovaHud.showCoordinates = getBoolean(json, "showCoordinates", false);
             HovaHud.showArmorHud = getBoolean(json, "showArmorHud", true);
             HovaHud.showTargetHud = getBoolean(json, "showTargetHud", true);
+            HovaHud.showPotionHud = getBoolean(json, "showPotionHud", true);
+            HovaHud.showTotemCounter = getBoolean(json, "showTotemCounter", true);
+            HovaHud.showWorldClock = getBoolean(json, "showWorldClock", false);
         } catch (Exception exception) {
             HovaVisualsClient.LOGGER.warn("Could not read Hova Visuals config; using defaults.", exception);
         }
@@ -35,6 +38,9 @@ public final class HovaConfig {
         json.addProperty("showCoordinates", HovaHud.showCoordinates);
         json.addProperty("showArmorHud", HovaHud.showArmorHud);
         json.addProperty("showTargetHud", HovaHud.showTargetHud);
+        json.addProperty("showPotionHud", HovaHud.showPotionHud);
+        json.addProperty("showTotemCounter", HovaHud.showTotemCounter);
+        json.addProperty("showWorldClock", HovaHud.showWorldClock);
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json));
