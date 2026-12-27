@@ -172,7 +172,7 @@ $('createServer').onclick=async()=>{
 $('startServer').onclick=async()=>{
  if(!createdServer)return;
  if(!$('eula').checked){msg('serverMessage','Сначала подтверди принятие EULA.');return}
- try{await window.nova.acceptEula(createdServer.folder);$('serverLog').textContent='Запускаем локальный сервер…\\n';const started=await window.nova.startServer({folder:createdServer.folder,ram:$('serverRam').value});$('serverFolder').textContent='На этом компьютере: '+started.localAddress+' · В локальной сети: '+((started.lanAddresses||[]).join(', ')||'адрес не найден');msg('serverMessage','Сервер запускается. Друзья в одной сети могут подключаться по LAN-адресу после появления статуса ГОТОВ.');}
+ try{await window.nova.acceptEula(createdServer.folder);$('serverLog').textContent='Запускаем локальный сервер…\n';const started=await window.nova.startServer({folder:createdServer.folder,ram:$('serverRam').value});$('serverFolder').textContent='На этом компьютере: '+started.localAddress+' · В локальной сети: '+((started.lanAddresses||[]).join(', ')||'адрес не найден');msg('serverMessage','Сервер запускается. Друзья в одной сети могут подключаться по LAN-адресу после появления статуса ГОТОВ.');}
  catch(e){msg('serverMessage',`Ошибка: ${e.message}`)}
 };
 $('stopServer').onclick=()=>window.nova.stopServer();
