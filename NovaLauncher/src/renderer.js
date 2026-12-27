@@ -8,6 +8,50 @@ document.addEventListener('click',event=>{
 },true);
 
 let createdServer=null;
+
+/* Interface language: Russian by default, with a persistent English option. */
+const UI_TRANSLATIONS={
+ 'РАЗДЕЛЫ':'SECTIONS','Главная':'Home','Версии':'Versions','Моды':'Mods','Визуалы':'Visuals','Ресурспаки':'Resource Packs','Сервер':'Server','Папка Minecraft':'Minecraft Folder','Установка Java':'Install Java','Настройки':'Settings','Игрок':'Player','Локальный профиль':'Local profile',
+ 'ТВОЙ МИР. ТВОИ ПРАВИЛА.':'YOUR WORLD. YOUR RULES.','Время':'Time','играть.':'to play.','Управляй версиями, модами и серверами':'Manage versions, mods and servers','в одном удобном месте.':'in one convenient place.','ИГРОВОЙ НИК':'PLAYER NAME','СОХРАНИТЬ':'SAVE','ЗАПУСТИТЬ ИГРУ':'LAUNCH GAME','ЗАГРУЗКА ВЕРСИЙ...':'LOADING VERSIONS...','Локальный ник не является аккаунтом Minecraft.':'A local nickname is not a Minecraft account.','ОБЗОР':'OVERVIEW','Центр управления':'Control Center','ПРОФИЛЬ':'PROFILE','Локальный ник':'Local nickname','ПРОВЕРКА...':'CHECKING...','Среда выполнения':'Runtime environment','ИГРОВЫЕ ФАЙЛЫ':'GAME FILES','Моды и ресурспаки':'Mods and resource packs',
+ 'УПРАВЛЕНИЕ ИГРОЙ':'GAME MANAGEMENT','Версии Minecraft':'Minecraft Versions','Релизы, снапшоты и загрузчики модификаций.':'Releases, snapshots and mod loaders.','Версия игры':'Game version','Обновить список':'Refresh list','Версия Minecraft':'Minecraft version','Тип установки':'Installation type','ПОДГОТОВИТЬ ВЕРСИЮ':'INSTALL VERSION','Загрузчики модов':'Mod loaders','ВНЕШНИЙ ВИД':'APPEARANCE','Контент':'CONTENT','Добавляй .jar-файлы в папку Minecraft mods.':'Add .jar files to the Minecraft mods folder.','Установленные моды':'Installed mods','＋ ДОБАВИТЬ МОДЫ':'＋ ADD MODS','Найти мод на Modrinth…':'Find a mod on Modrinth…','НАЙТИ':'SEARCH','Где искать моды':'Where to find mods',
+ 'ТВОЙ МИР':'YOUR WORLD','Твой Minecraft-сервер':'Your Minecraft Server','Создание сервера':'Create a server','Запуск и управление':'Launch and manage','ПЕРСОНАЛИЗАЦИЯ':'PERSONALIZATION','Настройки':'Settings','Настрой NovaLauncher под себя.':'Customize NovaLauncher.','Язык интерфейса':'Interface language','Выбери язык NovaLauncher. Выбор сохранится автоматически.':'Choose the NovaLauncher language. Your choice is saved automatically.','Язык / Language':'Language','Русский':'Russian','Цвет интерфейса':'Interface color','Выбери основной акцентный цвет.':'Choose the main accent color.','Игровой профиль':'Game profile','Никнейм':'Nickname','СОХРАНИТЬ НИК':'SAVE NICKNAME','Локальный ник не подтверждает владение аккаунтом Minecraft.':'A local nickname does not prove ownership of a Minecraft account.',
+ 'УСТАНОВИТЬ':'INSTALL','ГОТОВО':'DONE','ПОВТОРИТЬ':'RETRY','Пока ничего не установлено.':'Nothing installed yet.','Пока ничего не найдено.':'Nothing found yet.','ОСТАНОВЛЕН':'STOPPED','ЗАПУСКАЕТСЯ':'STARTING','РАБОТАЕТ':'RUNNING','ОТКРЫТЬ ПАПКУ':'OPEN FOLDER','ОБНОВИТЬ':'REFRESH','ПРОВЕРИТЬ':'CHECK','УСТАНОВИТЬ JAVA В ЛАУНЧЕРЕ':'INSTALL JAVA IN LAUNCHER','Установить Java':'Install Java','Java нужна для запуска Minecraft и серверов.':'Java is required to run Minecraft and servers.','Версия Java':'Java version','Система':'System',
+ 'Режимы':'Modes','Настройки HUD':'HUD Settings','Все режимы':'All modes','PvP':'PvP','Выживание':'Survival','Исследование':'Exploration','Строительство':'Building','Производительность':'Performance','Тонкая настройка':'Fine tuning','СОХРАНИТЬ':'SAVE','Дизайн счётчика FPS':'FPS Counter Design','Стиль':'Style','Показывать надпись FPS':'Show FPS label','Показывать значок ✦':'Show ✦ icon','Кнопка открытия меню Hova':'Hova menu key','Единый дизайн игрового HUD':'Unified in-game HUD design','Расположение карточек HUD':'HUD Card Layout','Карточка':'Card','Статистика':'Stats','Цель':'Target','Броня':'Armor','Позиция X':'X Position','Позиция Y':'Y Position','Масштаб':'Scale','СБРОСИТЬ ПОЗИЦИИ':'RESET POSITIONS','Локальное время — только на твоём экране':'Local time — only on your screen','Время':'Time','День':'Day','Ночь':'Night',
+ 'Подключение к серверу':'Connect to a server','Название сервера':'Server name','IP / адрес сервера':'Server IP / address','＋ ДОБАВИТЬ СЕРВЕР':'＋ ADD SERVER','ПОДКЛЮЧИТЬ':'CONNECT','УДАЛИТЬ':'DELETE','СОЗДАТЬ И СКАЧАТЬ':'CREATE AND DOWNLOAD','▶ ЗАПУСТИТЬ':'▶ START','■ ОСТАНОВИТЬ':'■ STOP','ОТПРАВИТЬ':'SEND','Название':'Name','Движок':'Software','Память RAM':'RAM','Команда сервера, например: help':'Server command, e.g. help',
+ 'Папка Minecraft':'Minecraft Folder','ФАЙЛЫ ИГРЫ':'GAME FILES','Расположение игры':'Game location','Открывай игровую папку и просматривай основные файлы.':'Open the game folder and browse its main files.','Не связан с Mojang или Microsoft':'Not affiliated with Mojang or Microsoft'
+};
+const UI_REVERSE_TRANSLATIONS=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([ru,en])=>[en,ru]));
+function applyInterfaceLanguage(language){
+ const lang=language==='en'?'en':'ru';
+ document.documentElement.lang=lang;
+ const map=lang==='en'?UI_TRANSLATIONS:UI_REVERSE_TRANSLATIONS;
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let node;
+ while((node=walker.nextNode())){
+  const raw=node.nodeValue,trimmed=raw.trim();
+  if(!trimmed)continue;
+  const translated=map[trimmed];
+  if(translated)node.nodeValue=raw.replace(trimmed,translated);
+ }
+ document.querySelectorAll('input[placeholder],textarea[placeholder],option, [aria-label]').forEach(el=>{
+  for(const attr of ['placeholder','aria-label']){
+   if(!el.hasAttribute(attr))continue;
+   const value=el.getAttribute(attr);if(map[value])el.setAttribute(attr,map[value]);
+  }
+  if(el.tagName==='OPTION' && map[el.textContent.trim()]){
+   const value=el.textContent.trim();el.textContent=map[value];
+  }
+ });
+}
+const initialLanguage=localStorage.getItem('nova-language')||'ru';
+$('languageSelect').value=initialLanguage;
+applyInterfaceLanguage(initialLanguage);
+$('languageSelect').addEventListener('change',event=>{
+ const language=event.target.value==='en'?'en':'ru';
+ localStorage.setItem('nova-language',language);
+ applyInterfaceLanguage(language);
+});
+
 function msg(id,text){$(id).textContent=text}
 function setNick(name){$('nickname').value=name;$('settingsNick').value=name;$('sideNick').textContent=name||'Игрок';$('statNick').textContent=name||'Игрок'}
 function saveNick(){
