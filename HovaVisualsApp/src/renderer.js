@@ -59,6 +59,8 @@ const pages = {
       <label class="toggle-row"><span><b>NEAR</b><small>Игроки поблизости и расстояние до них (до 64 блоков)</small></span><input type="checkbox" data-visual="near"></label>
       <label class="toggle-row"><span><b>Biome HUD</b><small>Название текущего биома</small></span><input type="checkbox" data-visual="biome"></label>
       <label class="toggle-row"><span><b>Dimension HUD</b><small>Текущее измерение: Overworld, Nether или End</small></span><input type="checkbox" data-visual="dimension"></label>
+      <label class="toggle-row"><span><b>XP / Level HUD</b><small>Уровень опыта и прогресс полосы</small></span><input type="checkbox" data-visual="experience"></label>
+      <label class="toggle-row"><span><b>Held Item HUD</b><small>Предмет в руке и его прочность</small></span><input type="checkbox" data-visual="heldItem"></label>
       
     </div><p class="hint">Изменения записываются в .minecraft/config/hova-visuals.json. Если Minecraft уже открыт, перезапусти игру, чтобы перечитать настройки.</p>`,
   'Профили игры': () => `
