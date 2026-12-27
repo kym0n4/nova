@@ -243,7 +243,7 @@ public final class HovaConfig {
         }
     }
 
-    private static float getScale(JsonObject json, String key) { return json.has(key) ? Math.max(0.5f, Math.min(2.0f, json.get(key).getAsFloat())) : 1.0f; }
+    private static float getScale(JsonObject json, String key) { return json.has(key) ? Math.max(0.2f, Math.min(2.0f, json.get(key).getAsFloat())) : 1.0f; }
 
     private static int getPosition(JsonObject json, String key, int fallback) { return json.has(key) ? Math.max(0, Math.min(3, json.get(key).getAsInt())) : fallback; }
 
