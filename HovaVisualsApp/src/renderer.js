@@ -25,9 +25,21 @@ const pages = {
       <article class="tile"><span class="tile-icon">▣</span><h4>Слабый ПК</h4><p>Максимально лёгкий профиль.</p><button class="primary preset" data-preset="potato">Применить</button></article>
     </div><div class="tile info"><h4>Текущий профиль</h4><p id="preset-status"></p><p class="hint">Профиль сохраняется в приложении. Для применения графических параметров непосредственно в игре нужна поддержка соответствующих настроек в установленном моде.</p></div>`,
   'Установка мода': () => `
-    <div class="section-head"><div class="eyebrow green">MINECRAFT 1.21.11</div><h3>Установка Hova Visuals</h3><p>Установи мод и Fabric API прямо в папку mods. Лаунчер Minecraft запускать не нужно — открой его самостоятельно после установки.</p></div>
-    <div class="tile"><h4>Папка игры</h4><p id="install-folder" class="path-value"></p><button class="secondary" data-action="folder">Выбрать папку .minecraft</button></div>
-    <div class="tile info"><h4>Что будет установлено</h4><p>Hova Visuals для Minecraft 1.21.11 и Fabric API 0.139.5.</p><p class="hint">Fabric Loader 0.18.1 или новее должен быть установлен в выбранный профиль Minecraft заранее.</p><button class="primary" data-action="install">Установить мод в папку mods</button></div>
+    <div class="installer-hero">
+      <div class="installer-copy"><div class="eyebrow green">МАСТЕР УСТАНОВКИ · FABRIC 1.21.11</div><h2>Всё готово<br><em>для игры.</em></h2><p>Установщик аккуратно добавит Hova Visuals и Fabric API в выбранную папку Minecraft. Остальные файлы игры останутся нетронутыми.</p><div class="installer-tags"><span>✓ Без NovaLauncher</span><span>✓ Без автозапуска игры</span></div></div>
+      <div class="installer-art"><div class="installer-ring ring-one"></div><div class="installer-ring ring-two"></div><div class="installer-logo">H</div><span class="art-caption">HOVA / CLIENT VISUALS</span></div>
+    </div>
+    <div class="installer-grid">
+      <div class="tile install-location"><div class="tile-topline"><span class="tile-icon">⌂</span><span class="step-label">ШАГ 01</span></div><h4>Папка Minecraft</h4><p id="install-folder" class="path-value"></p><button class="secondary" data-action="folder">Выбрать папку</button></div>
+      <div class="tile install-package"><div class="tile-topline"><span class="tile-icon">▣</span><span class="step-label">ШАГ 02</span></div><h4>Состав пакета</h4><div class="package-line"><span>Hova Visuals</span><b>1.21.11</b></div><div class="package-line"><span>Fabric API</span><b>0.139.5</b></div><div class="package-line"><span>Зависимость</span><b>Fabric Loader 0.18.1+</b></div></div>
+    </div>
+    <div class="tile install-action">
+      <div class="install-action-head"><div><div class="eyebrow green">ПОСЛЕДНИЙ ШАГ</div><h4>Установка компонентов</h4><p id="install-message">Выбери папку игры и нажми кнопку — всё остальное сделает установщик.</p></div><div class="install-state" id="install-state">ОЖИДАНИЕ</div></div>
+      <div class="progress-track"><div id="install-progress" class="progress-fill"></div></div>
+      <div class="progress-meta"><span id="install-stage">Ожидает запуска</span><b id="install-percent">0%</b></div>
+      <button class="primary install-button" data-action="install">Установить Hova Visuals <span>→</span></button>
+      <p class="hint install-footnote">Нужен интернет для загрузки Fabric API. Fabric Loader должен быть установлен в профиле игры заранее. Перед установкой закрой Minecraft.</p>
+    </div>
   `,
   'Визуальные настройки': () => `
     <div class="section-head"><div class="eyebrow green">ИНТЕРФЕЙС</div><h3>Элементы HUD</h3><p>Измени параметры и сохрани их в приложении.</p></div>
@@ -61,7 +73,11 @@ function show(page) {
   }
   if (page === 'Профили игры') document.getElementById('game-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
   if (page === 'Настройки') document.getElementById('game-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
-  if (page === 'Установка мода') document.getElementById('install-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
+  if (page === 'Установка мода') {
+    document.getElementById('install-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
+    const installButton = content.querySelector('[data-action="install"]');
+    if (installButton) installButton.disabled = !settings.minecraftDir;
+  }
 }
 async function refreshSettings() { settings = await window.hova.getSettings(); }
 document.querySelectorAll('.nav').forEach(button => button.addEventListener('click', () => show(button.dataset.page)));
@@ -80,14 +96,29 @@ content.addEventListener('click', async event => {
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (action === 'install') {
     const button = event.target.closest('[data-action="install"]');
-    button.disabled = true; button.textContent = 'Установка...';
+    button.disabled = true;
+    button.innerHTML = 'Установка… <span>◌</span>';
+    document.getElementById('install-state').textContent = 'В ПРОЦЕССЕ';
+    document.getElementById('install-state').classList.remove('success');
+    document.getElementById('install-progress').style.width = '3%';
     try {
       const result = await window.hova.installMod();
-      setStatus('Мод и Fabric API установлены в ' + result.folder);
-      button.textContent = 'Установлено';
+      setStatus('Hova Visuals и Fabric API установлены.');
+      document.getElementById('install-state').textContent = 'ГОТОВО';
+      document.getElementById('install-state').classList.add('success');
+      document.getElementById('install-message').textContent = 'Компоненты успешно установлены. Теперь можно открыть Minecraft Launcher вручную.';
+      document.getElementById('install-stage').textContent = 'Установка завершена';
+      document.getElementById('install-percent').textContent = '100%';
+      document.getElementById('install-progress').style.width = '100%';
+      button.innerHTML = 'Установлено <span>✓</span>';
+      button.disabled = true;
     } catch (error) {
       setStatus(error.message || 'Не удалось установить мод.', true);
-      button.disabled = false; button.textContent = 'Повторить установку';
+      document.getElementById('install-state').textContent = 'ОШИБКА';
+      document.getElementById('install-message').textContent = error.message || 'Не удалось завершить установку. Проверь папку и подключение к интернету.';
+      document.getElementById('install-stage').textContent = 'Установка прервана';
+      button.disabled = false;
+      button.innerHTML = 'Повторить установку <span>↻</span>';
     }
     return;
   }
@@ -102,5 +133,12 @@ content.addEventListener('change', async event => {
   settings.visuals[input.dataset.visual] = input.checked;
   await window.hova.saveSettings({ visuals: settings.visuals });
   setStatus(settings.minecraftDir ? 'Настройки сохранены и синхронизированы с .minecraft.' : 'Настройки сохранены. Сначала выбери папку .minecraft в разделе «Настройки».');
+});
+window.hova.onInstallProgress(progress => {
+  if (title.textContent !== 'Установка мода') return;
+  document.getElementById('install-progress').style.width = progress.percent + '%';
+  document.getElementById('install-percent').textContent = progress.percent + '%';
+  document.getElementById('install-stage').textContent = progress.stage === 'download' ? 'Загрузка' : progress.stage === 'prepare' ? 'Подготовка файлов' : progress.stage === 'install' ? 'Копирование компонентов' : 'Готово';
+  document.getElementById('install-message').textContent = progress.message;
 });
 (async () => { await refreshSettings(); show('Главная'); })();
