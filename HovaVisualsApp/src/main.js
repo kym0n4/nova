@@ -8,7 +8,7 @@ let settingsPath;
 const defaults = {
   minecraftDir: '',
   preset: 'balanced',
-  visuals: { fps: true, ping: true, coordinates: false, armorHud: true, targetHud: true, potionHud: true, totemCounter: true, worldClock: false, health: true, hunger: true, speed: false, direction: false, near: true, biome: false, dimension: false, experience: true, heldItem: false, keystrokes: true, compass: false, cps: false }
+  visuals: { fps: true, ping: true, coordinates: false, armorHud: true, targetHud: true, potionHud: true, totemCounter: true, worldClock: false, health: true, hunger: true, speed: false, direction: false, near: true, biome: false, dimension: false, experience: true, heldItem: false, keystrokes: true, compass: false, cps: false, yawPitch: false, chunkCoords: false, dayCount: false, moonPhase: false, weather: false, lightLevel: false, skyLight: false, blockLight: false, targetBlock: false, targetDistance: false, offhand: false, hotbarSlot: false, emptySlots: false, armorAverage: false, effectCount: false, nearbyEntities: false, nearbyMobs: false, droppedItems: false, biomeTemp: false, blockBelow: false }
 };
 
 function readSettings() {
@@ -79,7 +79,27 @@ function syncModConfig(settings) {
     showHeldItem: !!settings.visuals.heldItem,
     showKeystrokes: !!settings.visuals.keystrokes,
     showCompass: !!settings.visuals.compass,
-    showCps: !!settings.visuals.cps
+    showCps: !!settings.visuals.cps,
+    showYawPitch: !!settings.visuals.yawPitch,
+    showChunkCoords: !!settings.visuals.chunkCoords,
+    showDayCount: !!settings.visuals.dayCount,
+    showMoonPhase: !!settings.visuals.moonPhase,
+    showWeather: !!settings.visuals.weather,
+    showLightLevel: !!settings.visuals.lightLevel,
+    showSkyLight: !!settings.visuals.skyLight,
+    showBlockLight: !!settings.visuals.blockLight,
+    showTargetBlock: !!settings.visuals.targetBlock,
+    showTargetDistance: !!settings.visuals.targetDistance,
+    showOffhand: !!settings.visuals.offhand,
+    showHotbarSlot: !!settings.visuals.hotbarSlot,
+    showEmptySlots: !!settings.visuals.emptySlots,
+    showArmorAverage: !!settings.visuals.armorAverage,
+    showEffectCount: !!settings.visuals.effectCount,
+    showNearbyEntities: !!settings.visuals.nearbyEntities,
+    showNearbyMobs: !!settings.visuals.nearbyMobs,
+    showDroppedItems: !!settings.visuals.droppedItems,
+    showBiomeTemp: !!settings.visuals.biomeTemp,
+    showBlockBelow: !!settings.visuals.blockBelow
   };
   fs.writeFileSync(path.join(configDir, 'hova-visuals.json'), JSON.stringify(config, null, 2), 'utf8');
   return true;
@@ -135,7 +155,7 @@ function createWindow() {
       contextIsolation: true, nodeIntegration: false, sandbox: true
     }
   });
-  win.loadFile(path.join(__dirname, 'index.html'));
+  win.loadFile(path.join(__dirname, 'index.html')).catch(error => { console.error('Failed to load Hova UI:', error); dialog.showErrorBox('Hova Visuals — не удалось открыть окно', error.message); });
 }
 
 ipcMain.handle('settings:get', () => readSettings());
@@ -147,6 +167,9 @@ ipcMain.handle('minecraft:choose-folder', async () => {
 });
 ipcMain.handle('minecraft:install-mod', () => installMod());
 
+app.on('render-process-gone', (_event, webContents, details) => { console.error('Hova renderer stopped:', details); });
+process.on('uncaughtException', error => { console.error('Hova startup error:', error); try { dialog.showErrorBox('Hova Visuals — ошибка запуска', error.stack || error.message); } catch {} });
+
 app.whenReady().then(() => {
   settingsPath = path.join(app.getPath('userData'), 'settings.json');
   let saved = readSettings();
@@ -157,5 +180,5 @@ app.whenReady().then(() => {
   syncModConfig(saved);
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
-});
+}).catch(error => { console.error('Hova failed to initialize:', error); dialog.showErrorBox('Hova Visuals — ошибка запуска', error.stack || error.message); app.quit(); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
