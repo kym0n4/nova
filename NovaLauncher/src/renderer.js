@@ -214,7 +214,7 @@ const VISUAL_MODES=[
 let visualsLoaded=false,activeModeFilter='Все';
 function setVisualsTab(tab){
  document.querySelectorAll('[data-visual-tab]').forEach(b=>b.classList.toggle('active',b.dataset.visualTab===tab));
- $('visualModeFilters').hidden=tab!=='modes';$('visualModesGrid').hidden=tab!=='modes';$('visualSettingsPanel').hidden=tab!=='settings';
+ $('visualModeFilters').hidden=tab!=='modes';$('visualModesGrid').hidden=tab!=='modes';$('visualSettingsPanel').hidden=tab!=='settings';if(tab==='settings')syncHudStageScale();
 }
 document.querySelectorAll('[data-visual-tab]').forEach(b=>b.onclick=()=>setVisualsTab(b.dataset.visualTab));
 document.querySelectorAll('[data-mode-filter]').forEach(b=>b.onclick=()=>{
