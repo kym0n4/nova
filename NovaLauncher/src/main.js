@@ -53,6 +53,33 @@ function download(url, dest) {
   });
 }
 ipcMain.handle('app:paths', () => ({ minecraft: mcDir(), servers: path.join(app.getPath('userData'),'servers') }));
+
+const VISUAL_DEFAULTS = {
+ showFps:true,showPing:true,showCoordinates:false,showArmorHud:true,showTargetHud:true,showPotionHud:true,showTotemCounter:true,showWorldClock:false,showHealth:true,showHunger:true,showSpeed:false,showDirection:false,showNear:true,showBiome:false,showDimension:false,showExperience:true,showHeldItem:false,showKeystrokes:true,showCompass:false,showCps:false,showYawPitch:false,showChunkCoords:false,showDayCount:false,showMoonPhase:false,showWeather:false,showLightLevel:false,showSkyLight:false,showBlockLight:false,showTargetBlock:false,showTargetDistance:false,showOffhand:false,showHotbarSlot:false,showEmptySlots:false,showArmorAverage:false,showEffectCount:false,showNearbyEntities:false,showNearbyMobs:false,showDroppedItems:false,showBiomeTemp:false,showBlockBelow:false,showMiniSword:false,showMiniShield:false,showMiniBow:false,showMiniCrossbow:false,showMiniTrident:false,showMiniTotem:false,showMiniPotion:false,showMiniGoldenApple:false,showMiniPearl:false,showMiniClock:false,showMiniCompass:false,showMiniElytra:false,showFlightStatus:false,showHeldDurabilityBar:false,showArmorDurabilityBars:false,showEnchantMarker:false,showHotbarItemName:false,showEffectIcons:false,showUseProgress:false,showOffhandIcon:false
+};
+const visualsConfigPath = () => path.join(mcDir(),'config','hova-visuals.json');
+ipcMain.handle('visuals:getConfig', async () => {
+ const file=visualsConfigPath(); let saved={};
+ try{saved=JSON.parse(await fsp.readFile(file,'utf8'));}catch{}
+ return {...VISUAL_DEFAULTS,...saved,openMenuKey:Number.isInteger(saved.openMenuKey)?saved.openMenuKey:295};
+});
+ipcMain.handle('visuals:saveConfig', async (_e,cfg) => {
+ const safe={openMenuKey:Number.isInteger(cfg?.openMenuKey)?Math.max(0,Math.min(400,cfg.openMenuKey)):295};
+ for(const key of Object.keys(VISUAL_DEFAULTS))safe[key]=typeof cfg?.[key]==='boolean'?cfg[key]:VISUAL_DEFAULTS[key];
+ const file=visualsConfigPath();await fsp.mkdir(path.dirname(file),{recursive:true});
+ const temp=file+'.tmp';await fsp.writeFile(temp,JSON.stringify(safe,null,2));await fsp.rename(temp,file);
+ return {saved:true,file,config:safe};
+});
+ipcMain.handle('visuals:install', async () => {
+ const root=mcDir();const mods=path.join(root,'mods');await fsp.mkdir(mods,{recursive:true});
+ const assets=[
+  {name:'hova-visuals-1.21.11.jar',url:'https://github.com/kym0n4/nova/releases/download/hova-visuals-latest/hova-visuals-1.21.11.jar'},
+  {name:'fabric-api-0.139.5+1.21.11.jar',url:'https://maven.fabricmc.net/net/fabricmc/fabric-api/0.139.5+1.21.11/fabric-api-0.139.5+1.21.11.jar'}
+ ];
+ for(const asset of assets){const dest=path.join(mods,asset.name),temp=dest+'.download';await download(asset.url,temp);const fd=await fsp.open(temp,'r');try{const head=Buffer.alloc(4);await fd.read(head,0,4,0);if(head[0]!==0x50||head[1]!==0x4b)throw new Error('Скачанный файл не похож на JAR: '+asset.name);}finally{await fd.close();}await fsp.rename(temp,dest);}
+ return {installed:true,folder:mods,files:assets.map(x=>x.name)};
+});
+
 ipcMain.handle('app:openMinecraftFolder', async () => {
   const folder = mcDir();
   await fsp.mkdir(folder, { recursive: true });
