@@ -1,4 +1,5 @@
 name: Build NovaLauncher Windows installer
+# Package the launcher together with the compiled Hova Visuals mod.
 
 on:
   workflow_dispatch:
