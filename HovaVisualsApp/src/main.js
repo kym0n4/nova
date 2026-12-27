@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const https = require('node:https');
+const crypto = require('node:crypto');
 
 let settingsPath;
 const defaults = {
@@ -19,7 +20,7 @@ function readSettings() {
 
 function requestBuffer(url, headers = {}, redirects = 5) {
   return new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'User-Agent': 'Hova-Visuals-Installer', ...headers } }, response => {
+    const request = https.get(url, { headers: { 'User-Agent': 'Hova-Visuals-Installer', ...headers } }, response => {
       if ([301, 302, 303, 307, 308].includes(response.statusCode) && response.headers.location && redirects > 0) {
         response.resume();
         return resolve(requestBuffer(new URL(response.headers.location, url).toString(), headers, redirects - 1));
@@ -31,8 +32,27 @@ function requestBuffer(url, headers = {}, redirects = 5) {
       const chunks = [];
       response.on('data', chunk => chunks.push(chunk));
       response.on('end', () => resolve(Buffer.concat(chunks)));
-    }).on('error', reject);
+    });
+    request.setTimeout(30000, () => request.destroy(new Error('Превышено время ожидания загрузки. Проверь подключение к интернету.')));
+    request.on('error', reject);
   });
+}
+
+function reportInstall(stage, percent, message) {
+  for (const win of BrowserWindow.getAllWindows()) {
+    win.webContents.send('minecraft:install-progress', { stage, percent, message });
+  }
+}
+
+async function writeAtomically(filePath, data) {
+  const tempPath = filePath + '.hova-' + crypto.randomBytes(5).toString('hex') + '.tmp';
+  try {
+    fs.writeFileSync(tempPath, data);
+    fs.renameSync(tempPath, filePath);
+  } catch (error) {
+    try { fs.rmSync(tempPath, { force: true }); } catch {}
+    throw error;
+  }
 }
 
 function syncModConfig(settings) {
@@ -61,20 +81,34 @@ function writeSettings(next) {
 
 async function installMod() {
   const settings = readSettings();
-  if (!settings.minecraftDir || !fs.existsSync(settings.minecraftDir)) {
-    throw new Error('Сначала выбери существующую папку .minecraft в разделе «Настройки».');
+  if (!settings.minecraftDir || !fs.existsSync(settings.minecraftDir) || !fs.statSync(settings.minecraftDir).isDirectory()) {
+    throw new Error('Выбери существующую папку .minecraft перед установкой.');
   }
   const bundledMod = path.join(process.resourcesPath, 'hova-visuals-1.21.11.jar');
-  if (!fs.existsSync(bundledMod)) throw new Error('В установщике не найден файл мода для Minecraft 1.21.11.');
+  if (!fs.existsSync(bundledMod)) throw new Error('В установщике не найден файл Hova Visuals. Переустанови приложение.');
+  const modJar = fs.readFileSync(bundledMod);
+  if (modJar.length < 4 || modJar[0] !== 0x50 || modJar[1] !== 0x4b) {
+    throw new Error('Файл мода повреждён или имеет неверный формат.');
+  }
+
   const modsDir = path.join(settings.minecraftDir, 'mods');
   fs.mkdirSync(modsDir, { recursive: true });
-  const modJar = fs.readFileSync(bundledMod);
   const apiUrl = 'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.139.5+1.21.11/fabric-api-0.139.5+1.21.11.jar';
+  reportInstall('download', 12, 'Проверяем комплект мода и загружаем Fabric API…');
   const fabricApi = await requestBuffer(apiUrl);
-  fs.writeFileSync(path.join(modsDir, 'hova-visuals-1.21.11.jar'), modJar);
-  fs.writeFileSync(path.join(modsDir, 'fabric-api-0.139.5+1.21.11.jar'), fabricApi);
+  if (fabricApi.length < 4 || fabricApi[0] !== 0x50 || fabricApi[1] !== 0x4b) {
+    throw new Error('Fabric API загрузился некорректно. Попробуй ещё раз.');
+  }
+
+  reportInstall('prepare', 58, 'Подготавливаем файлы в папке mods…');
+  const modPath = path.join(modsDir, 'hova-visuals-1.21.11.jar');
+  const apiPath = path.join(modsDir, 'fabric-api-0.139.5+1.21.11.jar');
+  await writeAtomically(apiPath, fabricApi);
+  reportInstall('install', 82, 'Устанавливаем Hova Visuals…');
+  await writeAtomically(modPath, modJar);
   syncModConfig(settings);
-  return { installed: true, folder: modsDir };
+  reportInstall('done', 100, 'Готово! Мод и Fabric API установлены.');
+  return { installed: true, folder: modsDir, modBytes: modJar.length, apiBytes: fabricApi.length };
 }
 
 function createWindow() {
