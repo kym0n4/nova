@@ -178,7 +178,16 @@ $('startServer').onclick=async()=>{
 $('stopServer').onclick=()=>window.nova.stopServer();
 $('eula').onchange=()=>{$('startServer').disabled=!createdServer||!$('eula').checked};
 window.nova.onServerLog(line=>{const c=$('serverLog');c.textContent+=line;c.scrollTop=c.scrollHeight});
-window.nova.onServerState(s=>{$('serverState').textContent=s.running?'● ЗАПУЩЕН':'● ОСТАНОВЛЕН';$('stopServer').disabled=!s.running});
+window.nova.onServerState(async s=>{
+ $('serverState').textContent=s.running?'● ЗАПУЩЕН':'● ОСТАНОВЛЕН';
+ $('stopServer').disabled=!s.running;
+ const output=$('serverAddresses');
+ if(!s.running){output.textContent='';return;}
+ try{
+  const info=await window.nova.getServerConnectionInfo();
+  output.textContent='На этом ПК: '+info.local+(info.lan.length?'\nВ локальной сети: '+info.lan.join('  ·  '):'\nНе удалось определить LAN-адрес.');
+ }catch(e){output.textContent='Не удалось получить адреса: '+e.message;}
+});
 
 async function renderSavedServers(){
  const list=await window.nova.listSavedServers();
