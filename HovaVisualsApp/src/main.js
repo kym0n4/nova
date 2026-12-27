@@ -99,6 +99,26 @@ function syncModConfig(settings) {
     showNearbyMobs: !!settings.visuals.nearbyMobs,
     showDroppedItems: !!settings.visuals.droppedItems,
     showBiomeTemp: !!settings.visuals.biomeTemp,
+    showBlockBelow: !!settings.visuals.blockBelow,
+    showYawPitch: !!settings.visuals.yawPitch,
+    showChunkCoords: !!settings.visuals.chunkCoords,
+    showDayCount: !!settings.visuals.dayCount,
+    showMoonPhase: !!settings.visuals.moonPhase,
+    showWeather: !!settings.visuals.weather,
+    showLightLevel: !!settings.visuals.lightLevel,
+    showSkyLight: !!settings.visuals.skyLight,
+    showBlockLight: !!settings.visuals.blockLight,
+    showTargetBlock: !!settings.visuals.targetBlock,
+    showTargetDistance: !!settings.visuals.targetDistance,
+    showOffhand: !!settings.visuals.offhand,
+    showHotbarSlot: !!settings.visuals.hotbarSlot,
+    showEmptySlots: !!settings.visuals.emptySlots,
+    showArmorAverage: !!settings.visuals.armorAverage,
+    showEffectCount: !!settings.visuals.effectCount,
+    showNearbyEntities: !!settings.visuals.nearbyEntities,
+    showNearbyMobs: !!settings.visuals.nearbyMobs,
+    showDroppedItems: !!settings.visuals.droppedItems,
+    showBiomeTemp: !!settings.visuals.biomeTemp,
     showBlockBelow: !!settings.visuals.blockBelow
   };
   fs.writeFileSync(path.join(configDir, 'hova-visuals.json'), JSON.stringify(config, null, 2), 'utf8');
@@ -166,6 +186,9 @@ ipcMain.handle('minecraft:choose-folder', async () => {
   return writeSettings({ minecraftDir: result.filePaths[0] });
 });
 ipcMain.handle('minecraft:install-mod', () => installMod());
+
+app.on('render-process-gone', (_event, webContents, details) => { console.error('Hova renderer stopped:', details); });
+process.on('uncaughtException', error => { console.error('Hova startup error:', error); try { dialog.showErrorBox('Hova Visuals — ошибка запуска', error.stack || error.message); } catch {} });
 
 app.on('render-process-gone', (_event, webContents, details) => { console.error('Hova renderer stopped:', details); });
 process.on('uncaughtException', error => { console.error('Hova startup error:', error); try { dialog.showErrorBox('Hova Visuals — ошибка запуска', error.stack || error.message); } catch {} });
