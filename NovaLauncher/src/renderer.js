@@ -337,9 +337,9 @@
     const config = await call('getVisualsConfig');
     visualConfig = config && typeof config === 'object' ? config : {};
     renderVisualOptions(visualConfig);
-    const mappings = { fpsStyle:'fpsStyle', fpsShowLabel:'fpsShowLabel', fpsShowIcon:'fpsShowIcon', visualMenuKey:'visualMenuKey', visualLocalTime:'visualLocalTime', visualTimeKey:'visualTimeKey', visualTimeEnabled:'visualTimeEnabled', visualTimeWidget:'visualTimeWidget' };
+    const mappings = { fpsStyle:'fpsStyle', fpsShowLabel:'fpsShowLabel', fpsShowIcon:'fpsShowIcon', visualMenuKey:'openMenuKey', visualLocalTime:'localNight', visualTimeKey:'timeToggleKey', visualTimeEnabled:'timeOverrideEnabled', visualTimeWidget:'showTimeWidget' };
     Object.entries(mappings).forEach(([id,key]) => { if ($(id) && visualConfig[key] != null) $(id).value = String(visualConfig[key]); });
-    ['fpsShowLabel','fpsShowIcon','visualTimeEnabled','visualTimeWidget'].forEach(id => { if ($(id) && visualConfig[id] != null) $(id).checked = !!visualConfig[id]; });
+    [['fpsShowLabel','fpsShowLabel'],['fpsShowIcon','fpsShowIcon'],['visualTimeEnabled','timeOverrideEnabled'],['visualTimeWidget','showTimeWidget'],['visualLocalTime','localNight']].forEach(([id,key]) => { if ($(id) && visualConfig[key] != null) $(id).checked = !!visualConfig[key]; });
     updateVisualsButton(visualConfig.visualsEnabled !== false);
     report('visualsInstallState', 'Настройки загружены');
     updateHudStyle();
