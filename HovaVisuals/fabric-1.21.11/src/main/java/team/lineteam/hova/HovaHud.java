@@ -19,6 +19,10 @@ public final class HovaHud {
     public static boolean showPotionHud = true;
     public static boolean showTotemCounter = true;
     public static boolean showWorldClock = false;
+    public static boolean showHealth = true;
+    public static boolean showHunger = true;
+    public static boolean showSpeed = false;
+    public static boolean showDirection = false;
     private HovaHud() {}
 
     @SuppressWarnings("deprecation")
@@ -41,6 +45,31 @@ public final class HovaHud {
             if (showCoordinates) {
                 BlockPos pos = client.player.getBlockPos();
                 drawContext.drawTextWithShadow(client.textRenderer, "XYZ: " + pos.getX() + " / " + pos.getY() + " / " + pos.getZ(), x, y, 0xFFE0E8E2);
+                y += 12;
+            }
+            if (showHealth) {
+                float health = client.player.getHealth();
+                float maxHealth = client.player.getMaxHealth();
+                drawContext.drawTextWithShadow(client.textRenderer,
+                    String.format(java.util.Locale.ROOT, "HEALTH: %.1f / %.1f", health, maxHealth),
+                    x, y, health <= maxHealth * 0.3f ? 0xFFFF7777 : 0xFFFF8A8A);
+                y += 12;
+            }
+            if (showHunger) {
+                int food = client.player.getHungerManager().getFoodLevel();
+                drawContext.drawTextWithShadow(client.textRenderer, "HUNGER: " + food + "/20", x, y,
+                    food <= 6 ? 0xFFFF7777 : 0xFFFFD27A);
+                y += 12;
+            }
+            if (showSpeed) {
+                double speed = client.player.getVelocity().horizontalLength() * 20.0;
+                drawContext.drawTextWithShadow(client.textRenderer,
+                    String.format(java.util.Locale.ROOT, "SPEED: %.2f m/s", speed), x, y, 0xFFB9D8FF);
+                y += 12;
+            }
+            if (showDirection) {
+                String direction = client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT);
+                drawContext.drawTextWithShadow(client.textRenderer, "FACING: " + direction, x, y, 0xFFE0E8E2);
                 y += 12;
             }
             if (showWorldClock && client.world != null) {
