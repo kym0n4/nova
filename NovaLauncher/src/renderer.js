@@ -180,6 +180,34 @@ $('eula').onchange=()=>{$('startServer').disabled=!createdServer||!$('eula').che
 window.nova.onServerLog(line=>{const c=$('serverLog');c.textContent+=line;c.scrollTop=c.scrollHeight});
 window.nova.onServerState(s=>{$('serverState').textContent=s.running?'● ЗАПУЩЕН':'● ОСТАНОВЛЕН';$('stopServer').disabled=!s.running});
 
+async function renderSavedServers(){
+ const list=await window.nova.listSavedServers();
+ const root=$('savedServersList');root.innerHTML='';
+ if(!list.length){const empty=document.createElement('div');empty.className='hint';empty.textContent='Пока нет сохранённых адресов.';root.appendChild(empty);return;}
+ list.forEach(server=>{
+  const row=document.createElement('div');row.className='file-row';
+  const info=document.createElement('div');info.className='file-info';
+  const title=document.createElement('b');title.textContent=server.name;
+  const address=document.createElement('small');address.textContent=server.address+(server.port===25565?'':':'+server.port);
+  info.append(title,address);
+  const remove=document.createElement('button');remove.className='outline';remove.textContent='УДАЛИТЬ';
+  remove.onclick=async()=>{await window.nova.removeServerEntry(server.id);await renderSavedServers();};
+  row.append(info,remove);root.appendChild(row);
+ });
+}
+$('saveServerEntry').onclick=async()=>{
+ const button=$('saveServerEntry');button.disabled=true;
+ try{
+  await window.nova.saveServerEntry({name:$('savedServerName').value,address:$('savedServerAddress').value,port:$('savedServerPort').value});
+  msg('savedServerMessage','Сервер сохранён.');
+  $('savedServerAddress').value='';
+  await renderSavedServers();
+ }catch(e){msg('savedServerMessage','Ошибка: '+e.message);}
+ finally{button.disabled=false;}
+};
+renderSavedServers().catch(e=>msg('savedServerMessage','Ошибка загрузки списка: '+e.message));
+
+
 // Hova Visuals settings and one-click installation
 const VISUAL_GROUPS=[
  ['Производительность',[['fpsBoost','FPS Boost — экономный режим HUD (меньше сканирования мира)']]],
