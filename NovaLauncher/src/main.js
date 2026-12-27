@@ -77,7 +77,7 @@ ipcMain.handle('visuals:saveConfig', async (_e,cfg) => {
  let previous={};
  for(const file of files){try{previous=JSON.parse(await fsp.readFile(file,'utf8'));break;}catch{}}
  const keyValue=Number.isInteger(cfg?.openMenuKey)?cfg.openMenuKey:previous.openMenuKey;
- const safe={openMenuKey:Number.isInteger(keyValue)?Math.max(0,Math.min(400,keyValue)):295};
+ const safe={...previous,...(cfg&&typeof cfg==='object'?cfg:{}),openMenuKey:Number.isInteger(keyValue)?Math.max(0,Math.min(400,keyValue)):295};
  for(const key of Object.keys(VISUAL_DEFAULTS)){
   if(['fpsStyle','timeToggleKey'].includes(key))safe[key]=Number.isInteger(cfg?.[key])?Math.max(0,Math.min(key==='fpsStyle'?3:400,cfg[key])):VISUAL_DEFAULTS[key];
   else if(['cardBackgroundColor','cardBorderColor','cardTextColor','cardAccentColor'].includes(key))safe[key]=Number.isInteger(cfg?.[key])?cfg[key]|0:VISUAL_DEFAULTS[key];
