@@ -6,7 +6,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public final class HovaClickGuiScreen extends Screen {
-    private static final int PANEL_WIDTH = 350, PANEL_HEIGHT = 430;
+    private static final int PANEL_WIDTH = 350, PANEL_HEIGHT = 480;
     private int panelX, panelY;
     private String status = "Hova Visuals готов.";
 
@@ -29,7 +29,11 @@ public final class HovaClickGuiScreen extends Screen {
         addToggle(x,y+233,w,"Potion HUD",HovaHud.showPotionHud,() -> HovaHud.showPotionHud=!HovaHud.showPotionHud);
         addToggle(x,y+258,w,"Totem Counter",HovaHud.showTotemCounter,() -> HovaHud.showTotemCounter=!HovaHud.showTotemCounter);
         addToggle(x,y+283,w,"Игровые часы",HovaHud.showWorldClock,() -> HovaHud.showWorldClock=!HovaHud.showWorldClock);
-        addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close()).dimensions(x,y+316,w,20).build());
+        addToggle(x,y+308,w,"Здоровье",HovaHud.showHealth,() -> HovaHud.showHealth=!HovaHud.showHealth);
+        addToggle(x,y+333,w,"Голод",HovaHud.showHunger,() -> HovaHud.showHunger=!HovaHud.showHunger);
+        addToggle(x,y+358,w,"Скорость",HovaHud.showSpeed,() -> HovaHud.showSpeed=!HovaHud.showSpeed);
+        addToggle(x,y+383,w,"Направление",HovaHud.showDirection,() -> HovaHud.showDirection=!HovaHud.showDirection);
+        addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close()).dimensions(x,y+416,w,20).build());
     }
 
     private void addToggle(int x, int y, int width, String label, boolean enabled, Runnable toggle) {
@@ -50,7 +54,11 @@ public final class HovaClickGuiScreen extends Screen {
             case "Target HUD" -> HovaHud.showTargetHud;
             case "Potion HUD" -> HovaHud.showPotionHud;
             case "Totem Counter" -> HovaHud.showTotemCounter;
-            default -> HovaHud.showWorldClock;
+            case "Игровые часы" -> HovaHud.showWorldClock;
+            case "Здоровье" -> HovaHud.showHealth;
+            case "Голод" -> HovaHud.showHunger;
+            case "Скорость" -> HovaHud.showSpeed;
+            default -> HovaHud.showDirection;
         };
     }
 
