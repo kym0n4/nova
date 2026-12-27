@@ -288,7 +288,7 @@ $('installVisuals').onclick=async()=>{
  try{
   const r=await window.nova.installVisuals({loader,gameVersion});
   if(r.external){msg('visualsMessage','Официальная страница открыта. Для 1.21.11 выбери OptiFine HD U J9 → Mirror, скачай .jar и запусти его. Hova Visuals работает только с Fabric.');}
-  else{msg('visualsMessage','Готово! Установлено в '+r.folder+'. Запусти профиль Fabric 1.21.11 и перезапусти игру.');$('visualsInstallState').textContent='Hova Visuals установлен';}
+  else{$('visualsGameVersion').value='1.21.11';$('homeVersion').value='1.21.11';$('versionSelect').value='1.21.11';$('loaderSelect').value='fabric';rememberGameChoice();msg('visualsMessage','Hova Visuals и Fabric API установлены. Я выбрал Fabric 1.21.11 на главной вкладке — запускай игру именно через этот профиль.');$('visualsInstallState').textContent='Hova Visuals установлен · Fabric 1.21.11 выбран';}
  }catch(e){msg('visualsMessage','Не удалось установить: '+e.message)}
  finally{button.disabled=false;updateVisualsLoaderInfo()}
 };
