@@ -29,6 +29,15 @@ public final class HovaConfig {
     public static int nearbyCardPosition = 1;
     public static int targetCardPosition = 3;
     public static int armorCardPosition = 2;
+    public static int cardPreset = 0;
+    public static int cardBackgroundColor = 0xFF050907;
+    public static int cardBorderColor = 0xFF20F05A;
+    public static int cardTextColor = 0xFFEAF5EC;
+    public static int cardAccentColor = 0xFF65F58A;
+    public static int cardBackgroundAlpha = 240;
+    public static int cardBorderWidth = 2;
+    public static int cardCornerRadius = 7;
+    public static boolean cardGlow = true;
     public static int statusCardX=-1,statusCardY=-1,nearbyCardX=-1,nearbyCardY=-1,targetCardX=-1,targetCardY=-1,armorCardX=-1,armorCardY=-1;
     private HovaConfig() {}
 
@@ -49,6 +58,15 @@ public final class HovaConfig {
             animateContainers = getBoolean(json, "animateContainers", true);
             animateClickGui = getBoolean(json, "animateClickGui", true);
             fpsBoost = getBoolean(json, "fpsBoost", false);
+            cardPreset = Math.max(0, Math.min(5, json.has("cardPreset") ? json.get("cardPreset").getAsInt() : 0));
+            cardBackgroundColor = json.has("cardBackgroundColor") ? json.get("cardBackgroundColor").getAsInt() : 0xFF050907;
+            cardBorderColor = json.has("cardBorderColor") ? json.get("cardBorderColor").getAsInt() : 0xFF20F05A;
+            cardTextColor = json.has("cardTextColor") ? json.get("cardTextColor").getAsInt() : 0xFFEAF5EC;
+            cardAccentColor = json.has("cardAccentColor") ? json.get("cardAccentColor").getAsInt() : 0xFF65F58A;
+            cardBackgroundAlpha = json.has("cardBackgroundAlpha") ? Math.max(40, Math.min(255, json.get("cardBackgroundAlpha").getAsInt())) : 240;
+            cardBorderWidth = json.has("cardBorderWidth") ? Math.max(1, Math.min(5, json.get("cardBorderWidth").getAsInt())) : 2;
+            cardCornerRadius = json.has("cardCornerRadius") ? Math.max(0, Math.min(14, json.get("cardCornerRadius").getAsInt())) : 7;
+            cardGlow = getBoolean(json, "cardGlow", true);
             statusCardPosition = getPosition(json, "statusCardPosition", 0);
             nearbyCardPosition = getPosition(json, "nearbyCardPosition", 1);
             targetCardPosition = getPosition(json, "targetCardPosition", 3);
@@ -137,6 +155,15 @@ public final class HovaConfig {
         json.addProperty("animateContainers", animateContainers);
         json.addProperty("animateClickGui", animateClickGui);
         json.addProperty("fpsBoost", fpsBoost);
+        json.addProperty("cardPreset", cardPreset);
+        json.addProperty("cardBackgroundColor", cardBackgroundColor);
+        json.addProperty("cardBorderColor", cardBorderColor);
+        json.addProperty("cardTextColor", cardTextColor);
+        json.addProperty("cardAccentColor", cardAccentColor);
+        json.addProperty("cardBackgroundAlpha", cardBackgroundAlpha);
+        json.addProperty("cardBorderWidth", cardBorderWidth);
+        json.addProperty("cardCornerRadius", cardCornerRadius);
+        json.addProperty("cardGlow", cardGlow);
         json.addProperty("statusCardPosition", statusCardPosition);
         json.addProperty("nearbyCardPosition", nearbyCardPosition);
         json.addProperty("targetCardPosition", targetCardPosition);
