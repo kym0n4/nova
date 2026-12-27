@@ -74,6 +74,22 @@ public final class HovaHud {
     private static long cpsWindowStart = System.currentTimeMillis();
     private HovaHud() {}
 
+    // Every textual HUD feature is rendered as its own compact card. The accent is
+    // stable per feature label, so widgets remain visually distinct while values update.
+    private static void drawWidgetText(net.minecraft.client.gui.DrawContext context, MinecraftClient client,
+                                       String text, int x, int y, int textColor) {
+        String key = text == null ? "HUD" : text.replaceAll("[0-9].*$", "").trim();
+        int hash = Math.abs(key.toLowerCase(java.util.Locale.ROOT).hashCode());
+        int[] accents = {0xFF72E6A1, 0xFF73B7FF, 0xFFFFC477, 0xFFC49BFF,
+                         0xFFFF8294, 0xFF62D6D0, 0xFFE6D36F, 0xFFFFA66E};
+        int accent = accents[hash % accents.length];
+        int width = Math.max(28, client.textRenderer.getWidth(text) + 12);
+        context.fill(x, y - 2, x + width, y + 11, 0xC9101713);
+        context.fill(x, y - 2, x + 2, y + 11, accent);
+        context.fill(x + 2, y - 2, x + width, y - 1, 0x553F4A40);
+        context.drawTextWithShadow(client.textRenderer, text, x + 6, y, textColor);
+    }
+
     private static void drawKey(net.minecraft.client.gui.DrawContext context, MinecraftClient client, String label, int x, int y, int key, long handle) {
         boolean down = org.lwjgl.glfw.GLFW.glfwGetKey(handle, key) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
         int color = down ? 0xFF72E6A1 : 0xFFB8C7BD;
@@ -126,51 +142,51 @@ public final class HovaHud {
                 drawContext.fill(x, y + 19, x + width, y + 20, 0xFF315B40);
                 drawContext.fill(x, y, x + 1, y + 20, 0xFF72E6A1);
                 drawContext.fill(x + width - 1, y, x + width, y + 20, 0xFF315B40);
-                drawContext.drawTextWithShadow(client.textRenderer, "☼ " + timeLabel, x + 7, y + 6, 0xFFB8EFCB);
+                drawWidgetText(drawContext, client, "☼ " + timeLabel, x + 7, y + 6, 0xFFB8EFCB);
                 y += 24;
             }
             if (showPing && client.getNetworkHandler() != null) {
                 PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
                 if (entry != null) {
-                    drawContext.drawTextWithShadow(client.textRenderer, "PING: " + entry.getLatency() + " ms", x, y, 0xFFE0E8E2);
+                    drawWidgetText(drawContext, client, "PING: " + entry.getLatency() + " ms", x, y, 0xFFE0E8E2);
                     y += 12;
                 }
             }
             if (showCoordinates) {
                 BlockPos pos = client.player.getBlockPos();
-                drawContext.drawTextWithShadow(client.textRenderer, "XYZ: " + pos.getX() + " / " + pos.getY() + " / " + pos.getZ(), x, y, 0xFFE0E8E2);
+                drawWidgetText(drawContext, client, "XYZ: " + pos.getX() + " / " + pos.getY() + " / " + pos.getZ(), x, y, 0xFFE0E8E2);
                 y += 12;
             }
             if (showHealth) {
                 float health = client.player.getHealth();
                 float maxHealth = client.player.getMaxHealth();
-                drawContext.drawTextWithShadow(client.textRenderer,
+                drawWidgetText(drawContext, client,
                     String.format(java.util.Locale.ROOT, "HEALTH: %.1f / %.1f", health, maxHealth),
                     x, y, health <= maxHealth * 0.3f ? 0xFFFF7777 : 0xFFFF8A8A);
                 y += 12;
             }
             if (showHunger) {
                 int food = client.player.getHungerManager().getFoodLevel();
-                drawContext.drawTextWithShadow(client.textRenderer, "HUNGER: " + food + "/20", x, y,
+                drawWidgetText(drawContext, client, "HUNGER: " + food + "/20", x, y,
                     food <= 6 ? 0xFFFF7777 : 0xFFFFD27A);
                 y += 12;
             }
             if (showSpeed) {
                 double speed = client.player.getVelocity().horizontalLength() * 20.0;
-                drawContext.drawTextWithShadow(client.textRenderer,
+                drawWidgetText(drawContext, client,
                     String.format(java.util.Locale.ROOT, "SPEED: %.2f m/s", speed), x, y, 0xFFB9D8FF);
                 y += 12;
             }
             if (showDirection) {
                 String direction = client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT);
-                drawContext.drawTextWithShadow(client.textRenderer, "FACING: " + direction, x, y, 0xFFE0E8E2);
+                drawWidgetText(drawContext, client, "FACING: " + direction, x, y, 0xFFE0E8E2);
                 y += 12;
             }
             if (showWorldClock && client.world != null) {
                 long dayTicks = Math.floorMod(client.world.getTimeOfDay(), 24000L);
                 int hour = (int) ((dayTicks / 1000L + 6L) % 24L);
                 int minute = (int) ((dayTicks % 1000L) * 60L / 1000L);
-                drawContext.drawTextWithShadow(client.textRenderer,
+                drawWidgetText(drawContext, client,
                     String.format(java.util.Locale.ROOT, "TIME: %02d:%02d", hour, minute), x, y, 0xFFFFD27A);
                 y += 12;
             }
@@ -181,7 +197,7 @@ public final class HovaHud {
                     String effectName = effect.getEffectType().value().getName().getString();
                     int totalSeconds = Math.max(0, effect.getDuration()) / 20;
                     String duration = String.format(java.util.Locale.ROOT, "%d:%02d", totalSeconds / 60, totalSeconds % 60);
-                    drawContext.drawTextWithShadow(client.textRenderer,
+                    drawWidgetText(drawContext, client,
                         effectName + " " + duration, x, y, 0xFFB9D8FF);
                     y += 12;
                     shown++;
@@ -189,41 +205,41 @@ public final class HovaHud {
             }
             if (showExperience) {
                 String xpLine = "LEVEL: " + client.player.experienceLevel + "  XP: " + Math.round(client.player.experienceProgress * 100) + "%";
-                drawContext.drawTextWithShadow(client.textRenderer, xpLine, x, y, 0xFF7CFF7C);
+                drawWidgetText(drawContext, client, xpLine, x, y, 0xFF7CFF7C);
                 y += 12;
             }
             if (showHeldItem) {
                 ItemStack held = client.player.getMainHandStack();
                 String heldLine = held.isEmpty() ? "HAND: EMPTY" : "HAND: " + held.getName().getString() + (held.isDamageable() ? " " + ((held.getMaxDamage() - held.getDamage()) * 100 / held.getMaxDamage()) + "%" : "");
-                drawContext.drawTextWithShadow(client.textRenderer, heldLine, x, y, 0xFFE0E8E2);
+                drawWidgetText(drawContext, client, heldLine, x, y, 0xFFE0E8E2);
                 y += 12;
             }
             if (showBiome && client.world != null) {
                 String biome = client.world.getBiome(client.player.getBlockPos()).getKey()
                     .map(key -> key.getValue().getPath()).orElse("unknown");
-                drawContext.drawTextWithShadow(client.textRenderer, "BIOME: " + biome, x, y, 0xFF9ED9C0);
+                drawWidgetText(drawContext, client, "BIOME: " + biome, x, y, 0xFF9ED9C0);
                 y += 12;
             }
             if (showDimension && client.world != null) {
                 String dimension = client.world.getRegistryKey().getValue().getPath().toUpperCase(java.util.Locale.ROOT);
-                drawContext.drawTextWithShadow(client.textRenderer, "DIMENSION: " + dimension, x, y, 0xFF9ED9C0);
+                drawWidgetText(drawContext, client, "DIMENSION: " + dimension, x, y, 0xFF9ED9C0);
                 y += 12;
             }
             if (showNear && !HovaConfig.fpsBoost && client.world != null) {
                 int nearby = 0;
-                drawContext.drawTextWithShadow(client.textRenderer, "NEARBY PLAYERS:", x, y, 0xFFFFD27A);
+                drawWidgetText(drawContext, client, "NEARBY PLAYERS:", x, y, 0xFFFFD27A);
                 y += 12;
                 for (var other : client.world.getPlayers()) {
                     if (other == client.player || other.isSpectator()) continue;
                     double distance = client.player.distanceTo(other);
                     if (distance > 64.0) continue;
                     String nearLine = other.getName().getString() + "  " + String.format(java.util.Locale.ROOT, "%.1fm", distance);
-                    drawContext.drawTextWithShadow(client.textRenderer, nearLine, x, y, 0xFFE0E8E2);
+                    drawWidgetText(drawContext, client, nearLine, x, y, 0xFFE0E8E2);
                     y += 12;
                     if (++nearby >= 5) break;
                 }
                 if (nearby == 0) {
-                    drawContext.drawTextWithShadow(client.textRenderer, "No players within 64m", x, y, 0xFF9AA79F);
+                    drawWidgetText(drawContext, client, "No players within 64m", x, y, 0xFF9AA79F);
                     y += 12;
                 }
             }
@@ -242,7 +258,7 @@ public final class HovaHud {
                 }
                 if (showCompass) {
                     String compass = "COMPASS: " + client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT) + " / " + Math.round(client.player.getYaw()) + "°";
-                    drawContext.drawTextWithShadow(client.textRenderer, compass, rightX - 8, rightY, 0xFF9ED9C0);
+                    drawWidgetText(drawContext, client, compass, rightX - 8, rightY, 0xFF9ED9C0);
                     rightY += 14;
                 }
                 if (showCps) {
@@ -256,32 +272,32 @@ public final class HovaHud {
                         leftCps = leftClicks; rightCps = rightClicks;
                         leftClicks = 0; rightClicks = 0; cpsWindowStart = now;
                     }
-                    drawContext.drawTextWithShadow(client.textRenderer, "CPS: " + leftCps + " | " + rightCps, rightX - 8, rightY, 0xFFFFD27A);
+                    drawWidgetText(drawContext, client, "CPS: " + leftCps + " | " + rightCps, rightX - 8, rightY, 0xFFFFD27A);
                 }
             }
 
             if (client.world != null) {
                 BlockPos playerPos = client.player.getBlockPos();
-                if (showYawPitch) { drawContext.drawTextWithShadow(client.textRenderer, String.format(java.util.Locale.ROOT, "YAW/PITCH: %.1f / %.1f", client.player.getYaw(), client.player.getPitch()), x, y, 0xFFB9D8FF); y += 12; }
-                if (showChunkCoords) { var chunk = client.player.getChunkPos(); drawContext.drawTextWithShadow(client.textRenderer, "CHUNK: " + chunk.x + " / " + chunk.z, x, y, 0xFFB9D8FF); y += 12; }
-                if (showDayCount) { drawContext.drawTextWithShadow(client.textRenderer, "DAY: " + (client.world.getTimeOfDay() / 24000L + 1L), x, y, 0xFFFFD27A); y += 12; }
-                if (showMoonPhase) { drawContext.drawTextWithShadow(client.textRenderer, "MOON PHASE: " + (int) ((client.world.getTimeOfDay() / 24000L) % 8L), x, y, 0xFFFFD27A); y += 12; }
-                if (showWeather) { String weather = client.world.isThundering() ? "THUNDER" : client.world.isRaining() ? "RAIN" : "CLEAR"; drawContext.drawTextWithShadow(client.textRenderer, "WEATHER: " + weather, x, y, 0xFF9ED9C0); y += 12; }
-                if (showLightLevel) { drawContext.drawTextWithShadow(client.textRenderer, "LIGHT: " + client.world.getLightLevel(playerPos), x, y, 0xFFFFD27A); y += 12; }
-                if (showSkyLight) { drawContext.drawTextWithShadow(client.textRenderer, "SKY LIGHT: " + client.world.getLightLevel(net.minecraft.world.LightType.SKY, playerPos), x, y, 0xFFFFD27A); y += 12; }
-                if (showBlockLight) { drawContext.drawTextWithShadow(client.textRenderer, "BLOCK LIGHT: " + client.world.getLightLevel(net.minecraft.world.LightType.BLOCK, playerPos), x, y, 0xFFFFD27A); y += 12; }
-                if (showTargetBlock && client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult blockHit) { String blockName = client.world.getBlockState(blockHit.getBlockPos()).getBlock().getName().getString(); drawContext.drawTextWithShadow(client.textRenderer, "BLOCK: " + blockName, x, y, 0xFFB9D8FF); y += 12; }
-                if (showTargetDistance && client.crosshairTarget != null) { double d = Math.sqrt(client.player.squaredDistanceTo(client.crosshairTarget.getPos())); drawContext.drawTextWithShadow(client.textRenderer, String.format(java.util.Locale.ROOT, "TARGET DIST: %.1fm", d), x, y, 0xFFB9D8FF); y += 12; }
-                if (showOffhand) { ItemStack off = client.player.getOffHandStack(); drawContext.drawTextWithShadow(client.textRenderer, "OFFHAND: " + (off.isEmpty() ? "EMPTY" : off.getName().getString()), x, y, 0xFFE0E8E2); y += 12; }
-                if (showHotbarSlot) { drawContext.drawTextWithShadow(client.textRenderer, "HOTBAR SLOT: " + (client.player.getInventory().getSelectedSlot() + 1), x, y, 0xFFE0E8E2); y += 12; }
-                if (showEmptySlots) { drawContext.drawTextWithShadow(client.textRenderer, "EMPTY SLOTS: " + java.util.stream.IntStream.range(0, 36).filter(i -> client.player.getInventory().getStack(i).isEmpty()).count(), x, y, 0xFFE0E8E2); y += 12; }
-                if (showArmorAverage) { int total = 0, count = 0; for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) { ItemStack a = client.player.getEquippedStack(slot); if (!a.isEmpty()) { total += a.isDamageable() ? (a.getMaxDamage()-a.getDamage())*100/a.getMaxDamage() : 100; count++; } } drawContext.drawTextWithShadow(client.textRenderer, "ARMOR AVG: " + (count == 0 ? 0 : total/count) + "%", x, y, 0xFFE0E8E2); y += 12; }
-                if (showEffectCount) { drawContext.drawTextWithShadow(client.textRenderer, "ACTIVE EFFECTS: " + client.player.getStatusEffects().size(), x, y, 0xFFB9D8FF); y += 12; }
-                if (showNearbyEntities && !HovaConfig.fpsBoost) { int count = client.world.getEntitiesByClass(net.minecraft.entity.Entity.class, client.player.getBoundingBox().expand(16.0), e -> e != client.player).size(); drawContext.drawTextWithShadow(client.textRenderer, "ENTITIES (16M): " + count, x, y, 0xFFB9D8FF); y += 12; }
-                if (showNearbyMobs && !HovaConfig.fpsBoost) { int count = client.world.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, client.player.getBoundingBox().expand(32.0), e -> true).size(); drawContext.drawTextWithShadow(client.textRenderer, "MOBS (32M): " + count, x, y, 0xFFB9D8FF); y += 12; }
-                if (showDroppedItems && !HovaConfig.fpsBoost) { int count = client.world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, client.player.getBoundingBox().expand(16.0), e -> true).size(); drawContext.drawTextWithShadow(client.textRenderer, "DROPPED ITEMS: " + count, x, y, 0xFFB9D8FF); y += 12; }
-                if (showBiomeTemp) { float temp = client.world.getBiome(playerPos).value().getTemperature(); drawContext.drawTextWithShadow(client.textRenderer, String.format(java.util.Locale.ROOT, "BIOME TEMP: %.2f", temp), x, y, 0xFF9ED9C0); y += 12; }
-                if (showBlockBelow) { String below = client.world.getBlockState(playerPos.down()).getBlock().getName().getString(); drawContext.drawTextWithShadow(client.textRenderer, "UNDERFOOT: " + below, x, y, 0xFF9ED9C0); y += 12; }
+                if (showYawPitch) { drawWidgetText(drawContext, client, String.format(java.util.Locale.ROOT, "YAW/PITCH: %.1f / %.1f", client.player.getYaw(), client.player.getPitch()), x, y, 0xFFB9D8FF); y += 12; }
+                if (showChunkCoords) { var chunk = client.player.getChunkPos(); drawWidgetText(drawContext, client, "CHUNK: " + chunk.x + " / " + chunk.z, x, y, 0xFFB9D8FF); y += 12; }
+                if (showDayCount) { drawWidgetText(drawContext, client, "DAY: " + (client.world.getTimeOfDay() / 24000L + 1L), x, y, 0xFFFFD27A); y += 12; }
+                if (showMoonPhase) { drawWidgetText(drawContext, client, "MOON PHASE: " + (int) ((client.world.getTimeOfDay() / 24000L) % 8L), x, y, 0xFFFFD27A); y += 12; }
+                if (showWeather) { String weather = client.world.isThundering() ? "THUNDER" : client.world.isRaining() ? "RAIN" : "CLEAR"; drawWidgetText(drawContext, client, "WEATHER: " + weather, x, y, 0xFF9ED9C0); y += 12; }
+                if (showLightLevel) { drawWidgetText(drawContext, client, "LIGHT: " + client.world.getLightLevel(playerPos), x, y, 0xFFFFD27A); y += 12; }
+                if (showSkyLight) { drawWidgetText(drawContext, client, "SKY LIGHT: " + client.world.getLightLevel(net.minecraft.world.LightType.SKY, playerPos), x, y, 0xFFFFD27A); y += 12; }
+                if (showBlockLight) { drawWidgetText(drawContext, client, "BLOCK LIGHT: " + client.world.getLightLevel(net.minecraft.world.LightType.BLOCK, playerPos), x, y, 0xFFFFD27A); y += 12; }
+                if (showTargetBlock && client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult blockHit) { String blockName = client.world.getBlockState(blockHit.getBlockPos()).getBlock().getName().getString(); drawWidgetText(drawContext, client, "BLOCK: " + blockName, x, y, 0xFFB9D8FF); y += 12; }
+                if (showTargetDistance && client.crosshairTarget != null) { double d = Math.sqrt(client.player.squaredDistanceTo(client.crosshairTarget.getPos())); drawWidgetText(drawContext, client, String.format(java.util.Locale.ROOT, "TARGET DIST: %.1fm", d), x, y, 0xFFB9D8FF); y += 12; }
+                if (showOffhand) { ItemStack off = client.player.getOffHandStack(); drawWidgetText(drawContext, client, "OFFHAND: " + (off.isEmpty() ? "EMPTY" : off.getName().getString()), x, y, 0xFFE0E8E2); y += 12; }
+                if (showHotbarSlot) { drawWidgetText(drawContext, client, "HOTBAR SLOT: " + (client.player.getInventory().getSelectedSlot() + 1), x, y, 0xFFE0E8E2); y += 12; }
+                if (showEmptySlots) { drawWidgetText(drawContext, client, "EMPTY SLOTS: " + java.util.stream.IntStream.range(0, 36).filter(i -> client.player.getInventory().getStack(i).isEmpty()).count(), x, y, 0xFFE0E8E2); y += 12; }
+                if (showArmorAverage) { int total = 0, count = 0; for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) { ItemStack a = client.player.getEquippedStack(slot); if (!a.isEmpty()) { total += a.isDamageable() ? (a.getMaxDamage()-a.getDamage())*100/a.getMaxDamage() : 100; count++; } } drawWidgetText(drawContext, client, "ARMOR AVG: " + (count == 0 ? 0 : total/count) + "%", x, y, 0xFFE0E8E2); y += 12; }
+                if (showEffectCount) { drawWidgetText(drawContext, client, "ACTIVE EFFECTS: " + client.player.getStatusEffects().size(), x, y, 0xFFB9D8FF); y += 12; }
+                if (showNearbyEntities && !HovaConfig.fpsBoost) { int count = client.world.getEntitiesByClass(net.minecraft.entity.Entity.class, client.player.getBoundingBox().expand(16.0), e -> e != client.player).size(); drawWidgetText(drawContext, client, "ENTITIES (16M): " + count, x, y, 0xFFB9D8FF); y += 12; }
+                if (showNearbyMobs && !HovaConfig.fpsBoost) { int count = client.world.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, client.player.getBoundingBox().expand(32.0), e -> true).size(); drawWidgetText(drawContext, client, "MOBS (32M): " + count, x, y, 0xFFB9D8FF); y += 12; }
+                if (showDroppedItems && !HovaConfig.fpsBoost) { int count = client.world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, client.player.getBoundingBox().expand(16.0), e -> true).size(); drawWidgetText(drawContext, client, "DROPPED ITEMS: " + count, x, y, 0xFFB9D8FF); y += 12; }
+                if (showBiomeTemp) { float temp = client.world.getBiome(playerPos).value().getTemperature(); drawWidgetText(drawContext, client, String.format(java.util.Locale.ROOT, "BIOME TEMP: %.2f", temp), x, y, 0xFF9ED9C0); y += 12; }
+                if (showBlockBelow) { String below = client.world.getBlockState(playerPos.down()).getBlock().getName().getString(); drawWidgetText(drawContext, client, "UNDERFOOT: " + below, x, y, 0xFF9ED9C0); y += 12; }
             }
 
             int itemY = client.getWindow().getScaledHeight() - 58;
@@ -301,12 +317,12 @@ public final class HovaHud {
             if (showMiniCompass && (mainHand.isOf(Items.COMPASS) || offHand.isOf(Items.COMPASS))) { drawContext.drawItem(mainHand.isOf(Items.COMPASS) ? mainHand : offHand, itemX, itemY); itemX += 22; }
             ItemStack chest = client.player.getEquippedStack(EquipmentSlot.CHEST);
             if (showMiniElytra && chest.isOf(Items.ELYTRA)) { drawContext.drawItem(chest, itemX, itemY); itemX += 22; }
-            if (showFlightStatus && (chest.isOf(Items.ELYTRA) && client.player.getVelocity().horizontalLength() > 0.1 && client.player.getVelocity().y > -0.5)) { String flight = "✦ ELYTRA"; drawContext.drawTextWithShadow(client.textRenderer, flight, itemX, itemY + 4, 0xFF9ED9C0); itemX += client.textRenderer.getWidth(flight) + 8; }
+            if (showFlightStatus && (chest.isOf(Items.ELYTRA) && client.player.getVelocity().horizontalLength() > 0.1 && client.player.getVelocity().y > -0.5)) { String flight = "✦ ELYTRA"; drawWidgetText(drawContext, client, flight, itemX, itemY + 4, 0xFF9ED9C0); itemX += client.textRenderer.getWidth(flight) + 8; }
             if (showHeldDurabilityBar && mainHand.isDamageable()) { int pct = (mainHand.getMaxDamage()-mainHand.getDamage())*100/mainHand.getMaxDamage(); int bx=client.getWindow().getScaledWidth()/2-45, by=itemY+18; drawContext.fill(bx,by,bx+90,by+3,0xAA202820); drawContext.fill(bx,by,bx+pct*90/100,by+3,pct<20?0xFFFF5555:0xFF72E6A1); }
             if (showArmorDurabilityBars) { int ax=client.getWindow().getScaledWidth()-76, ay=client.getWindow().getScaledHeight()-58; for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}) { ItemStack armor=client.player.getEquippedStack(slot); if(!armor.isEmpty()&&armor.isDamageable()){int pct=(armor.getMaxDamage()-armor.getDamage())*100/armor.getMaxDamage();drawContext.fill(ax,ay,ax+64,ay+3,0xAA202820);drawContext.fill(ax,ay,ax+pct*64/100,ay+3,pct<20?0xFFFF5555:0xFF72E6A1);ay+=5;}}}
-            if (showEnchantMarker && !mainHand.isEmpty() && mainHand.hasEnchantments()) drawContext.drawTextWithShadow(client.textRenderer,"✦",client.getWindow().getScaledWidth()/2+12,itemY+4,0xFFFFD75E);
+            if (showEnchantMarker && !mainHand.isEmpty() && mainHand.hasEnchantments()) drawWidgetText(drawContext, client,"✦",client.getWindow().getScaledWidth()/2+12,itemY+4,0xFFFFD75E);
             if (showHotbarItemName && !mainHand.isEmpty()) drawContext.drawCenteredTextWithShadow(client.textRenderer,mainHand.getName().getString(),client.getWindow().getScaledWidth()/2,client.getWindow().getScaledHeight()-72,0xFFEAF2EC);
-            if (showEffectIcons) { int ex=8, ey=client.getWindow().getScaledHeight()/2-40; for (var effect : client.player.getStatusEffects()) { String effectLabel = effect.getEffectType().value().getName().getString(); if (effectLabel.length() > 3) effectLabel = effectLabel.substring(0, 3); drawContext.drawTextWithShadow(client.textRenderer, effectLabel.toUpperCase(java.util.Locale.ROOT), ex, ey, 0xFFB9D8FF); ey += 12; } }
+            if (showEffectIcons) { int ex=8, ey=client.getWindow().getScaledHeight()/2-40; for (var effect : client.player.getStatusEffects()) { String effectLabel = effect.getEffectType().value().getName().getString(); if (effectLabel.length() > 3) effectLabel = effectLabel.substring(0, 3); drawWidgetText(drawContext, client, effectLabel.toUpperCase(java.util.Locale.ROOT), ex, ey, 0xFFB9D8FF); ey += 12; } }
             if (showUseProgress && client.player.isUsingItem()) { int total=Math.max(1,client.player.getItemUseTimeLeft()+client.player.getItemUseTime());int pct=Math.min(100,Math.max(0,client.player.getItemUseTime())*100/total);int ux=client.getWindow().getScaledWidth()/2-50,uy=client.getWindow().getScaledHeight()/2+30;drawContext.fill(ux,uy,ux+100,uy+4,0xAA202820);drawContext.fill(ux,uy,ux+pct,uy+4,0xFF72E6A1);}
             if (showOffhandIcon && !offHand.isEmpty()) drawContext.drawItem(offHand,8,client.getWindow().getScaledHeight()-58);
 
@@ -314,7 +330,7 @@ public final class HovaHud {
                 int totems = client.player.getInventory().count(Items.TOTEM_OF_UNDYING);
                 String totemLine = "TOTEMS: " + totems;
                 int tx = client.getWindow().getScaledWidth() - client.textRenderer.getWidth(totemLine) - 8;
-                drawContext.drawTextWithShadow(client.textRenderer, totemLine, tx, 8, 0xFFFFD27A);
+                drawWidgetText(drawContext, client, totemLine, tx, 8, 0xFFFFD27A);
             }
             if (showArmorHud) {
                 int armorY = client.getWindow().getScaledHeight() - 38;
@@ -327,7 +343,7 @@ public final class HovaHud {
                     if (!stack.isEmpty()) {
                         int remaining = stack.isDamageable() ? stack.getMaxDamage() - stack.getDamage() : 100;
                         int percent = stack.isDamageable() ? remaining * 100 / stack.getMaxDamage() : 100;
-                        drawContext.drawTextWithShadow(client.textRenderer,
+                        drawWidgetText(drawContext, client,
                             stack.getName().getString() + " " + percent + "%", armorX, armorY, percent < 25 ? 0xFFFF7777 : 0xFFE0E8E2);
                         armorY -= 12;
                     }
@@ -341,7 +357,7 @@ public final class HovaHud {
                 int targetX = client.getWindow().getScaledWidth() / 2 + 12;
                 int targetY = client.getWindow().getScaledHeight() / 2 + 12;
                 drawContext.fill(targetX - 4, targetY - 4, targetX + client.textRenderer.getWidth(line) + 4, targetY + 13, 0xAA101812);
-                drawContext.drawTextWithShadow(client.textRenderer, line, targetX, targetY, health <= maxHealth * 0.3f ? 0xFFFF7777 : 0xFF72E6A1);
+                drawWidgetText(drawContext, client, line, targetX, targetY, health <= maxHealth * 0.3f ? 0xFFFF7777 : 0xFF72E6A1);
             }
         });
     }
