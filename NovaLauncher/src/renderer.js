@@ -151,7 +151,20 @@ async function checkJava(){
  const r=await window.nova.checkJava();$('javaTitle').textContent=r.installed?`Java ${r.version} обнаружена`:'Java не найдена';$('javaDetail').textContent=r.installed?'Среда выполнения доступна.':'Установи Java для запуска Minecraft и сервера.';
  $('statJava').textContent=r.installed?'Найдена':'Не найдена';$('statJavaDetail').textContent=r.version||'Нужна установка';
 }
-$('checkJava').onclick=checkJava;$('downloadJava').onclick=()=>window.nova.openJavaDownload();checkJava();
+$('checkJava').onclick=checkJava;
+$('downloadJava').onclick=async()=>{
+ const button=$('downloadJava');button.disabled=true;button.textContent='УСТАНОВКА…';
+ $('javaDetail').textContent='Загружаем Java в папку NovaLauncher…';
+ try{
+  const result=await window.nova.installJava(Number($('javaVersion').value));
+  $('javaTitle').textContent='Java '+result.major+' установлена';
+  $('javaDetail').textContent='Готова к использованию: '+result.executable;
+  $('statJava').textContent='Установлена';$('statJavaDetail').textContent='Java '+result.major+' · NovaLauncher';
+ }catch(e){$('javaDetail').textContent='Ошибка установки: '+e.message}
+ finally{button.disabled=false;button.textContent='УСТАНОВИТЬ JAVA В ЛАУНЧЕРЕ'}
+};
+window.nova.onJavaProgress(data=>{$('javaDetail').textContent='Загрузка Java: '+JSON.stringify(data).slice(0,180)});
+checkJava();
 $('createServer').onclick=async()=>{
  try{msg('serverMessage','Загружаем серверный файл…');const r=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value});createdServer=r;msg('serverMessage',`${r.label} создан. Прими EULA, чтобы запустить.`);$('serverFolder').textContent=r.folder;$('startServer').disabled=false;}
  catch(e){msg('serverMessage',`Ошибка: ${e.message}`)}
