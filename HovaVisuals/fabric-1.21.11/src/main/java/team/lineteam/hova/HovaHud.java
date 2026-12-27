@@ -141,7 +141,7 @@ public final class HovaHud {
     public static void register() {
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
-            if (client.player == null || client.options.hudHidden) return;
+            if (!HovaConfig.visualsEnabled || client.player == null || client.options.hudHidden) return;
             int x = 8, y = 8;
             if (showFps) {
                 drawFpsWidget(drawContext, client, x, y);
