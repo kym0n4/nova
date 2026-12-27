@@ -94,7 +94,7 @@ ipcMain.handle('visuals:install', async () => {
  }
  const assets=[
   {name:'hova-visuals-1.21.11.jar',url:visualsUrl,bundled:bundledVisuals},
-  {name:'fabric-api-0.139.5+1.21.11.jar',url:'https://maven.fabricmc.net/net/fabricmc/fabric-api/0.139.5+1.21.11/fabric-api-0.139.5+1.21.11.jar'}
+  {name:'fabric-api-0.139.5+1.21.11.jar',url:'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.139.5+1.21.11/fabric-api-0.139.5+1.21.11.jar'}
  ];
  for(const folder of folders){await fsp.mkdir(folder,{recursive:true});for(const asset of assets){const dest=path.join(folder,asset.name),temp=dest+'.download';try{if(asset.bundled&&fs.existsSync(asset.bundled))await fsp.copyFile(asset.bundled,temp);else await download(asset.url,temp);const fd=await fsp.open(temp,'r');try{const head=Buffer.alloc(4);await fd.read(head,0,4,0);if(head[0]!==0x50||head[1]!==0x4b)throw new Error('Скачанный файл не похож на JAR: '+asset.name);}finally{await fd.close();}await fsp.rm(dest,{force:true});await fsp.rename(temp,dest);}catch(error){await fsp.rm(temp,{force:true});throw new Error('Не удалось установить '+asset.name+': '+error.message);}}}
  return {installed:true,folder:folders[1],files:assets.map(x=>x.name)};
