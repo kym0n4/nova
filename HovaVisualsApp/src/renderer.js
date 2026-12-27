@@ -111,6 +111,7 @@ const pages = {
     <div class="tile"><h4>Папка Minecraft</h4><p id="game-folder" class="path-value"></p><button class="primary" data-action="folder">Выбрать папку .minecraft</button></div>`,
   'Настройки': () => `
     <div class="section-head"><div class="eyebrow green">ПРИЛОЖЕНИЕ</div><h3>Настройки</h3></div>
+    <div class="tile"><h4>Клавиша открытия меню</h4><p class="hint">Выбери клавишу. После изменения полностью перезапусти Minecraft.</p><select id="open-menu-key" class="setting-select"><option value="295">F6 (по умолчанию)</option><option value="296">F7</option><option value="297">F8</option><option value="298">F9</option><option value="299">F10</option><option value="300">F11</option><option value="301">F12</option><option value="344">Right Shift</option><option value="340">Left Shift</option><option value="345">Right Ctrl</option><option value="341">Left Ctrl</option><option value="346">Right Alt</option><option value="342">Left Alt</option><option value="268">Home</option><option value="260">Insert</option><option value="269">End</option></select><p id="key-save-status" class="hint">Текущая клавиша: F6</p></div>
     <div class="tile"><h4>Папка Minecraft</h4><p id="game-folder" class="path-value"></p><button class="primary" data-action="folder">Выбрать папку .minecraft</button><p class="hint">Сюда Hova Visuals записывает игровые настройки. Сам лаунчер открывай вручную.</p></div>
     <div class="tile info"><h4>О Hova Visuals</h4><p>Самостоятельное приложение для Windows. Оно не требует NovaLauncher.</p></div>`
 };
@@ -140,7 +141,12 @@ function show(page) {
     content.querySelectorAll('.toggle-row').forEach(row => row.style.display = row.dataset.group === 'visual' ? 'flex' : 'none');
   }
   if (page === 'Профили игры') document.getElementById('game-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
-  if (page === 'Настройки') document.getElementById('game-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
+  if (page === 'Настройки') {
+    document.getElementById('game-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
+    const keySelect = document.getElementById('open-menu-key');
+    keySelect.value = String(settings.openMenuKey ?? 295);
+    document.getElementById('key-save-status').textContent = 'Клавиша открытия: ' + (keySelect.selectedOptions[0]?.textContent || 'F6');
+  }
   if (page === 'Установка мода') {
     document.getElementById('install-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
     const installButton = content.querySelector('[data-action="install"]');
@@ -196,6 +202,14 @@ content.addEventListener('click', async event => {
   }
   });
 content.addEventListener('change', async event => {
+  const keySelect = event.target.closest('#open-menu-key');
+  if (keySelect) {
+    settings.openMenuKey = Number(keySelect.value);
+    await window.hova.saveSettings({ openMenuKey: settings.openMenuKey });
+    document.getElementById('key-save-status').textContent = 'Клавиша сохранена: ' + (keySelect.selectedOptions[0]?.textContent || 'выбрана') + '. Перезапусти Minecraft.';
+    setStatus('Клавиша открытия меню сохранена в конфиг мода.');
+    return;
+  }
   const input = event.target.closest('[data-visual]');
   if (!input) return;
   settings.visuals[input.dataset.visual] = input.checked;
