@@ -15,6 +15,7 @@ public final class HovaClickGuiScreen extends Screen {
     private int panelX, panelY, page = 0;
     private boolean combatTab = false;
     private String status = "Right Shift — закрыть меню";
+    private final long openedAt = System.currentTimeMillis();
 
     private record ToggleEntry(String label, Supplier<Boolean> enabled, Runnable toggle) {}
 
@@ -22,6 +23,9 @@ public final class HovaClickGuiScreen extends Screen {
 
     private List<ToggleEntry> visualEntries() {
         List<ToggleEntry> list = new ArrayList<>();
+        add(list,"Анимация инвентаря",()->HovaConfig.animateInventory,()->HovaConfig.animateInventory=!HovaConfig.animateInventory);
+        add(list,"Анимация сундуков и контейнеров",()->HovaConfig.animateContainers,()->HovaConfig.animateContainers=!HovaConfig.animateContainers);
+        add(list,"Анимация меню Hova",()->HovaConfig.animateClickGui,()->HovaConfig.animateClickGui=!HovaConfig.animateClickGui);
         add(list,"FPS",()->HovaHud.showFps,()->HovaHud.showFps=!HovaHud.showFps);
         add(list,"Ping",()->HovaHud.showPing,()->HovaHud.showPing=!HovaHud.showPing);
         add(list,"Координаты",()->HovaHud.showCoordinates,()->HovaHud.showCoordinates=!HovaHud.showCoordinates);
@@ -121,6 +125,13 @@ public final class HovaClickGuiScreen extends Screen {
     private void apply(FpsBoostController.Preset preset) { FpsBoostController.apply(preset); status="Профиль применён."; }
     @Override public void render(DrawContext context,int mouseX,int mouseY,float delta) {
         renderBackground(context,mouseX,mouseY,delta);
+        boolean animate = HovaConfig.animateClickGui;
+        float progress = animate ? Math.min(1.0f, Math.max(0.0f, (System.currentTimeMillis()-openedAt)/180.0f)) : 1.0f;
+        float eased = 1.0f-(float)Math.pow(1.0f-progress,3.0);
+        context.getMatrices().push();
+        context.getMatrices().translate(width/2.0, height/2.0 + (1.0f-eased)*12.0f, 0.0);
+        context.getMatrices().scale(0.96f+0.04f*eased,0.96f+0.04f*eased,1.0f);
+        context.getMatrices().translate(-width/2.0,-height/2.0,0.0);
         int bottom=Math.min(height-8,panelY+430);
         context.fill(panelX,panelY,panelX+PANEL_WIDTH,bottom,0xF018201B);
         context.fill(panelX,panelY,panelX+PANEL_WIDTH,panelY+3,0xFF72E6A1);
@@ -128,6 +139,7 @@ public final class HovaClickGuiScreen extends Screen {
         context.drawTextWithShadow(textRenderer,"Right Shift — открыть / закрыть",panelX+14,panelY+30,0xFFB8C7BD);
         super.render(context,mouseX,mouseY,delta);
         context.drawCenteredTextWithShadow(textRenderer,Text.literal(status),width/2,Math.min(height-15,panelY+410),0xFFD4E3D9);
+        context.getMatrices().pop();
     }
     @Override public boolean shouldPause() { return false; }
 }
