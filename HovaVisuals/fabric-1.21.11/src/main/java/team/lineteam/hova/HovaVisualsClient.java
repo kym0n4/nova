@@ -23,6 +23,8 @@ public final class HovaVisualsClient implements ClientModInitializer {
             GLFW.GLFW_KEY_RIGHT_SHIFT,
             KeyBinding.Category.MISC
         ));
+        openMenuKey.setBoundKey(InputUtil.fromKeyCode(HovaConfig.openMenuKey, 0));
+        KeyBinding.updateKeysByCode();
         HovaHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
@@ -34,6 +36,6 @@ public final class HovaVisualsClient implements ClientModInitializer {
                 }
             }
         });
-        LOGGER.info("Hova Visuals loaded. Menu key: Right Shift (changeable in Minecraft Controls).");
+        LOGGER.info("Hova Visuals loaded. Menu key: configured key (changeable in Hova settings or Minecraft Controls).");
     }
 }
