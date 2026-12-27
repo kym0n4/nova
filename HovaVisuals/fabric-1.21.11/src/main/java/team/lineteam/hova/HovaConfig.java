@@ -58,6 +58,26 @@ public final class HovaConfig {
             HovaHud.showDayCount = getBoolean(json, "showDayCount", false);
             HovaHud.showChunkCoords = getBoolean(json, "showChunkCoords", false);
             HovaHud.showYawPitch = getBoolean(json, "showYawPitch", false);
+            HovaHud.showMiniSword = getBoolean(json, "showMiniSword", false);
+            HovaHud.showMiniShield = getBoolean(json, "showMiniShield", false);
+            HovaHud.showMiniBow = getBoolean(json, "showMiniBow", false);
+            HovaHud.showMiniCrossbow = getBoolean(json, "showMiniCrossbow", false);
+            HovaHud.showMiniTrident = getBoolean(json, "showMiniTrident", false);
+            HovaHud.showMiniTotem = getBoolean(json, "showMiniTotem", false);
+            HovaHud.showMiniPotion = getBoolean(json, "showMiniPotion", false);
+            HovaHud.showMiniGoldenApple = getBoolean(json, "showMiniGoldenApple", false);
+            HovaHud.showMiniPearl = getBoolean(json, "showMiniPearl", false);
+            HovaHud.showMiniClock = getBoolean(json, "showMiniClock", false);
+            HovaHud.showMiniCompass = getBoolean(json, "showMiniCompass", false);
+            HovaHud.showMiniElytra = getBoolean(json, "showMiniElytra", false);
+            HovaHud.showFlightStatus = getBoolean(json, "showFlightStatus", false);
+            HovaHud.showHeldDurabilityBar = getBoolean(json, "showHeldDurabilityBar", false);
+            HovaHud.showArmorDurabilityBars = getBoolean(json, "showArmorDurabilityBars", false);
+            HovaHud.showEnchantMarker = getBoolean(json, "showEnchantMarker", false);
+            HovaHud.showHotbarItemName = getBoolean(json, "showHotbarItemName", false);
+            HovaHud.showEffectIcons = getBoolean(json, "showEffectIcons", false);
+            HovaHud.showUseProgress = getBoolean(json, "showUseProgress", false);
+            HovaHud.showOffhandIcon = getBoolean(json, "showOffhandIcon", false);
         } catch (Exception exception) {
             HovaVisualsClient.LOGGER.warn("Could not read Hova Visuals config; using defaults.", exception);
         }
@@ -105,6 +125,26 @@ public final class HovaConfig {
         json.addProperty("showDayCount", HovaHud.showDayCount);
         json.addProperty("showChunkCoords", HovaHud.showChunkCoords);
         json.addProperty("showYawPitch", HovaHud.showYawPitch);
+        json.addProperty("showMiniSword", HovaHud.showMiniSword);
+        json.addProperty("showMiniShield", HovaHud.showMiniShield);
+        json.addProperty("showMiniBow", HovaHud.showMiniBow);
+        json.addProperty("showMiniCrossbow", HovaHud.showMiniCrossbow);
+        json.addProperty("showMiniTrident", HovaHud.showMiniTrident);
+        json.addProperty("showMiniTotem", HovaHud.showMiniTotem);
+        json.addProperty("showMiniPotion", HovaHud.showMiniPotion);
+        json.addProperty("showMiniGoldenApple", HovaHud.showMiniGoldenApple);
+        json.addProperty("showMiniPearl", HovaHud.showMiniPearl);
+        json.addProperty("showMiniClock", HovaHud.showMiniClock);
+        json.addProperty("showMiniCompass", HovaHud.showMiniCompass);
+        json.addProperty("showMiniElytra", HovaHud.showMiniElytra);
+        json.addProperty("showFlightStatus", HovaHud.showFlightStatus);
+        json.addProperty("showHeldDurabilityBar", HovaHud.showHeldDurabilityBar);
+        json.addProperty("showArmorDurabilityBars", HovaHud.showArmorDurabilityBars);
+        json.addProperty("showEnchantMarker", HovaHud.showEnchantMarker);
+        json.addProperty("showHotbarItemName", HovaHud.showHotbarItemName);
+        json.addProperty("showEffectIcons", HovaHud.showEffectIcons);
+        json.addProperty("showUseProgress", HovaHud.showUseProgress);
+        json.addProperty("showOffhandIcon", HovaHud.showOffhandIcon);
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json));
