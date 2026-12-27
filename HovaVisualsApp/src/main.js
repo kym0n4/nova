@@ -7,7 +7,7 @@ let settingsPath;
 const defaults = {
   minecraftDir: '',
   preset: 'balanced',
-  visuals: { fps: true, ping: true, coordinates: false }
+  visuals: { fps: true, ping: true, coordinates: false, armorHud: true, targetHud: true }
 };
 
 function readSettings() {
@@ -42,7 +42,9 @@ function syncModConfig(settings) {
   const config = {
     showFps: !!settings.visuals.fps,
     showPing: !!settings.visuals.ping,
-    showCoordinates: !!settings.visuals.coordinates
+    showCoordinates: !!settings.visuals.coordinates,
+    showArmorHud: !!settings.visuals.armorHud,
+    showTargetHud: !!settings.visuals.targetHud
   };
   fs.writeFileSync(path.join(configDir, 'hova-visuals.json'), JSON.stringify(config, null, 2), 'utf8');
   return true;
