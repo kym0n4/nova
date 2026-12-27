@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - "NovaLauncher/**"
+      - "HovaVisuals/**"
       - ".github/workflows/build-windows.yml"
 
 permissions:

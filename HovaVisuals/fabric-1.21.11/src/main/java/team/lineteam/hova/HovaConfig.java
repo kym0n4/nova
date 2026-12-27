@@ -25,6 +25,10 @@ public final class HovaConfig {
     public static boolean animateContainers = true;
     public static boolean animateClickGui = true;
     public static boolean fpsBoost = false;
+    public static int statusCardPosition = 0; // 0 top-left, 1 bottom-left, 2 bottom-right, 3 bottom-center
+    public static int nearbyCardPosition = 1;
+    public static int targetCardPosition = 3;
+    public static int armorCardPosition = 2;
     private HovaConfig() {}
 
     public static void load() {
@@ -44,6 +48,10 @@ public final class HovaConfig {
             animateContainers = getBoolean(json, "animateContainers", true);
             animateClickGui = getBoolean(json, "animateClickGui", true);
             fpsBoost = getBoolean(json, "fpsBoost", false);
+            statusCardPosition = getPosition(json, "statusCardPosition", 0);
+            nearbyCardPosition = getPosition(json, "nearbyCardPosition", 1);
+            targetCardPosition = getPosition(json, "targetCardPosition", 3);
+            armorCardPosition = getPosition(json, "armorCardPosition", 2);
             HovaHud.showFps = getBoolean(json, "showFps", true);
             HovaHud.showPing = getBoolean(json, "showPing", true);
             HovaHud.showCoordinates = getBoolean(json, "showCoordinates", false);
@@ -124,6 +132,10 @@ public final class HovaConfig {
         json.addProperty("animateContainers", animateContainers);
         json.addProperty("animateClickGui", animateClickGui);
         json.addProperty("fpsBoost", fpsBoost);
+        json.addProperty("statusCardPosition", statusCardPosition);
+        json.addProperty("nearbyCardPosition", nearbyCardPosition);
+        json.addProperty("targetCardPosition", targetCardPosition);
+        json.addProperty("armorCardPosition", armorCardPosition);
         json.addProperty("showFps", HovaHud.showFps);
         json.addProperty("showPing", HovaHud.showPing);
         json.addProperty("showCoordinates", HovaHud.showCoordinates);
@@ -191,6 +203,8 @@ public final class HovaConfig {
             HovaVisualsClient.LOGGER.warn("Could not save Hova Visuals config.", exception);
         }
     }
+
+    private static int getPosition(JsonObject json, String key, int fallback) { return json.has(key) ? Math.max(0, Math.min(3, json.get(key).getAsInt())) : fallback; }
 
     private static boolean getBoolean(JsonObject json, String key, boolean fallback) {
         return json.has(key) && json.get(key).isJsonPrimitive() ? json.get(key).getAsBoolean() : fallback;

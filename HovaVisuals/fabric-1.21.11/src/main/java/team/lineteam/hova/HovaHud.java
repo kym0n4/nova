@@ -346,31 +346,27 @@ public final class HovaHud {
                 drawWidgetText(drawContext, client, totemLine, tx, 8, 0xFFFFD27A);
             }
             if (showArmorHud) {
-                int armorY = client.getWindow().getScaledHeight() - 38;
-                int armorX = 8;
-                EquipmentSlot[] armorSlots = {
-                    EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
-                };
-                for (EquipmentSlot slot : armorSlots) {
-                    ItemStack stack = client.player.getEquippedStack(slot);
-                    if (!stack.isEmpty()) {
-                        int remaining = stack.isDamageable() ? stack.getMaxDamage() - stack.getDamage() : 100;
-                        int percent = stack.isDamageable() ? remaining * 100 / stack.getMaxDamage() : 100;
-                        drawWidgetText(drawContext, client,
-                            stack.getName().getString() + " " + percent + "%", armorX, armorY, percent < 25 ? 0xFFFF7777 : 0xFFE0E8E2);
-                        armorY -= 12;
-                    }
-                }
+                int aw=220,ah=42,ax=anchorX(HovaConfig.armorCardPosition,aw,screenW),ay=anchorY(HovaConfig.armorCardPosition,ah,screenH);
+                neonCard(drawContext,ax,ay,aw,ah);
+                int percent=armorPercent(client.player);
+                drawContext.drawTextWithShadow(client.textRenderer,"ARMOR DURABILITY",ax+9,ay+6,0xFF65F58A);
+                drawContext.drawTextWithShadow(client.textRenderer,percent+"%",ax+aw-9-client.textRenderer.getWidth(percent+"%"),ay+6,percent<25?0xFFFF7777:0xFFEAF5EC);
+                drawContext.fill(ax+9,ay+24,ax+aw-9,ay+29,0xFF1A3021);
+                int bw=(aw-18)*percent/100;
+                if(bw>0)drawContext.fill(ax+9,ay+24,ax+9+bw,ay+29,percent<25?0xFFFF6666:0xFF24E85A);
             }
             if (showTargetHud && client.crosshairTarget instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity target) {
-                float health = target.getHealth();
-                float maxHealth = target.getMaxHealth();
-                String name = target.getName().getString();
-                String line = name + "  " + String.format(java.util.Locale.ROOT, "%.1f", health) + "/" + String.format(java.util.Locale.ROOT, "%.1f", maxHealth) + " HP";
-                int targetX = client.getWindow().getScaledWidth() / 2 + 12;
-                int targetY = client.getWindow().getScaledHeight() / 2 + 12;
-                drawContext.fill(targetX - 4, targetY - 4, targetX + client.textRenderer.getWidth(line) + 4, targetY + 13, 0xAA101812);
-                drawWidgetText(drawContext, client, line, targetX, targetY, health <= maxHealth * 0.3f ? 0xFFFF7777 : 0xFF72E6A1);
+                int tw=196,th=44,tx=anchorX(HovaConfig.targetCardPosition,tw,screenW),ty=anchorY(HovaConfig.targetCardPosition,th,screenH);
+                neonCard(drawContext,tx,ty,tw,th);
+                float hp=target.getHealth(),mx=target.getMaxHealth();
+                drawContext.drawTextWithShadow(client.textRenderer,target.getName().getString(),tx+9,ty+6,0xFFEAF5EC);
+                String hpText=String.format(java.util.Locale.ROOT,"%.1f/%.1f HP",hp,mx);
+                drawContext.drawTextWithShadow(client.textRenderer,hpText,tx+tw-9-client.textRenderer.getWidth(hpText),ty+6,hp<=mx*.3f?0xFFFF7777:0xFF65F58A);
+                drawContext.fill(tx+9,ty+24,tx+tw-9,ty+29,0xFF1A3021);
+                int hpw=(tw-18)*(int)Math.max(0,Math.min(100,hp/mx*100))/100;
+                if(hpw>0)drawContext.fill(tx+9,ty+24,tx+9+hpw,ty+29,hp<=mx*.3f?0xFFFF6666:0xFF24E85A);
+                int armor=target instanceof net.minecraft.entity.player.PlayerEntity playerTarget?armorPercent(playerTarget):0;
+                drawContext.drawText(client.textRenderer,"ARMOR "+armor+"%",tx+9,ty+33,0xFF9AB7A1,false);
             }
         });
     }

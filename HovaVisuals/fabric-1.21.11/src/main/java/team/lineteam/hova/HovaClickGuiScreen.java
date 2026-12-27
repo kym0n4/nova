@@ -100,7 +100,7 @@ public final class HovaClickGuiScreen extends Screen {
 
     @Override protected void init() {
         panelX = (width - PANEL_WIDTH) / 2;
-        panelY = Math.max(8, (height - 430) / 2);
+        panelY = Math.max(8, (height - 500) / 2);
         int x = panelX + 14, w = PANEL_WIDTH - 28;
         addDrawableChild(ButtonWidget.builder(Text.literal(combatTab ? "Визуальные" : "[ Визуальные ]"), b -> { combatTab=false; page=0; refresh(); }).dimensions(x,panelY+48, w/2-3,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal(combatTab ? "[ Помощь в бою ]" : "Помощь в бою"), b -> { combatTab=true; page=0; refresh(); }).dimensions(x+w/2+3,panelY+48,w/2-3,20).build());
@@ -118,9 +118,17 @@ public final class HovaClickGuiScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal((page+1)+" / "+pages),b->{}).dimensions(x+50,navY,w-100,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("→"),b->{page=Math.min(pages-1,page+1);refresh();}).dimensions(x+w-45,navY,45,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"),b->close()).dimensions(x,panelY+navY-panelY+31,w,20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("FPS: Сбалансированный"),b->apply(FpsBoostController.Preset.BALANCED)).dimensions(x,panelY+navY-panelY+58,w,20).build());
+        if (!combatTab) {
+            addDrawableChild(ButtonWidget.builder(Text.literal("Редактор: FPS / Ping / XYZ — "+positionName(HovaConfig.statusCardPosition)),b->{HovaConfig.statusCardPosition=(HovaConfig.statusCardPosition+1)%4;HovaConfig.save();refresh();}).dimensions(x,panelY+navY-panelY+58,w,20).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("Редактор: Игроки рядом — "+positionName(HovaConfig.nearbyCardPosition)),b->{HovaConfig.nearbyCardPosition=(HovaConfig.nearbyCardPosition+1)%4;HovaConfig.save();refresh();}).dimensions(x,panelY+navY-panelY+82,w,20).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("Редактор: Target / HP — "+positionName(HovaConfig.targetCardPosition)),b->{HovaConfig.targetCardPosition=(HovaConfig.targetCardPosition+1)%4;HovaConfig.save();refresh();}).dimensions(x,panelY+navY-panelY+106,w,20).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("Редактор: Прочность — "+positionName(HovaConfig.armorCardPosition)),b->{HovaConfig.armorCardPosition=(HovaConfig.armorCardPosition+1)%4;HovaConfig.save();refresh();}).dimensions(x,panelY+navY-panelY+130,w,20).build());
+        } else {
+            addDrawableChild(ButtonWidget.builder(Text.literal("FPS: Сбалансированный"),b->apply(FpsBoostController.Preset.BALANCED)).dimensions(x,panelY+navY-panelY+58,w,20).build());
+        }
     }
 
+    private String positionName(int p) { return switch(p) { case 1 -> "слева снизу"; case 2 -> "справа снизу"; case 3 -> "по центру снизу"; default -> "слева сверху"; }; }
     private Text toggleText(ToggleEntry e) { return Text.literal(e.label()+": "+(e.enabled().get()?"ВКЛ":"ВЫКЛ")); }
     private void refresh() { clearChildren(); init(); }
     private void apply(FpsBoostController.Preset preset) { HovaConfig.fpsBoost=true; HovaConfig.save(); FpsBoostController.apply(preset); status="Профиль производительности применён."; }
@@ -133,13 +141,13 @@ public final class HovaClickGuiScreen extends Screen {
         context.getMatrices().translate(width/2.0f, height/2.0f + (1.0f-eased)*12.0f);
         context.getMatrices().scale(0.96f+0.04f*eased,0.96f+0.04f*eased);
         context.getMatrices().translate(-width/2.0f,-height/2.0f);
-        int bottom=Math.min(height-8,panelY+430);
+        int bottom=Math.min(height-8,panelY+500);
         context.fill(panelX,panelY,panelX+PANEL_WIDTH,bottom,0xF018201B);
         context.fill(panelX,panelY,panelX+PANEL_WIDTH,panelY+3,0xFF72E6A1);
         context.drawTextWithShadow(textRenderer,"HOVA VISUALS",panelX+14,panelY+14,0xFF72E6A1);
         context.drawTextWithShadow(textRenderer,"Кнопка открытия настраивается в NovaLauncher",panelX+14,panelY+30,0xFFB8C7BD);
         super.render(context,mouseX,mouseY,delta);
-        context.drawCenteredTextWithShadow(textRenderer,Text.literal(status),width/2,Math.min(height-15,panelY+410),0xFFD4E3D9);
+        context.drawCenteredTextWithShadow(textRenderer,Text.literal(status),width/2,Math.min(height-15,panelY+480),0xFFD4E3D9);
         context.getMatrices().popMatrix();
     }
     @Override public boolean shouldPause() { return false; }
