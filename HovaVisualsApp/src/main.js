@@ -8,7 +8,7 @@ let settingsPath;
 const defaults = {
   minecraftDir: '',
   preset: 'balanced',
-  visuals: { fps: true, ping: true, coordinates: false, armorHud: true, targetHud: true, potionHud: true, totemCounter: true, worldClock: false, health: true, hunger: true, speed: false, direction: false, near: true, biome: false, dimension: false }
+  visuals: { fps: true, ping: true, coordinates: false, armorHud: true, targetHud: true, potionHud: true, totemCounter: true, worldClock: false, health: true, hunger: true, speed: false, direction: false, near: true, biome: false, dimension: false, experience: true, heldItem: false }
 };
 
 function readSettings() {
@@ -74,7 +74,9 @@ function syncModConfig(settings) {
     showDirection: !!settings.visuals.direction,
     showNear: !!settings.visuals.near,
     showBiome: !!settings.visuals.biome,
-    showDimension: !!settings.visuals.dimension
+    showDimension: !!settings.visuals.dimension,
+    showExperience: !!settings.visuals.experience,
+    showHeldItem: !!settings.visuals.heldItem
   };
   fs.writeFileSync(path.join(configDir, 'hova-visuals.json'), JSON.stringify(config, null, 2), 'utf8');
   return true;
