@@ -1,0 +1,16 @@
+{
+  "name": "hova-visuals",
+  "version": "1.0.0",
+  "description": "Standalone Hova Visuals settings app for Minecraft Fabric",
+  "main": "src/main.js",
+  "scripts": { "start": "electron .", "dist:win": "electron-builder --win nsis --x64" },
+  "devDependencies": { "electron": "^34.0.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "team.lineteam.hovavisuals",
+    "productName": "Hova Visuals",
+    "directories": { "output": "release" },
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "Hova-Visuals-Setup-${version}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Hova Visuals", "language": "1049" }
+  }
+}
