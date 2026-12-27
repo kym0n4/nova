@@ -82,6 +82,32 @@ public final class HovaHud {
         context.drawCenteredTextWithShadow(client.textRenderer, label, x + width / 2, y + 4, color);
     }
 
+    private static void drawFpsWidget(net.minecraft.client.gui.DrawContext context, MinecraftClient client, int x, int y) {
+        int fps = client.getCurrentFps();
+        String value = Integer.toString(fps);
+        String label = HovaConfig.fpsShowLabel ? "FPS" : "";
+        String icon = HovaConfig.fpsShowIcon ? "✦ " : "";
+        int valueColor = fps >= 120 ? 0xFF72E6A1 : fps >= 60 ? 0xFFB7E58B : 0xFFFFC477;
+        if (HovaConfig.fpsStyle == 0) {
+            context.drawTextWithShadow(client.textRenderer, icon + (label.isEmpty() ? "" : label + " ") + value, x, y, valueColor);
+            return;
+        }
+        String prefix = icon + (label.isEmpty() ? "" : label + " ");
+        int width = client.textRenderer.getWidth(prefix) + client.textRenderer.getWidth(value) + 18;
+        int height = 20;
+        int bg = HovaConfig.fpsStyle == 2 ? 0xDD14251B : 0xBB0B120E;
+        context.fill(x, y, x + width, y + height, bg);
+        context.fill(x, y, x + width, y + 1, 0xFF72E6A1);
+        context.fill(x, y + height - 1, x + width, y + height, 0xFF315B40);
+        context.fill(x, y, x + 1, y + height, 0xFF72E6A1);
+        context.fill(x + width - 1, y, x + width, y + height, 0xFF315B40);
+        context.fill(x + 5, y + 5, x + 7, y + 15, valueColor);
+        context.drawTextWithShadow(client.textRenderer, prefix, x + 11, y + 6, 0xFFB8C7BD);
+        int valueX = x + 11 + client.textRenderer.getWidth(prefix);
+        context.drawTextWithShadow(client.textRenderer, value, valueX, y + 6, valueColor);
+        if (HovaConfig.fpsStyle == 3) context.fill(x + width - 4, y + 4, x + width - 2, y + 16, 0xFF72E6A1);
+    }
+
     @SuppressWarnings("deprecation")
     public static void register() {
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
@@ -89,8 +115,8 @@ public final class HovaHud {
             if (client.player == null || client.options.hudHidden) return;
             int x = 8, y = 8;
             if (showFps) {
-                drawContext.drawTextWithShadow(client.textRenderer, "FPS: " + client.getCurrentFps(), x, y, 0xFF72E6A1);
-                y += 12;
+                drawFpsWidget(drawContext, client, x, y);
+                y += HovaConfig.fpsStyle == 0 ? 12 : 24;
             }
             if (showPing && client.getNetworkHandler() != null) {
                 PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
