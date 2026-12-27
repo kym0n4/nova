@@ -223,25 +223,27 @@ ipcMain.handle('server:create', async (_e, cfg) => {
   const folder=path.join(base,safe);
   await fsp.mkdir(folder,{recursive:true});
   const jar=path.join(folder,'server.jar');
-  let url, label;
+  let label;
   if (cfg.type==='paper') {
     const v=encodeURIComponent(cfg.version);
     const builds=await getJson(`https://api.papermc.io/v2/projects/paper/versions/${v}/builds`);
     const build=builds.builds[builds.builds.length-1];
     if (!build) throw new Error('Для этой версии Paper пока нет сборки.');
-    url=`https://api.papermc.io/v2/projects/paper/versions/${v}/builds/${build.build}/downloads/${build.downloads.application.name}`;
+    const url=`https://api.papermc.io/v2/projects/paper/versions/${v}/builds/${build.build}/downloads/${build.downloads.application.name}`;
     label=`Paper ${cfg.version} build ${build.build}`;
+    if (!fs.existsSync(jar)) await download(url,jar);
   } else {
     const manifest=await getJson('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json');
     const entry=manifest.versions.find(x=>x.id===cfg.version);
     if (!entry) throw new Error('Версия Minecraft не найдена в официальном манифесте.');
     const meta=await getJson(entry.url);
     if (!meta.downloads?.server?.url) throw new Error('Для этой версии нет серверного файла.');
-    url=meta.downloads.server.url; label=`Vanilla ${cfg.version}`;
+    label=`Vanilla ${cfg.version}`;
+    if (!fs.existsSync(jar)) await download(meta.downloads.server.url,jar);
   }
-  await download(url,jar);
-  await fsp.writeFile(path.join(folder,'eula.txt'),'eula=false\r\n');
-  await fsp.writeFile(path.join(folder,'server.properties'),'server-ip=\r\nserver-port=25565\r\nmotd=NovaLauncher Server\r\nonline-mode=true\r\n');
+  if (!fs.existsSync(path.join(folder,'eula.txt'))) await fsp.writeFile(path.join(folder,'eula.txt'),'eula=false\\r\\n');
+  if (!fs.existsSync(path.join(folder,'server.properties'))) await fsp.writeFile(path.join(folder,'server.properties'),'server-ip=\\r\\nserver-port=25565\\r\\nmotd=NovaLauncher Server\\r\\nonline-mode=true\\r\\n');
+  await fsp.writeFile(path.join(folder,'server-version.txt'),String(cfg.version||'1.21.11'));
   return {folder,jar,label,needsEula:true};
 });
 ipcMain.handle('server:getConnectionInfo', async () => {
@@ -294,28 +296,41 @@ ipcMain.handle('server:start', async (_e, cfg) => {
   if (serverProcess) throw new Error('Сервер уже запущен.');
   const folder=path.resolve(cfg.folder);
   const allowed=path.resolve(path.join(app.getPath('userData'),'servers'));
-  if (!folder.startsWith(allowed)) throw new Error('Недопустимая папка сервера');
-  if (!fs.existsSync(path.join(folder,'eula.txt')) || !fs.readFileSync(path.join(folder,'eula.txt'),'utf8').includes('eula=true'))
+  const relative=path.relative(allowed,folder);
+  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Недопустимая папка сервера');
+  if (!fs.existsSync(path.join(folder,'server.jar'))) throw new Error('Файл server.jar не найден. Создай сервер заново.');
+  if (!fs.existsSync(path.join(folder,'eula.txt')) || !/^\\s*eula=true\\s*$/mi.test(fs.readFileSync(path.join(folder,'eula.txt'),'utf8')))
     throw new Error('Сначала прими EULA Minecraft.');
-  const java=cfg.javaPath || 'java';
-  serverProcess=spawn(java,[`-Xms${Math.max(1,Number(cfg.ram)||2)}G`,`-Xmx${Math.max(1,Number(cfg.ram)||2)}G`,'-jar','server.jar','nogui'],{cwd:folder,windowsHide:true});
+  const version=String(cfg.version || (fs.existsSync(path.join(folder,'server-version.txt')) ? fs.readFileSync(path.join(folder,'server-version.txt'),'utf8').trim() : '1.21.11'));
+  const { RuntimeManager, getJavaComponent } = require('node-launcher-kit');
+  const runtimeManager = new RuntimeManager(path.join(mcDir(),'java'));
+  runtimeManager.on('progress', progress => send('server:log', 'Загрузка Java: '+JSON.stringify(progress)+'\\n'));
+  send('server:log','Подготавливаем Java для сервера '+version+'…\\n');
+  const java=cfg.javaPath || await runtimeManager.use(await getJavaComponent(version));
+  const ram=Math.max(1,Math.min(32,Number(cfg.ram)||2));
+  const child=spawn(java,[`-Xms${ram}G`,`-Xmx${ram}G`,'-jar','server.jar','nogui'],{cwd:folder,windowsHide:true,stdio:['pipe','pipe','pipe']});
+  serverProcess=child;
   serverLog=[];
-  const onData=d=>{const line=d.toString(); serverLog.push(line); if(serverLog.length>200)serverLog.shift(); send('server:log',line);};
-  serverProcess.stdout.on('data',onData); serverProcess.stderr.on('data',onData);
-  serverProcess.on('close',code=>{send('server:state',{running:false,code});serverProcess=null;});
-  serverProcess.on('error',err=>{send('server:log',`Ошибка запуска: ${err.message}`);serverProcess=null;});
-  send('server:state',{running:true});
-  return {started:true};
+  const onData=d=>{const line=d.toString();serverLog.push(line);if(serverLog.length>200)serverLog.shift();send('server:log',line);};
+  child.stdout.on('data',onData);child.stderr.on('data',onData);
+  child.on('close',code=>{if(serverProcess===child)serverProcess=null;send('server:state',{running:false,code});});
+  child.on('error',err=>{send('server:log',`Ошибка запуска Java: ${err.message}\\n`);if(serverProcess===child)serverProcess=null;send('server:state',{running:false,error:err.message});});
+  send('server:state',{running:true,host:'local'});
+  return {started:true,host:'local',port:25565};
 });
 ipcMain.handle('server:stop', async () => {
-  if (!serverProcess) return {running:false};
-  serverProcess.kill(); serverProcess=null; send('server:state',{running:false}); return {running:false};
+  const child=serverProcess;
+  if (!child) return {running:false};
+  try { child.stdin.write('stop\\n'); } catch {}
+  setTimeout(()=>{if(serverProcess===child && !child.killed)child.kill();},8000);
+  return {stopping:true};
 });
 ipcMain.handle('server:command', async (_e, command) => {
-  if (!serverProcess) throw new Error('Сервер не запущен.');
-  const safe=String(command).replace(/[\r\n]/g,'').slice(0,200);
-  // Server stdin support is added in the server process configuration in a later build.
-  return {sent:false,message:'Отправка консольных команд появится в следующем обновлении.'};
+  if (!serverProcess || !serverProcess.stdin.writable) throw new Error('Сервер не запущен.');
+  const safe=String(command).replace(/[\\r\\n]/g,'').slice(0,200);
+  if (!safe) throw new Error('Команда пуста.');
+  serverProcess.stdin.write(safe+'\\n');
+  return {sent:true};
 });
 
 
