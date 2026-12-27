@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('nova', {
   removeServerEntry: id => ipcRenderer.invoke('server:removeEntry',id),
   acceptEula: folder => ipcRenderer.invoke('server:acceptEula',folder),
   startServer: cfg => ipcRenderer.invoke('server:start',cfg),
+  getServerConnectionInfo: () => ipcRenderer.invoke('server:getConnectionInfo'),
   stopServer: () => ipcRenderer.invoke('server:stop'),
   onServerLog: cb => ipcRenderer.on('server:log',(_e,line)=>cb(line)),
   onServerState: cb => ipcRenderer.on('server:state',(_e,state)=>cb(state))
