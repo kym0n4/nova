@@ -252,7 +252,7 @@ async function applyVisualMode(mode){
 async function loadVisuals(){
  const target=$('visualsOptions');if(!target)return;
  try{
-  const cfg=await window.nova.getVisualsConfig();target.innerHTML='';$('visualMenuKey').value=String(Number.isInteger(cfg.openMenuKey)?cfg.openMenuKey:295);
+  const cfg=await window.nova.getVisualsConfig();target.innerHTML='';$('visualMenuKey').value=String(Number.isInteger(cfg.openMenuKey)?cfg.openMenuKey:295);$('fpsStyle').value=String(Number.isInteger(cfg.fpsStyle)?cfg.fpsStyle:1);$('fpsShowLabel').checked=cfg.fpsShowLabel!==false;$('fpsShowIcon').checked=cfg.fpsShowIcon!==false;
   VISUAL_GROUPS.forEach(([group,items])=>{
    const heading=document.createElement('div');heading.className='visual-group';heading.textContent=group;target.appendChild(heading);
    items.forEach(([key,label])=>{
@@ -268,7 +268,7 @@ async function loadVisuals(){
 }
 $('saveVisuals').onclick=async()=>{
  try{
-  const cfg=await window.nova.getVisualsConfig();document.querySelectorAll('[data-visual-key]').forEach(input=>cfg[input.dataset.visualKey]=input.checked);cfg.openMenuKey=Number($('visualMenuKey').value);
+  const cfg=await window.nova.getVisualsConfig();document.querySelectorAll('[data-visual-key]').forEach(input=>cfg[input.dataset.visualKey]=input.checked);cfg.openMenuKey=Number($('visualMenuKey').value);cfg.fpsStyle=Number($('fpsStyle').value);cfg.fpsShowLabel=$('fpsShowLabel').checked;cfg.fpsShowIcon=$('fpsShowIcon').checked;
   const result=await window.nova.saveVisualsConfig(cfg);msg('visualsMessage','Настройки сохранены: '+result.file);msg('visualsProfileMessage','Твои настройки HUD сохранены.');
  }catch(e){msg('visualsMessage','Ошибка сохранения: '+e.message)}
 };
