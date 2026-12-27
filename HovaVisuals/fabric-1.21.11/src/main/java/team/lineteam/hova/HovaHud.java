@@ -26,6 +26,8 @@ public final class HovaHud {
     public static boolean showNear = true;
     public static boolean showBiome = false;
     public static boolean showDimension = false;
+    public static boolean showExperience = true;
+    public static boolean showHeldItem = false;
     private HovaHud() {}
 
     @SuppressWarnings("deprecation")
@@ -95,6 +97,17 @@ public final class HovaHud {
                     y += 12;
                     shown++;
                 }
+            }
+            if (showExperience) {
+                String xpLine = "LEVEL: " + client.player.experienceLevel + "  XP: " + Math.round(client.player.experienceProgress * 100) + "%";
+                drawContext.drawTextWithShadow(client.textRenderer, xpLine, x, y, 0xFF7CFF7C);
+                y += 12;
+            }
+            if (showHeldItem) {
+                ItemStack held = client.player.getMainHandStack();
+                String heldLine = held.isEmpty() ? "HAND: EMPTY" : "HAND: " + held.getName().getString() + (held.isDamageable() ? " " + ((held.getMaxDamage() - held.getDamage()) * 100 / held.getMaxDamage()) + "%" : "");
+                drawContext.drawTextWithShadow(client.textRenderer, heldLine, x, y, 0xFFE0E8E2);
+                y += 12;
             }
             if (showBiome && client.world != null) {
                 String biome = client.world.getBiome(client.player.getBlockPos()).value().getName().getString();
