@@ -366,8 +366,26 @@ ipcMain.handle('game:launch', async (_e, cfg) => {
   gameProcess.once('close', code => {
     send('game:state', { running: false, code });
     gameProcess = null;
+    // Вернуть лаунчер, когда Minecraft полностью завершится.
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+  gameProcess.once('error', error => {
+    send('game:log', { step: 'launch', message: `Не удалось запустить Minecraft: ${error.message}` });
+    send('game:state', { running: false, error: error.message });
+    gameProcess = null;
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
   });
   send('game:state', { running: true });
+  // Скрываем окно только после того, как процесс игры действительно запущен.
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.hide();
   return { started: true };
 });
 ipcMain.handle('game:stop', async () => {
