@@ -1,12 +1,16 @@
-; NovaLauncher / LINE TEAM - custom NSIS welcome text.
-; The electron-builder assisted installer still supplies the directory,
-; installation progress, shortcuts, uninstaller and finish pages.
+; NovaLauncher / LINE TEAM — branded NSIS installer.
+; electron-builder provides the directory, install progress, shortcuts and uninstall pages.
 
 !macro customHeader
+  !define MUI_ABORTWARNING
   !define MUI_WELCOMEPAGE_TITLE "Добро пожаловать в NovaLauncher"
-  !define MUI_WELCOMEPAGE_TEXT "ТВОЙ МИР НАЧИНАЕТСЯ ЗДЕСЬ.$\r$\n$\r$\nМастер установки LINE TEAM поможет установить NovaLauncher на ваш компьютер.$\r$\nВы сможете выбрать папку установки и создать ярлыки."
-  !define MUI_FINISHPAGE_TITLE "Установка завершена"
-  !define MUI_FINISHPAGE_TEXT "NovaLauncher успешно установлен. Нажмите «Готово», чтобы закрыть мастер установки."
+  !define MUI_WELCOMEPAGE_TEXT "ТВОЙ МИР. ТВОИ ПРАВИЛА.$\r$\n$\r$\nNovaLauncher объединяет запуск Minecraft, управление версиями, модами и визуалами в одном месте.$\r$\n$\r$\nНажми «Далее», чтобы установить NovaLauncher. Установка займёт всего пару минут."
+  !define MUI_FINISHPAGE_TITLE "Nova готова к запуску"
+  !define MUI_FINISHPAGE_TEXT "Установка завершена.$\r$\n$\r$\nNovaLauncher установлен и готов помочь тебе настроить Minecraft."
+  !define MUI_FINISHPAGE_RUN "$INSTDIR\NovaLauncher.exe"
+  !define MUI_FINISHPAGE_RUN_TEXT "Запустить NovaLauncher сейчас"
+  !define MUI_FINISHPAGE_LINK "СОЗДАНО LINE TEAM"
+  !define MUI_FINISHPAGE_LINK_LOCATION "https://github.com/kym0n4/nova"
 !macroend
 
 !macro customWelcomePage
