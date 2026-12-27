@@ -471,11 +471,22 @@ function findCompatibleSystemJava(version) {
   return Number.isFinite(major) && major >= requiredJavaMajor(version) ? 'java' : null;
 }
 function parseMinecraftServerAddress(value){
-  const raw=String(value||'').trim();if(!raw||raw.length>253)throw new Error('Укажи корректный адрес сервера.');
-  let host=raw,port=25565;const colon=raw.lastIndexOf(':');
-  if(colon>0&&raw.indexOf(':')===colon){host=raw.slice(0,colon);const p=Number(raw.slice(colon+1));if(!Number.isInteger(p)||p<1||p>65535)throw new Error('Порт сервера должен быть от 1 до 65535.');port=p;}
-  const label='[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?';
-  const domain=new RegExp('^(?:'+label+')(?:\\.(?:'+label+'))*
+  const raw=String(value||'').trim();
+  if(!raw||raw.length>253)throw new Error('Укажи корректный адрес сервера.');
+  let host=raw,port=25565;
+  const colon=raw.lastIndexOf(':');
+  if(colon>0&&raw.indexOf(':')===colon){
+    host=raw.slice(0,colon);
+    const parsed=Number(raw.slice(colon+1));
+    if(!Number.isInteger(parsed)||parsed<1||parsed>65535)throw new Error('Порт сервера должен быть от 1 до 65535.');
+    port=parsed;
+  }
+  const labels=host.split('.');
+  const valid=labels.length>0&&labels.every(part=>part.length>=1&&part.length<=63&&/^[A-Za-z0-9-]+$/.test(part)&&!part.startsWith('-')&&!part.endsWith('-'));
+  if(!valid)throw new Error('Адрес должен быть доменом или IPv4, например nova.mc или 192.168.1.10:25565.');
+  return {host,port};
+}
+async function createOfflineGame(cfg) {
   const nickname = String(cfg.nickname || '').trim();
   const version = String(cfg.version || '').trim();
   if (!/^[A-Za-z0-9_]{3,16}$/.test(nickname)) throw new Error('Ник должен содержать 3–16 латинских букв, цифр или _.');
