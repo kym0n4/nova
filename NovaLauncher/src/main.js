@@ -241,8 +241,8 @@ ipcMain.handle('server:create', async (_e, cfg) => {
     label=`Vanilla ${cfg.version}`;
     if (!fs.existsSync(jar)) await download(meta.downloads.server.url,jar);
   }
-  if (!fs.existsSync(path.join(folder,'eula.txt'))) await fsp.writeFile(path.join(folder,'eula.txt'),'eula=false\\r\\n');
-  if (!fs.existsSync(path.join(folder,'server.properties'))) await fsp.writeFile(path.join(folder,'server.properties'),'server-ip=\\r\\nserver-port=25565\\r\\nmotd=NovaLauncher Server\\r\\nonline-mode=true\\r\\n');
+  if (!fs.existsSync(path.join(folder,'eula.txt'))) await fsp.writeFile(path.join(folder,'eula.txt'),'eula=false\r\n');
+  if (!fs.existsSync(path.join(folder,'server.properties'))) await fsp.writeFile(path.join(folder,'server.properties'),'server-ip=\r\nserver-port=25565\r\nmotd=NovaLauncher Server\r\nonline-mode=true\r\n');
   await fsp.writeFile(path.join(folder,'server-version.txt'),String(cfg.version||'1.21.11'));
   return {folder,jar,label,needsEula:true};
 });
@@ -299,13 +299,13 @@ ipcMain.handle('server:start', async (_e, cfg) => {
   const relative=path.relative(allowed,folder);
   if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Недопустимая папка сервера');
   if (!fs.existsSync(path.join(folder,'server.jar'))) throw new Error('Файл server.jar не найден. Создай сервер заново.');
-  if (!fs.existsSync(path.join(folder,'eula.txt')) || !/^\\s*eula=true\\s*$/mi.test(fs.readFileSync(path.join(folder,'eula.txt'),'utf8')))
+  if (!fs.existsSync(path.join(folder,'eula.txt')) || !/^\s*eula=true\s*$/mi.test(fs.readFileSync(path.join(folder,'eula.txt'),'utf8')))
     throw new Error('Сначала прими EULA Minecraft.');
   const version=String(cfg.version || (fs.existsSync(path.join(folder,'server-version.txt')) ? fs.readFileSync(path.join(folder,'server-version.txt'),'utf8').trim() : '1.21.11'));
   const { RuntimeManager, getJavaComponent } = require('node-launcher-kit');
   const runtimeManager = new RuntimeManager(path.join(mcDir(),'java'));
-  runtimeManager.on('progress', progress => send('server:log', 'Загрузка Java: '+JSON.stringify(progress)+'\\n'));
-  send('server:log','Подготавливаем Java для сервера '+version+'…\\n');
+  runtimeManager.on('progress', progress => send('server:log', 'Загрузка Java: '+JSON.stringify(progress)+'\n'));
+  send('server:log','Подготавливаем Java для сервера '+version+'…\n');
   const java=cfg.javaPath || await runtimeManager.use(await getJavaComponent(version));
   const ram=Math.max(1,Math.min(32,Number(cfg.ram)||2));
   const child=spawn(java,[`-Xms${ram}G`,`-Xmx${ram}G`,'-jar','server.jar','nogui'],{cwd:folder,windowsHide:true,stdio:['pipe','pipe','pipe']});
@@ -314,22 +314,22 @@ ipcMain.handle('server:start', async (_e, cfg) => {
   const onData=d=>{const line=d.toString();serverLog.push(line);if(serverLog.length>200)serverLog.shift();send('server:log',line);};
   child.stdout.on('data',onData);child.stderr.on('data',onData);
   child.on('close',code=>{if(serverProcess===child)serverProcess=null;send('server:state',{running:false,code});});
-  child.on('error',err=>{send('server:log',`Ошибка запуска Java: ${err.message}\\n`);if(serverProcess===child)serverProcess=null;send('server:state',{running:false,error:err.message});});
+  child.on('error',err=>{send('server:log',`Ошибка запуска Java: ${err.message}\n`);if(serverProcess===child)serverProcess=null;send('server:state',{running:false,error:err.message});});
   send('server:state',{running:true,host:'local'});
   return {started:true,host:'local',port:25565};
 });
 ipcMain.handle('server:stop', async () => {
   const child=serverProcess;
   if (!child) return {running:false};
-  try { child.stdin.write('stop\\n'); } catch {}
+  try { child.stdin.write('stop\n'); } catch {}
   setTimeout(()=>{if(serverProcess===child && !child.killed)child.kill();},8000);
   return {stopping:true};
 });
 ipcMain.handle('server:command', async (_e, command) => {
   if (!serverProcess || !serverProcess.stdin.writable) throw new Error('Сервер не запущен.');
-  const safe=String(command).replace(/[\\r\\n]/g,'').slice(0,200);
+  const safe=String(command).replace(/[\r\n]/g,'').slice(0,200);
   if (!safe) throw new Error('Команда пуста.');
-  serverProcess.stdin.write(safe+'\\n');
+  serverProcess.stdin.write(safe+'\n');
   return {sent:true};
 });
 
