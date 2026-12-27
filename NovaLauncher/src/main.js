@@ -57,7 +57,9 @@ ipcMain.handle('app:paths', () => ({ minecraft: mcDir(), servers: path.join(app.
 const VISUAL_DEFAULTS = {
  animateInventory:true,animateContainers:true,animateClickGui:true,fpsBoost:false,
  showFps:true,showPing:true,showCoordinates:false,showArmorHud:true,showTargetHud:true,showPotionHud:true,showTotemCounter:true,showWorldClock:false,showHealth:true,showHunger:true,showSpeed:false,showDirection:false,showNear:true,showBiome:false,showDimension:false,showExperience:true,showHeldItem:false,showKeystrokes:true,showCompass:false,showCps:false,showYawPitch:false,showChunkCoords:false,showDayCount:false,showMoonPhase:false,showWeather:false,showLightLevel:false,showSkyLight:false,showBlockLight:false,showTargetBlock:false,showTargetDistance:false,showOffhand:false,showHotbarSlot:false,showEmptySlots:false,showArmorAverage:false,showEffectCount:false,showNearbyEntities:false,showNearbyMobs:false,showDroppedItems:false,showBiomeTemp:false,showBlockBelow:false,showMiniSword:false,showMiniShield:false,showMiniBow:false,showMiniCrossbow:false,showMiniTrident:false,showMiniTotem:false,showMiniPotion:false,showMiniGoldenApple:false,showMiniPearl:false,showMiniClock:false,showMiniCompass:false,showMiniElytra:false,showFlightStatus:false,showHeldDurabilityBar:false,showArmorDurabilityBars:false,showEnchantMarker:false,showHotbarItemName:false,showEffectIcons:false,showUseProgress:false,showOffhandIcon:false,
- visualsEnabled:true,fpsStyle:1,fpsShowLabel:true,fpsShowIcon:true,timeToggleKey:298,timeOverrideEnabled:false,localNight:false,showTimeWidget:true
+ visualsEnabled:true,fpsStyle:1,fpsShowLabel:true,fpsShowIcon:true,timeToggleKey:298,timeOverrideEnabled:false,localNight:false,showTimeWidget:true,
+ cardPreset:0,cardBackgroundColor:-16447481,cardBorderColor:-14524582,cardTextColor:-1370156,cardAccentColor:-10103302,cardBackgroundAlpha:240,cardBorderWidth:2,cardCornerRadius:7,cardGlow:true,
+ statusCardX:-1,statusCardY:-1,nearbyCardX:-1,nearbyCardY:-1,targetCardX:-1,targetCardY:-1,armorCardX:-1,armorCardY:-1
 };
 const visualsConfigPaths = async () => {
  const root=mcDir();
@@ -77,8 +79,10 @@ ipcMain.handle('visuals:saveConfig', async (_e,cfg) => {
  const keyValue=Number.isInteger(cfg?.openMenuKey)?cfg.openMenuKey:previous.openMenuKey;
  const safe={openMenuKey:Number.isInteger(keyValue)?Math.max(0,Math.min(400,keyValue)):295};
  for(const key of Object.keys(VISUAL_DEFAULTS)){
-  if(key==='fpsStyle')safe[key]=Number.isInteger(cfg?.[key])?Math.max(0,Math.min(3,cfg[key])):VISUAL_DEFAULTS[key];
-  else if(key==='timeToggleKey')safe[key]=Number.isInteger(cfg?.[key])?Math.max(0,Math.min(400,cfg[key])):VISUAL_DEFAULTS[key];
+  if(['fpsStyle','timeToggleKey'].includes(key))safe[key]=Number.isInteger(cfg?.[key])?Math.max(0,Math.min(key==='fpsStyle'?3:400,cfg[key])):VISUAL_DEFAULTS[key];
+  else if(['cardBackgroundColor','cardBorderColor','cardTextColor','cardAccentColor'].includes(key))safe[key]=Number.isInteger(cfg?.[key])?cfg[key]|0:VISUAL_DEFAULTS[key];
+  else if(['cardPreset','cardBackgroundAlpha','cardBorderWidth','cardCornerRadius'].includes(key)){const limits={cardPreset:[0,5],cardBackgroundAlpha:[40,255],cardBorderWidth:[1,5],cardCornerRadius:[0,14]};const [lo,hi]=limits[key];safe[key]=Number.isInteger(cfg?.[key])?Math.max(lo,Math.min(hi,cfg[key])):VISUAL_DEFAULTS[key];}
+  else if(['statusCardX','statusCardY','nearbyCardX','nearbyCardY','targetCardX','targetCardY','armorCardX','armorCardY'].includes(key))safe[key]=Number.isInteger(cfg?.[key])?Math.max(-1,Math.min(10000,cfg[key])):VISUAL_DEFAULTS[key];
   else safe[key]=typeof cfg?.[key]==='boolean'?cfg[key]:VISUAL_DEFAULTS[key];
  }
  for(const file of files){await fsp.mkdir(path.dirname(file),{recursive:true});const temp=file+'.tmp';await fsp.writeFile(temp,JSON.stringify(safe,null,2));await fsp.rm(file,{force:true});await fsp.rename(temp,file);}
