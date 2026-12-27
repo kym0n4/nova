@@ -23,6 +23,9 @@ public final class HovaHud {
     public static boolean showHunger = true;
     public static boolean showSpeed = false;
     public static boolean showDirection = false;
+    public static boolean showNear = true;
+    public static boolean showBiome = false;
+    public static boolean showDimension = false;
     private HovaHud() {}
 
     @SuppressWarnings("deprecation")
@@ -91,6 +94,34 @@ public final class HovaHud {
                         effectName + " " + duration, x, y, 0xFFB9D8FF);
                     y += 12;
                     shown++;
+                }
+            }
+            if (showBiome && client.world != null) {
+                String biome = client.world.getBiome(client.player.getBlockPos()).value().getName().getString();
+                drawContext.drawTextWithShadow(client.textRenderer, "BIOME: " + biome, x, y, 0xFF9ED9C0);
+                y += 12;
+            }
+            if (showDimension && client.world != null) {
+                String dimension = client.world.getRegistryKey().getValue().getPath().toUpperCase(java.util.Locale.ROOT);
+                drawContext.drawTextWithShadow(client.textRenderer, "DIMENSION: " + dimension, x, y, 0xFF9ED9C0);
+                y += 12;
+            }
+            if (showNear && client.world != null) {
+                int nearby = 0;
+                drawContext.drawTextWithShadow(client.textRenderer, "NEARBY PLAYERS:", x, y, 0xFFFFD27A);
+                y += 12;
+                for (var other : client.world.getPlayers()) {
+                    if (other == client.player || other.isSpectator()) continue;
+                    double distance = client.player.distanceTo(other);
+                    if (distance > 64.0) continue;
+                    String nearLine = other.getName().getString() + "  " + String.format(java.util.Locale.ROOT, "%.1fm", distance);
+                    drawContext.drawTextWithShadow(client.textRenderer, nearLine, x, y, 0xFFE0E8E2);
+                    y += 12;
+                    if (++nearby >= 5) break;
+                }
+                if (nearby == 0) {
+                    drawContext.drawTextWithShadow(client.textRenderer, "No players within 64m", x, y, 0xFF9AA79F);
+                    y += 12;
                 }
             }
             if (showTotemCounter) {
