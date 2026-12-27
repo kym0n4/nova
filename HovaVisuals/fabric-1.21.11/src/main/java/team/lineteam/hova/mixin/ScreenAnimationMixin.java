@@ -2,6 +2,7 @@ package team.lineteam.hova.mixin;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-@Mixin(Screen.class)
+@Mixin(HandledScreen.class)
 public abstract class ScreenAnimationMixin {
     @Unique private static final Map<Screen, Long> HOVA_OPEN_TIMES = new WeakHashMap<>();
     @Unique private boolean hova$matrixPushed;
@@ -35,9 +36,11 @@ public abstract class ScreenAnimationMixin {
         float scale = 0.94f + 0.06f * eased;
         float offsetY = (1.0f - eased) * 9.0f;
         context.getMatrices().push();
-        context.getMatrices().translate(screen.width / 2.0, screen.height / 2.0 + offsetY, 0.0);
+        int screenWidth = MinecraftClient.getInstance().getWindow().getScaledWidth();
+        int screenHeight = MinecraftClient.getInstance().getWindow().getScaledHeight();
+        context.getMatrices().translate(screenWidth / 2.0, screenHeight / 2.0 + offsetY, 0.0);
         context.getMatrices().scale(scale, scale, 1.0f);
-        context.getMatrices().translate(-screen.width / 2.0, -screen.height / 2.0, 0.0);
+        context.getMatrices().translate(-screenWidth / 2.0, -screenHeight / 2.0, 0.0);
         hova$matrixPushed = true;
     }
 
