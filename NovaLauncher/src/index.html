@@ -107,27 +107,7 @@
  <div class="notice">После копирования ресурспака включи его в Minecraft: Настройки → Наборы ресурсов.</div>
 </section>
 
- <div class="page-head"><div><small>ЛОКАЛЬНЫЙ ХОСТИНГ</small><h1>Твой Minecraft-сервер</h1><p>Сервер работает на этом компьютере. Друзья в одной сети смогут подключиться по LAN-адресу.</p></div><div class="server-pill" id="serverState">● ОСТАНОВЛЕН</div></div>
- <div class="panel">
-  <div class="panel-head"><h3>1. Создание сервера</h3><span class="hint">Vanilla / Paper</span></div>
-  <div class="form-grid">
-   <label>Название<input id="serverName" value="NovaWorld" maxlength="32"></label>
-   <label>Движок<select id="serverType"><option value="vanilla">Vanilla — официальный</option><option value="paper">Paper — плагины</option></select></label>
-   <label>Версия Minecraft<select id="serverVersion"></select></label>
-   <label>Память RAM<select id="serverRam"><option value="2">2 GB</option><option value="3">3 GB</option><option value="4" selected>4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="10">10 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></label>
-  </div>
-  <div class="actions"><button class="primary" id="createServer">СОЗДАТЬ И СКАЧАТЬ</button><span id="serverMessage" class="hint">Выбери параметры и создай сервер.</span></div>
-  <div class="hint" id="serverFolder"></div>
- </div>
- <div class="panel">
-  <div class="panel-head"><h3>2. Запуск и управление</h3><span class="hint">Сначала прими лицензионное соглашение</span></div>
-  <div class="actions"><label class="check"><input type="checkbox" id="eula"> Я принимаю <a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noreferrer">Minecraft EULA</a></label><button class="primary" id="startServer" disabled>▶ ЗАПУСТИТЬ</button><button class="outline" id="stopServer" disabled>■ ОСТАНОВИТЬ</button></div>
-  <div class="notice" id="serverAddresses">После запуска здесь появятся адреса подключения.</div>
-  <div class="console" id="serverLog">Лог сервера появится здесь…</div>
-  <div class="actions"><input id="serverCommand" placeholder="Команда сервера, например: help" maxlength="200" style="flex:1;min-width:180px"><button class="outline" id="serverCommandSend">ОТПРАВИТЬ</button></div>
- </div>
- <div class="notice warning">Для подключения друзей через интернет может понадобиться настройка роутера или защищённый туннель. NovaLauncher не открывает порты автоматически. Не публикуй свой внешний IP незнакомым людям.</div>
-</section>
+ 
 
 <section class="page" id="page-folder">
  <div class="page-head"><div><small>ФАЙЛЫ ИГРЫ</small><h1>Папка Minecraft</h1><p>Открывай игровую папку и просматривай основные файлы.</p></div></div>
