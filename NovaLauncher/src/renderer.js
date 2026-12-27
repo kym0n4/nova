@@ -36,7 +36,7 @@ async function loadVersions(){
   const data=await window.nova.listVersions();
   for(const id of ['versionSelect','serverVersion','homeVersion','modsGameVersion','packsGameVersion']){
    const el=$(id);el.innerHTML='';
-   const versions=data.versions.slice(0,70);
+   const versions=data.versions.slice(0,100);
    versions.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.id;el.appendChild(o)});
    if(id==='homeVersion'){const saved=localStorage.getItem('nova-game-version');const latest=data.latest.release;el.value=versions.some(v=>v.id===saved)?saved:latest}
   }
