@@ -6,7 +6,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public final class HovaClickGuiScreen extends Screen {
-    private static final int PANEL_WIDTH = 330, PANEL_HEIGHT = 310;
+    private static final int PANEL_WIDTH = 330, PANEL_HEIGHT = 340;
     private int panelX, panelY;
     private String status = "Hova Visuals готов.";
 
@@ -23,7 +23,9 @@ public final class HovaClickGuiScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(hudLabel("FPS"), b -> { HovaHud.showFps=!HovaHud.showFps; status=hudStatus("FPS"); HovaConfig.save(); refresh(); }).dimensions(x,y+108,w,20).build());
         addDrawableChild(ButtonWidget.builder(hudLabel("Пинг"), b -> { HovaHud.showPing=!HovaHud.showPing; status=hudStatus("Ping"); HovaConfig.save(); refresh(); }).dimensions(x,y+133,w,20).build());
         addDrawableChild(ButtonWidget.builder(hudLabel("Координаты"), b -> { HovaHud.showCoordinates=!HovaHud.showCoordinates; status=hudStatus("Coordinates"); HovaConfig.save(); refresh(); }).dimensions(x,y+158,w,20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close()).dimensions(x,y+191,w,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Armor HUD: " + (HovaHud.showArmorHud ? "ВКЛ" : "ВЫКЛ")), b -> { HovaHud.showArmorHud=!HovaHud.showArmorHud; status="Armor HUD " + (HovaHud.showArmorHud ? "включён." : "выключен."); HovaConfig.save(); refresh(); }).dimensions(x,y+183,w,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Target HUD: " + (HovaHud.showTargetHud ? "ВКЛ" : "ВЫКЛ")), b -> { HovaHud.showTargetHud=!HovaHud.showTargetHud; status="Target HUD " + (HovaHud.showTargetHud ? "включён." : "выключен."); HovaConfig.save(); refresh(); }).dimensions(x,y+208,w,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close()).dimensions(x,y+238,w,20).build());
     }
     private Text hudLabel(String name) {
         boolean enabled = switch(name) { case "FPS" -> HovaHud.showFps; case "Ping", "Пинг" -> HovaHud.showPing; default -> HovaHud.showCoordinates; };
