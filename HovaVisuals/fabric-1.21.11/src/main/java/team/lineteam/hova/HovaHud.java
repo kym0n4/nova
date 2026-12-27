@@ -73,6 +73,16 @@ public final class HovaHud {
     private static int leftClicks, rightClicks, leftCps, rightCps;
     private static long cpsWindowStart = System.currentTimeMillis();
     private HovaHud() {}
+    private static void roundedFill(net.minecraft.client.gui.DrawContext c,int x,int y,int w,int h,int r,int color){
+        r=Math.max(1,Math.min(r,Math.min(w,h)/2));
+        for(int row=0;row<h;row++){double dy=row<r?r-row-0.5:row>=h-r?row-(h-r)+0.5:0;int inset=(row<r||row>=h-r)?r-(int)Math.floor(Math.sqrt(Math.max(0,r*r-dy*dy))):0;c.fill(x+inset,y+row,x+w-inset,y+row+1,color);}
+    }
+    private static void neonCard(net.minecraft.client.gui.DrawContext c,int x,int y,int w,int h){roundedFill(c,x,y,w,h,7,0xFF20F05A);roundedFill(c,x+1,y+1,w-2,h-2,6,0xFF050907);roundedFill(c,x+3,y+3,w-6,h-6,5,0xF00A100C);}
+    private static int anchorX(int a,int w,int sw){return a==1?8:a==2?sw-w-8:a==3?(sw-w)/2:8;}
+    private static int anchorY(int a,int h,int sh){return a==1||a==2?sh-h-8:a==3?sh-h-48:8;}
+    private static void metric(net.minecraft.client.gui.DrawContext c,MinecraftClient m,String l,String v,int x,int y,int color){c.drawText(m.textRenderer,l,x,y,0xFF8CB49A,false);c.drawTextWithShadow(m.textRenderer,v,x,y+11,color);}
+    private static int armorPercent(net.minecraft.entity.player.PlayerEntity p){int left=0,max=0;for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}){ItemStack a=p.getEquippedStack(slot);if(!a.isEmpty()){if(a.isDamageable()){left+=Math.max(0,a.getMaxDamage()-a.getDamage());max+=a.getMaxDamage();}else{left++;max++;}}}return max==0?0:left*100/max;}
+    private static void playerCard(net.minecraft.client.gui.DrawContext c,MinecraftClient m,net.minecraft.entity.player.PlayerEntity p,int x,int y,int w){neonCard(c,x,y,w,30);float hp=p.getHealth(),mx=p.getMaxHealth();String h=String.format(java.util.Locale.ROOT,"%.1f/%.1f HP",hp,mx);c.drawTextWithShadow(m.textRenderer,p.getName().getString(),x+9,y+5,0xFFEAF5EC);c.drawTextWithShadow(m.textRenderer,h,x+w-9-m.textRenderer.getWidth(h),y+5,hp<=mx*.3f?0xFFFF7777:0xFF65F58A);int a=armorPercent(p);c.fill(x+9,y+19,x+w-9,y+22,0xFF1A3021);int bw=(w-18)*a/100;if(bw>0)c.fill(x+9,y+19,x+9+bw,y+22,a<25?0xFFFF6666:0xFF24E85A);c.drawText(m.textRenderer,"ARMOR "+a+"%",x+9,y+23,0xFF9AB7A1,false);}
 
     // Every textual HUD feature is rendered as its own compact card. The accent is
     // stable per feature label, so widgets remain visually distinct while values update.
@@ -142,10 +152,13 @@ public final class HovaHud {
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (!HovaConfig.visualsEnabled || client.player == null || client.options.hudHidden) return;
-            int x = 8, y = 8;
-            if (showFps) {
-                drawFpsWidget(drawContext, client, x, y);
-                y += HovaConfig.fpsStyle == 0 ? 12 : 24;
+            int screenW=client.getWindow().getScaledWidth(),screenH=client.getWindow().getScaledHeight();
+            int x=8,y=8;
+            if(showFps||(showPing&&client.getNetworkHandler()!=null)||showCoordinates){
+                int cw=286,ch=34,cx=anchorX(HovaConfig.statusCardPosition,cw,screenW),cy=anchorY(HovaConfig.statusCardPosition,ch,screenH);neonCard(drawContext,cx,cy,cw,ch);int col=cx+10;
+                if(showFps){int fps=client.getCurrentFps();metric(drawContext,client,"FPS",Integer.toString(fps),col,cy+5,fps>=120?0xFF65F58A:fps>=60?0xFFBDEB83:0xFFFFC477);}col+=91;
+                if(showPing&&client.getNetworkHandler()!=null){PlayerListEntry e=client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());if(e!=null)metric(drawContext,client,"PING",e.getLatency()+" ms",col,cy+5,0xFF65F58A);}col+=91;
+                if(showCoordinates){BlockPos p=client.player.getBlockPos();metric(drawContext,client,"XYZ",p.getX()+" "+p.getY()+" "+p.getZ(),col,cy+5,0xFFEAF5EC);}y=cy+ch+8;
             }
             if (HovaConfig.showTimeWidget && HovaConfig.timeOverrideEnabled) {
                 String timeLabel = HovaConfig.localNight ? "NIGHT" : "DAY";
@@ -157,26 +170,6 @@ public final class HovaHud {
                 drawContext.fill(x + width - 1, y, x + width, y + 20, 0xFF315B40);
                 drawWidgetText(drawContext, client, "☼ " + timeLabel, x + 7, y + 6, 0xFFB8EFCB);
                 y += 24;
-            }
-            if (showPing && client.getNetworkHandler() != null) {
-                PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-                if (entry != null) {
-                    drawWidgetText(drawContext, client, "PING: " + entry.getLatency() + " ms", x, y, 0xFFE0E8E2);
-                    y += 12;
-                }
-            }
-            if (showCoordinates) {
-                BlockPos pos = client.player.getBlockPos();
-                drawWidgetText(drawContext, client, "XYZ: " + pos.getX() + " / " + pos.getY() + " / " + pos.getZ(), x, y, 0xFFE0E8E2);
-                y += 12;
-            }
-            if (showHealth) {
-                float health = client.player.getHealth();
-                float maxHealth = client.player.getMaxHealth();
-                drawWidgetText(drawContext, client,
-                    String.format(java.util.Locale.ROOT, "HEALTH: %.1f / %.1f", health, maxHealth),
-                    x, y, health <= maxHealth * 0.3f ? 0xFFFF7777 : 0xFFFF8A8A);
-                y += 12;
             }
             if (showHunger) {
                 int food = client.player.getHungerManager().getFoodLevel();
@@ -238,23 +231,12 @@ public final class HovaHud {
                 drawWidgetText(drawContext, client, "DIMENSION: " + dimension, x, y, 0xFF9ED9C0);
                 y += 12;
             }
-            if (showNear && !HovaConfig.fpsBoost && client.world != null) {
-                int nearby = 0;
-                drawWidgetText(drawContext, client, "NEARBY PLAYERS:", x, y, 0xFFFFD27A);
-                y += 12;
-                for (var other : client.world.getPlayers()) {
-                    if (other == client.player || other.isSpectator()) continue;
-                    double distance = client.player.distanceTo(other);
-                    if (distance > 64.0) continue;
-                    String nearLine = other.getName().getString() + "  " + String.format(java.util.Locale.ROOT, "%.1fm", distance);
-                    drawWidgetText(drawContext, client, nearLine, x, y, 0xFFE0E8E2);
-                    y += 12;
-                    if (++nearby >= 5) break;
-                }
-                if (nearby == 0) {
-                    drawWidgetText(drawContext, client, "No players within 64m", x, y, 0xFF9AA79F);
-                    y += 12;
-                }
+            if(showNear&&!HovaConfig.fpsBoost&&client.world!=null){
+                java.util.List<net.minecraft.entity.player.PlayerEntity> nearby=new java.util.ArrayList<>();
+                for(var other:client.world.getPlayers())if(other!=client.player&&!other.isSpectator()&&client.player.distanceTo(other)<=64.0f)nearby.add(other);
+                int count=Math.min(5,nearby.size()),cw=286,ch=24+Math.max(1,count)*32,nx=anchorX(HovaConfig.nearbyCardPosition,cw,screenW),ny=anchorY(HovaConfig.nearbyCardPosition,ch,screenH);
+                neonCard(drawContext,nx,ny,cw,ch);drawContext.drawTextWithShadow(client.textRenderer,"PLAYERS NEARBY",nx+9,ny+7,0xFF65F58A);int ry=ny+20;
+                if(count==0)drawContext.drawText(client.textRenderer,"Nobody within 64 blocks",nx+9,ry+4,0xFF9AB7A1,false);else for(int i=0;i<count;i++){playerCard(drawContext,client,nearby.get(i),nx+5,ry,cw-10);ry+=32;}
             }
             if (showKeystrokes || showCompass || showCps) {
                 int rightX = client.getWindow().getScaledWidth() - 92;
