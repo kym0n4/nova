@@ -20,11 +20,9 @@ public final class HovaVisualsClient implements ClientModInitializer {
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.hova_visuals.open_menu",
             InputUtil.Type.KEYSYM,
-            GLFW.GLFW_KEY_RIGHT_SHIFT,
+            HovaConfig.openMenuKey,
             KeyBinding.Category.MISC
         ));
-        openMenuKey.setBoundKey(InputUtil.fromKeyCode(HovaConfig.openMenuKey, 0));
-        KeyBinding.updateKeysByCode();
         HovaHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
