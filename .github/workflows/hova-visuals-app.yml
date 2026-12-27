@@ -2,8 +2,9 @@ name: Hova Visuals Desktop App
 
 on:
   push:
+    branches: [main]
     paths:
-      - 'HovaVisualsApp/**'
+      - 'HovaVisuals/**'
       - 'HovaVisuals/fabric-1.21.11/**'
       - '.github/workflows/hova-visuals-app.yml'
   workflow_dispatch:
@@ -31,14 +32,14 @@ jobs:
         with:
           node-version: 22
       - name: Install desktop dependencies
-        working-directory: HovaVisualsApp
+        working-directory: HovaVisuals
         run: npm install
       - name: Build Windows installer
-        working-directory: HovaVisualsApp
-        run: npm run dist
-      - name: Upload installer
+        working-directory: HovaVisuals
+        run: npm run dist:win
+      - name: Upload standalone app installer
         uses: actions/upload-artifact@v4
         with:
-          name: Hova-Visuals-Windows-Installer
-          path: HovaVisualsApp/dist/*.exe
+          name: Hova-Visuals-Standalone-Windows
+          path: HovaVisuals/release/*.exe
           if-no-files-found: error
