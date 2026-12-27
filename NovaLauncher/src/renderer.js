@@ -357,3 +357,66 @@ $('toggleVisuals').onclick=async()=>{
  finally{button.disabled=false}
 };
 $('refreshVisuals').onclick=loadVisuals;
+
+
+// Nova HUD editor: live preview for every enabled HUD option.
+(function initLiveHudFeatureEditor(){
+ const stage=document.getElementById('hudEditorStage');
+ if(!stage)return;
+ const featureLabels={
+  showFps:'FPS · 144',showPing:'PING · 32 ms',showCoordinates:'XYZ · 120 / 64 / -45',
+  showArmorHud:'ARMOR · 85%',showTargetHud:'TARGET · 20/20 HP',showPotionHud:'POTIONS · Speed 1:24',
+  showTotemCounter:'TOTEMS · 3',showWorldClock:'WORLD TIME · 12:30',showHealth:'HEALTH · 20 HP',
+  showHunger:'HUNGER · 20',showSpeed:'SPEED · 5.2 m/s',showDirection:'FACING · NORTH',
+  showNear:'PLAYERS NEARBY · 2',showBiome:'BIOME · Plains',showDimension:'DIMENSION · Overworld',
+  showExperience:'LEVEL · 24',showHeldItem:'HELD ITEM · Diamond Sword',showKeystrokes:'W A S D · SPACE',
+  showCompass:'COMPASS · N 0°',showCps:'CPS · 8 | 6',showYawPitch:'YAW/PITCH · 90 / 0',
+  showChunkCoords:'CHUNK · 7 / -3',showDayCount:'DAY · 12',showMoonPhase:'MOON · 3',
+  showWeather:'WEATHER · CLEAR',showLightLevel:'LIGHT · 15',showSkyLight:'SKY LIGHT · 15',
+  showBlockLight:'BLOCK LIGHT · 0',showTargetBlock:'BLOCK · Stone',showTargetDistance:'TARGET DIST · 4.2m',
+  showBlockBelow:'UNDERFOOT · Grass Block',showBiomeTemp:'BIOME TEMP · 0.80',
+  showOffhand:'OFFHAND · Shield',showHotbarSlot:'HOTBAR SLOT · 1',showEmptySlots:'EMPTY SLOTS · 12',
+  showArmorAverage:'ARMOR AVG · 85%',showEffectCount:'ACTIVE EFFECTS · 2',showNearbyEntities:'ENTITIES · 6',
+  showNearbyMobs:'MOBS · 3',showDroppedItems:'DROPPED ITEMS · 2',showMiniSword:'MINI · SWORD',
+  showMiniShield:'MINI · SHIELD',showMiniBow:'MINI · BOW',showMiniCrossbow:'MINI · CROSSBOW',
+  showMiniTrident:'MINI · TRIDENT',showMiniTotem:'MINI · TOTEM',showMiniPotion:'MINI · POTION',
+  showMiniGoldenApple:'MINI · GOLDEN APPLE',showMiniPearl:'MINI · ENDER PEARL',showMiniClock:'MINI · CLOCK',
+  showMiniCompass:'MINI · COMPASS',showMiniElytra:'MINI · ELYTRA',showFlightStatus:'✦ ELYTRA FLIGHT',
+  showHeldDurabilityBar:'ITEM DURABILITY · 76%',showArmorDurabilityBars:'ARMOR DURABILITY',
+  showEnchantMarker:'✦ ENCHANTED',showHotbarItemName:'DIAMOND SWORD',showEffectIcons:'EFFECT ICONS',
+  showUseProgress:'ITEM USE · 65%',showOffhandIcon:'OFFHAND ICON'
+ };
+ const oldCards=[...stage.querySelectorAll('.hud-editor-card')];
+ oldCards.forEach(el=>el.hidden=true);
+ let featureLayer=stage.querySelector('.hud-feature-preview-layer');
+ if(!featureLayer){featureLayer=document.createElement('div');featureLayer.className='hud-feature-preview-layer';stage.appendChild(featureLayer);}
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function refresh(){
+  const enabled=[...document.querySelectorAll('[data-visual-key]:checked')].map(el=>el.dataset.visualKey).filter(k=>featureLabels[k]);
+  featureLayer.innerHTML='';
+  if(!enabled.length){const empty=document.createElement('div');empty.className='hud-editor-empty';empty.textContent='Включи функцию в списке выше — она появится здесь';featureLayer.appendChild(empty);return;}
+  enabled.forEach((key,i)=>{
+   const card=document.createElement('div');card.className='hud-editor-card hud-feature-card';card.dataset.feature=key;
+   card.innerHTML='<b>'+esc(featureLabels[key])+'</b>';
+   const col=i%4,row=Math.floor(i/4);
+   card.style.left=(12+col*235)+'px';card.style.top=(12+row*72)+'px';
+   featureLayer.appendChild(card);makeDraggable(card);
+  });
+ }
+ function makeDraggable(el){
+  el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();const rect=stage.getBoundingClientRect();const scaleX=960/rect.width,scaleY=540/rect.height;const left=parseFloat(el.style.left)||0,top=parseFloat(el.style.top)||0;el.setPointerCapture(e.pointerId);
+   const move=ev=>{el.style.left=Math.max(0,Math.min(960-el.offsetWidth,left+(ev.clientX-e.clientX)*scaleX))+'px';el.style.top=Math.max(0,Math.min(540-el.offsetHeight,top+(ev.clientY-e.clientY)*scaleY))+'px';};
+   const end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);};
+   el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  });
+ }
+ const settings=document.getElementById('visualSettingsPanel');
+ settings?.addEventListener('change',e=>{if(e.target.matches('[data-visual-key]'))refresh();});
+ const observer=new MutationObserver(refresh);observer.observe(settings||stage,{childList:true,subtree:true});
+ const stageTab=document.querySelector('[data-visual-tab="settings"]');
+ stageTab?.addEventListener('click',()=>setTimeout(refresh,0));
+ window.addEventListener('resize',()=>{if(typeof syncHudStageScale==='function')syncHudStageScale();});
+ const originalApply=window.applyVisualMode;
+ document.addEventListener('click',e=>{if(e.target.closest('.mode-apply'))setTimeout(refresh,150);});
+ setTimeout(refresh,250);
+})();
