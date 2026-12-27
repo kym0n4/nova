@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-@Mixin(HandledScreen.class)
+@Mixin(Screen.class)
 public abstract class ScreenAnimationMixin {
     @Unique private static final Map<Screen, Long> HOVA_OPEN_TIMES = new WeakHashMap<>();
     @Unique private boolean hova$matrixPushed;
