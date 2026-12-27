@@ -134,3 +134,30 @@
 .visuals-gameplay b{font-size:10px;letter-spacing:1.5px;color:#fff}
 .visuals-gameplay span{font-size:9px;color:#c0d0c4;margin-top:4px}
 @media(max-width:600px){.saved-server-row{flex-wrap:wrap}.saved-server-info{flex-basis:100%}}
+
+/* HUD editor v2 — layered workbench */
+.hud-editor-workbench{display:grid;grid-template-columns:205px minmax(0,1fr);gap:14px;margin-top:14px;align-items:stretch}
+.hud-editor-sidebar{padding:12px;background:#0a120d;border:1px solid #26392c;border-radius:10px}
+.hud-editor-side-title{display:flex;flex-direction:column;gap:5px;padding:3px 4px 12px;border-bottom:1px solid #26392c;margin-bottom:9px}
+.hud-editor-side-title span,.hud-editor-canvas-head b{font-size:9px;font-weight:900;letter-spacing:1.2px;color:#dcebe0}
+.hud-editor-side-title small,.hud-editor-canvas-head small{font-size:8px;color:#718579;letter-spacing:.6px}
+.hud-layer{width:100%;display:flex;align-items:center;gap:9px;text-align:left;padding:10px 8px;margin:3px 0;border:1px solid transparent;border-radius:7px;background:transparent;color:#c6d5ca;cursor:pointer}
+.hud-layer:hover{background:#132219;border-color:#2c4733}
+.hud-layer.active{background:#14251a;border-color:#39734a;box-shadow:inset 2px 0 #65f58a}
+.hud-layer>i{width:27px;height:27px;display:grid;place-items:center;border-radius:6px;background:#1a2b20;color:#7df29a;font-style:normal;font-size:14px}
+.hud-layer>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.hud-layer b{font-size:10px}.hud-layer small{font-size:8px;color:#7f9184}.hud-layer em{font-size:9px;color:#65f58a;font-style:normal}
+.hud-editor-tip{margin:14px 3px 2px;padding:10px;border:1px dashed #304a37;border-radius:7px;color:#819588;font-size:9px;line-height:1.5}
+.hud-editor-main{min-width:0;padding:12px;background:#0a120d;border:1px solid #26392c;border-radius:10px}
+.hud-editor-canvas-head{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px}
+.hud-editor-canvas-head>span:first-child{display:flex;flex-direction:column;gap:4px}
+.hud-live-dot{font-size:8px;letter-spacing:.8px;color:#7af49a}.hud-live-dot:before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#65f58a;box-shadow:0 0 8px #65f58a}
+.hud-editor-stage-wrap{background:#070b08;border-color:#314a37}
+.hud-editor-stage{background-image:linear-gradient(rgba(9,18,12,.64),rgba(9,18,12,.72)),url('https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/screenshots/1.21.11-header.jpg?v=1765288741541');background-size:cover;background-position:center}
+.hud-editor-card{cursor:grab;user-select:none;transition:box-shadow .12s,border-color .12s}
+.hud-editor-card.selected{outline:2px solid #fff;outline-offset:3px;z-index:5;box-shadow:0 0 0 5px rgba(101,245,138,.2),0 0 24px rgba(101,245,138,.35)}
+.hud-editor-card.dragging{cursor:grabbing;outline-color:#65f58a}
+.hud-editor-selection{display:flex;justify-content:space-between;gap:10px;padding:10px 3px 1px;color:#7e9384;font-size:8px;letter-spacing:.6px}
+.hud-editor-selection b{color:#b8f3c5;font-size:9px}
+@media(max-width:850px){.hud-editor-workbench{grid-template-columns:1fr}.hud-editor-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.hud-editor-side-title,.hud-editor-tip{grid-column:1/-1}}
+@media(max-width:520px){.hud-editor-sidebar{grid-template-columns:1fr}.hud-editor-selection{flex-wrap:wrap}.hud-editor-main{padding:8px}}
