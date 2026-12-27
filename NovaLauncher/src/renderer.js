@@ -347,10 +347,27 @@ function readHudEditorConfig(cfg){
 }
 $('hudPreset').addEventListener('change',()=>{const p=HUD_PRESETS[Number($('hudPreset').value)]||HUD_PRESETS[0];[$('hudBgColor').value,$('hudBorderColor').value,$('hudTextColor').value,$('hudAccentColor').value]=p;updateHudStageStyle();});
 ['hudBgColor','hudBorderColor','hudTextColor','hudAccentColor','hudAlpha','hudBorderWidth','hudRadius','hudGlow'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='hudAlpha'||id==='hudBorderWidth'||id==='hudRadius')$(id+'Value').textContent=$(id).value;updateHudStageStyle();}));
-let hudDrag=null;window.addEventListener('resize',syncHudStageScale);
+let hudDrag=null;
+const HUD_LABELS={status:'Статистика',nearby:'Игроки рядом',target:'Цель',armor:'Прочность брони'};
+let selectedHudCard='status';
+function selectHudCard(id){
+ const el=$('hudEditorStage').querySelector('[data-card="'+id+'"]');if(!el)return;
+ selectedHudCard=id;
+ $('hudEditorStage').querySelectorAll('.hud-editor-card').forEach(card=>card.classList.toggle('selected',card===el));
+ document.querySelectorAll('[data-select-hud]').forEach(button=>button.classList.toggle('active',button.dataset.selectHud===id));
+ $('hudSelectedName').textContent=HUD_LABELS[id]||id;
+ updateHudSelectionPosition();
+}
+function updateHudSelectionPosition(){
+ const el=$('hudEditorStage').querySelector('[data-card="'+selectedHudCard+'"]');if(!el)return;
+ $('hudSelectedX').textContent=Math.round(parseFloat(el.style.left)||0);
+ $('hudSelectedY').textContent=Math.round(parseFloat(el.style.top)||0);
+}
+document.querySelectorAll('[data-select-hud]').forEach(button=>button.addEventListener('click',()=>selectHudCard(button.dataset.selectHud)));
+
 $('hudEditorStage').querySelectorAll('.hud-editor-card').forEach(el=>{
- el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();const scale=hudStageScale();const r=$('hudEditorStage').getBoundingClientRect();hudDrag={el,startX:e.clientX,startY:e.clientY,left:parseFloat(el.style.left)||0,top:parseFloat(el.style.top)||0,scale};el.classList.add('dragging');el.setPointerCapture(e.pointerId);});
- el.addEventListener('pointermove',e=>{if(!hudDrag||hudDrag.el!==el)return;const m=HUD_CARD_META[el.dataset.card];const x=Math.max(0,Math.min(960-m.w,hudDrag.left+(e.clientX-hudDrag.startX)*hudDrag.scale.x));const y=Math.max(0,Math.min(540-m.h,hudDrag.top+(e.clientY-hudDrag.startY)*hudDrag.scale.y));el.style.left=x+'px';el.style.top=y+'px';});
+ el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();selectHudCard(el.dataset.card);const scale=hudStageScale();const r=$('hudEditorStage').getBoundingClientRect();hudDrag={el,startX:e.clientX,startY:e.clientY,left:parseFloat(el.style.left)||0,top:parseFloat(el.style.top)||0,scale};el.classList.add('dragging');el.setPointerCapture(e.pointerId);});
+ el.addEventListener('pointermove',e=>{if(!hudDrag||hudDrag.el!==el)return;const m=HUD_CARD_META[el.dataset.card];const x=Math.max(0,Math.min(960-m.w,hudDrag.left+(e.clientX-hudDrag.startX)*hudDrag.scale.x));const y=Math.max(0,Math.min(540-m.h,hudDrag.top+(e.clientY-hudDrag.startY)*hudDrag.scale.y));el.style.left=x+'px';el.style.top=y+'px';if(selectedHudCard===el.dataset.card)updateHudSelectionPosition();});
  el.addEventListener('pointerup',()=>{if(hudDrag?.el===el){el.classList.remove('dragging');hudDrag=null;}});
  el.addEventListener('pointercancel',()=>{el.classList.remove('dragging');hudDrag=null;});
 });
