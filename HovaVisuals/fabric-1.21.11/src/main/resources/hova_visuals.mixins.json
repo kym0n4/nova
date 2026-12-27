@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "team.lineteam.hova.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ScreenAnimationMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
