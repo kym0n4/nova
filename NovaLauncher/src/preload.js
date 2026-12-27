@@ -18,6 +18,8 @@ contextBridge.exposeInMainWorld('nova', {
   searchCatalog: cfg => ipcRenderer.invoke('catalog:search',cfg),
   installCatalog: cfg => ipcRenderer.invoke('catalog:install',cfg),
   checkJava: () => ipcRenderer.invoke('java:check'),
+  installJava: major => ipcRenderer.invoke('java:install', major),
+  onJavaProgress: cb => ipcRenderer.on('java:progress', (_e, data) => cb(data)),
   openJavaDownload: () => ipcRenderer.invoke('java:openDownload'),
   openLink: url => ipcRenderer.invoke('links:open',url),
   createServer: cfg => ipcRenderer.invoke('server:create',cfg),
