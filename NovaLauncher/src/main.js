@@ -1,6 +1,5 @@
 const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
 const path = require('node:path');
-const os = require('node:os');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const https = require('node:https');
