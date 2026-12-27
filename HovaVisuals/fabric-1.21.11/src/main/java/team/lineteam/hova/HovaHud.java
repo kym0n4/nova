@@ -40,6 +40,7 @@ public final class HovaHud {
             if (showArmorHud) {
                 int armorY = client.getWindow().getScaledHeight() - 38;
                 int armorX = 8;
+                // Use the equipment iterable; PlayerInventory.armor was removed in newer Minecraft versions.
                 for (ItemStack stack : client.player.getArmorItems()) {
                     if (!stack.isEmpty()) {
                         int remaining = stack.isDamageable() ? stack.getMaxDamage() - stack.getDamage() : 100;
