@@ -7,6 +7,7 @@
   <button class="nav active" data-page="home">◈ <span>Главная</span></button>
   <button class="nav" data-page="versions">▤ <span>Версии</span></button>
   <button class="nav" data-page="mods">◇ <span>Моды</span></button>
+  <button class="nav" data-page="visuals">✦ <span>Визуалы</span></button>
   <button class="nav" data-page="packs">▧ <span>Ресурспаки</span></button>
   <button class="nav" data-page="servers">▣ <span>Сервер</span></button>
   <button class="nav" data-page="folder">📁 <span>Папка Minecraft</span></button>
@@ -36,6 +37,13 @@
  <div class="page-head"><div><small>КОНТЕНТ</small><h1>Моды</h1><p>Добавляй .jar-файлы в папку Minecraft mods.</p></div></div>
  <div class="panel"><div class="panel-head"><h3>Установленные моды</h3><button class="primary" id="addMods">＋ ДОБАВИТЬ МОДЫ</button></div><div class="catalog-search"><input id="modsQuery" placeholder="Найти мод на Modrinth…"><select id="modsGameVersion"></select><select id="modsLoader"><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option></select><button class="outline" id="searchMods">НАЙТИ</button></div><div id="modsCatalog" class="catalog-list"></div><div id="modsList" class="file-list"></div><div class="hint" id="modsPath"></div></div>
  <div class="panel"><h3>Где искать моды</h3><div class="loader-links"><button data-url="https://modrinth.com/mods">Modrinth ↗</button><button data-url="https://www.curseforge.com/minecraft/search?class=mods">CurseForge ↗</button></div><p class="muted">Проверяй совместимость мода с версией игры и загрузчиком.</p></div>
+</section>
+
+
+<section class="page" id="page-visuals">
+ <div class="page-head"><div><small>HOVA VISUALS · FABRIC 1.21.11</small><h1>Визуалы</h1><p>Настраивай HUD и визуальные индикаторы прямо в NovaLauncher.</p></div></div>
+ <div class="panel"><div class="panel-head"><h3>Мод Hova Visuals</h3><span class="hint" id="visualsInstallState">Проверка установки…</span></div><p class="muted">Для Minecraft 1.21.11 с Fabric. Лаунчер установит Hova Visuals и Fabric API в папку mods.</p><div class="actions"><button class="primary" id="installVisuals">УСТАНОВИТЬ / ОБНОВИТЬ HOVA VISUALS</button><button class="outline" id="refreshVisuals">ПРОВЕРИТЬ</button></div><div class="hint" id="visualsMessage"></div></div>
+ <div class="panel"><div class="panel-head"><h3>Настройки HUD</h3><button class="outline" id="saveVisuals">СОХРАНИТЬ НАСТРОЙКИ</button></div><p class="muted">Изменения записываются в .minecraft/config/hova-visuals.json. Перезапусти Minecraft, чтобы применить их.</p><div id="visualsOptions" class="visuals-options"></div></div>
 </section>
 
 <section class="page" id="page-packs">
