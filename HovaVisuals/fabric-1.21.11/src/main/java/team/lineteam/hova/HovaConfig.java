@@ -64,7 +64,7 @@ public final class HovaConfig {
             cardBorderColor = json.has("cardBorderColor") ? json.get("cardBorderColor").getAsInt() : 0xFF20F05A;
             cardTextColor = json.has("cardTextColor") ? json.get("cardTextColor").getAsInt() : 0xFFEAF5EC;
             cardAccentColor = json.has("cardAccentColor") ? json.get("cardAccentColor").getAsInt() : 0xFF65F58A;
-            cardBackgroundAlpha = json.has("cardBackgroundAlpha") ? Math.max(40, Math.min(255, json.get("cardBackgroundAlpha").getAsInt())) : 240;
+            cardBackgroundAlpha = json.has("cardBackgroundAlpha") ? Math.max(0, Math.min(255, json.get("cardBackgroundAlpha").getAsInt())) : 240;
             cardBorderWidth = json.has("cardBorderWidth") ? Math.max(1, Math.min(5, json.get("cardBorderWidth").getAsInt())) : 2;
             cardCornerRadius = json.has("cardCornerRadius") ? Math.max(0, Math.min(14, json.get("cardCornerRadius").getAsInt())) : 7;
             cardGlow = getBoolean(json, "cardGlow", true);
