@@ -100,7 +100,7 @@ window.nova.onGameProgress(data=>{
  setGameProgress(percent,text);
 });
 window.nova.onGameState(state=>{
- if(!state.running){$('playBtn').disabled=false;msg('homeMessage',state.code===0?'Minecraft закрыт.':'Minecraft завершился. Проверь сообщения, если игра закрылась с ошибкой.')}
+ if(!state.running){$('playBtn').disabled=false;msg('homeMessage',state.code===0?'Minecraft закрыт.':'Minecraft завершился. Проверь сообщения, если игра закрылась с ошибкой.');if(typeof renderSavedServers==='function')renderSavedServers();}
 });
 window.nova.onGameLog(data=>{if(data.message)console.log('[Nova Minecraft]',data.step,data.message)});
 
