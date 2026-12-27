@@ -13,6 +13,9 @@ public final class HovaConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("hova-visuals.json");
     public static int openMenuKey = 295; // F6 default
+    public static boolean animateInventory = true;
+    public static boolean animateContainers = true;
+    public static boolean animateClickGui = true;
     private HovaConfig() {}
 
     public static void load() {
@@ -20,6 +23,9 @@ public final class HovaConfig {
         try (var reader = Files.newBufferedReader(FILE)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
             openMenuKey = json.has("openMenuKey") ? json.get("openMenuKey").getAsInt() : 295;
+            animateInventory = getBoolean(json, "animateInventory", true);
+            animateContainers = getBoolean(json, "animateContainers", true);
+            animateClickGui = getBoolean(json, "animateClickGui", true);
             HovaHud.showFps = getBoolean(json, "showFps", true);
             HovaHud.showPing = getBoolean(json, "showPing", true);
             HovaHud.showCoordinates = getBoolean(json, "showCoordinates", false);
@@ -88,6 +94,9 @@ public final class HovaConfig {
     public static void save() {
         JsonObject json = new JsonObject();
         json.addProperty("openMenuKey", openMenuKey);
+        json.addProperty("animateInventory", animateInventory);
+        json.addProperty("animateContainers", animateContainers);
+        json.addProperty("animateClickGui", animateClickGui);
         json.addProperty("showFps", HovaHud.showFps);
         json.addProperty("showPing", HovaHud.showPing);
         json.addProperty("showCoordinates", HovaHud.showCoordinates);
