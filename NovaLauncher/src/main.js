@@ -166,6 +166,16 @@ ipcMain.handle('catalog:install', async (_e, cfg) => {
   return {filename,folder,version:match.version_number};
 });
 
+ipcMain.handle('java:install', async (_e, major) => {
+  const versions = { 21: '1.21.11', 17: '1.19.4', 8: '1.16.5' };
+  const gameVersion = versions[Number(major)];
+  if (!gameVersion) throw new Error('Поддерживаются Java 8, 17 и 21.');
+  const { RuntimeManager, getJavaComponent } = require('node-launcher-kit');
+  const runtimeManager = new RuntimeManager(path.join(mcDir(), 'java'));
+  runtimeManager.on('progress', progress => send('java:progress', progress));
+  const executable = await runtimeManager.use(await getJavaComponent(gameVersion));
+  return { installed: true, major: Number(major), executable };
+});
 ipcMain.handle('java:openDownload', async () => {
   await shell.openExternal('https://adoptium.net/temurin/releases/');
   return true;
