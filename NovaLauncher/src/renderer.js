@@ -38,7 +38,7 @@ async function loadVersions(){
    const el=$(id);el.innerHTML='';
    const versions=data.versions.slice(0,70);
    versions.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.id;el.appendChild(o)});
-   if(id==='homeVersion){const saved=localStorage.getItem('nova-game-version');const latest=data.latest.release;el.value=versions.some(v=>v.id===saved)?saved:latest}
+   if(id==='homeVersion'){const saved=localStorage.getItem('nova-game-version');const latest=data.latest.release;el.value=versions.some(v=>v.id===saved)?saved:latest}
   }
   const savedVersion=localStorage.getItem('nova-game-version');
   if(savedVersion && data.versions.some(v=>v.id===savedVersion)){$('homeVersion').value=savedVersion;$('versionSelect').value=savedVersion;}
