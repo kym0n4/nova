@@ -57,7 +57,7 @@ ipcMain.handle('app:paths', () => ({ minecraft: mcDir(), servers: path.join(app.
 const VISUAL_DEFAULTS = {
  animateInventory:true,animateContainers:true,animateClickGui:true,fpsBoost:false,
  showFps:true,showPing:true,showCoordinates:false,showArmorHud:true,showTargetHud:true,showPotionHud:true,showTotemCounter:true,showWorldClock:false,showHealth:true,showHunger:true,showSpeed:false,showDirection:false,showNear:true,showBiome:false,showDimension:false,showExperience:true,showHeldItem:false,showKeystrokes:true,showCompass:false,showCps:false,showYawPitch:false,showChunkCoords:false,showDayCount:false,showMoonPhase:false,showWeather:false,showLightLevel:false,showSkyLight:false,showBlockLight:false,showTargetBlock:false,showTargetDistance:false,showOffhand:false,showHotbarSlot:false,showEmptySlots:false,showArmorAverage:false,showEffectCount:false,showNearbyEntities:false,showNearbyMobs:false,showDroppedItems:false,showBiomeTemp:false,showBlockBelow:false,showMiniSword:false,showMiniShield:false,showMiniBow:false,showMiniCrossbow:false,showMiniTrident:false,showMiniTotem:false,showMiniPotion:false,showMiniGoldenApple:false,showMiniPearl:false,showMiniClock:false,showMiniCompass:false,showMiniElytra:false,showFlightStatus:false,showHeldDurabilityBar:false,showArmorDurabilityBars:false,showEnchantMarker:false,showHotbarItemName:false,showEffectIcons:false,showUseProgress:false,showOffhandIcon:false,
- fpsStyle:1,fpsShowLabel:true,fpsShowIcon:true,timeToggleKey:298,timeOverrideEnabled:false,localNight:false,showTimeWidget:true
+ visualsEnabled:true,fpsStyle:1,fpsShowLabel:true,fpsShowIcon:true,timeToggleKey:298,timeOverrideEnabled:false,localNight:false,showTimeWidget:true
 };
 const visualsConfigPaths = async () => {
  const root=mcDir();
