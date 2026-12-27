@@ -240,7 +240,7 @@ public final class HovaHud {
                 drawWidgetText(drawContext, client, "DIMENSION: " + dimension, x, y, 0xFF9ED9C0);
                 y += 12;
             }
-            if(showNear&&!HovaConfig.fpsBoost&&client.world!=null){
+            if(showNear&&client.world!=null){
                 java.util.List<net.minecraft.entity.player.PlayerEntity> nearby=new java.util.ArrayList<>();
                 for(var other:client.world.getPlayers())if(other!=client.player&&!other.isSpectator()&&client.player.distanceTo(other)<=64.0f)nearby.add(other);
                 int count=Math.min(5,nearby.size()),cw=286,ch=24+Math.max(1,count)*32,nx=cardX(HovaConfig.nearbyCardX,anchorX(HovaConfig.nearbyCardPosition,cw,screenW),cw,screenW),ny=cardY(HovaConfig.nearbyCardY,anchorY(HovaConfig.nearbyCardPosition,ch,screenH),ch,screenH);
