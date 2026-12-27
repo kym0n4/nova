@@ -100,7 +100,7 @@ public final class HovaClickGuiScreen extends Screen {
 
     @Override protected void init() {
         panelX = (width - PANEL_WIDTH) / 2;
-        panelY = Math.max(8, (height - 500) / 2);
+        panelY = Math.max(8, (height - 530) / 2);
         int x = panelX + 14, w = PANEL_WIDTH - 28;
         addDrawableChild(ButtonWidget.builder(Text.literal(combatTab ? "Визуальные" : "[ Визуальные ]"), b -> { combatTab=false; page=0; refresh(); }).dimensions(x,panelY+48, w/2-3,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal(combatTab ? "[ Помощь в бою ]" : "Помощь в бою"), b -> { combatTab=true; page=0; refresh(); }).dimensions(x+w/2+3,panelY+48,w/2-3,20).build());
@@ -141,13 +141,13 @@ public final class HovaClickGuiScreen extends Screen {
         context.getMatrices().translate(width/2.0f, height/2.0f + (1.0f-eased)*12.0f);
         context.getMatrices().scale(0.96f+0.04f*eased,0.96f+0.04f*eased);
         context.getMatrices().translate(-width/2.0f,-height/2.0f);
-        int bottom=Math.min(height-8,panelY+500);
+        int bottom=Math.min(height-8,panelY+530);
         context.fill(panelX,panelY,panelX+PANEL_WIDTH,bottom,0xF018201B);
         context.fill(panelX,panelY,panelX+PANEL_WIDTH,panelY+3,0xFF72E6A1);
         context.drawTextWithShadow(textRenderer,"HOVA VISUALS",panelX+14,panelY+14,0xFF72E6A1);
         context.drawTextWithShadow(textRenderer,"Кнопка открытия настраивается в NovaLauncher",panelX+14,panelY+30,0xFFB8C7BD);
         super.render(context,mouseX,mouseY,delta);
-        context.drawCenteredTextWithShadow(textRenderer,Text.literal(status),width/2,Math.min(height-15,panelY+480),0xFFD4E3D9);
+        context.drawCenteredTextWithShadow(textRenderer,Text.literal(status),width/2,Math.min(height-15,panelY+510),0xFFD4E3D9);
         context.getMatrices().popMatrix();
     }
     @Override public boolean shouldPause() { return false; }
