@@ -40,7 +40,7 @@ public final class HovaHud {
             if (showArmorHud) {
                 int armorY = client.getWindow().getScaledHeight() - 38;
                 int armorX = 8;
-                for (ItemStack stack : client.player.getInventory().armor) {
+                for (ItemStack stack : client.player.getArmorItems()) {
                     if (!stack.isEmpty()) {
                         int remaining = stack.isDamageable() ? stack.getMaxDamage() - stack.getDamage() : 100;
                         int percent = stack.isDamageable() ? remaining * 100 / stack.getMaxDamage() : 100;
