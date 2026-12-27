@@ -13,6 +13,7 @@ public final class HovaVisualsClient implements ClientModInitializer {
     public static final String MOD_ID = "hova_visuals";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static KeyBinding openMenuKey;
+    private static boolean rightShiftDown;
 
     @Override
     public void onInitializeClient() {
@@ -23,8 +24,15 @@ public final class HovaVisualsClient implements ClientModInitializer {
         ));
         HovaHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openMenuKey.wasPressed()) {
-                if (client.currentScreen == null) client.setScreen(new HovaClickGuiScreen());
+            boolean rightShiftPressed = org.lwjgl.glfw.GLFW.glfwGetKey(
+                client.getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_SHIFT
+            ) == GLFW.GLFW_PRESS;
+            boolean pressedThisTick = rightShiftPressed && !rightShiftDown;
+            rightShiftDown = rightShiftPressed;
+            boolean keybindPressed = openMenuKey.wasPressed();
+            if ((keybindPressed || pressedThisTick) && client.currentScreen == null) {
+                client.setScreen(new HovaClickGuiScreen());
+                LOGGER.info("Hova Visuals menu opened.");
             }
         });
         LOGGER.info("Hova Visuals 1.21.11 loaded. Press Right Shift to open the menu.");
