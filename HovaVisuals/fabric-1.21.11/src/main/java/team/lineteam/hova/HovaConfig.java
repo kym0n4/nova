@@ -33,6 +33,8 @@ public final class HovaConfig {
             HovaHud.showNear = getBoolean(json, "showNear", true);
             HovaHud.showBiome = getBoolean(json, "showBiome", false);
             HovaHud.showDimension = getBoolean(json, "showDimension", false);
+            HovaHud.showExperience = getBoolean(json, "showExperience", true);
+            HovaHud.showHeldItem = getBoolean(json, "showHeldItem", false);
         } catch (Exception exception) {
             HovaVisualsClient.LOGGER.warn("Could not read Hova Visuals config; using defaults.", exception);
         }
@@ -55,6 +57,8 @@ public final class HovaConfig {
         json.addProperty("showNear", HovaHud.showNear);
         json.addProperty("showBiome", HovaHud.showBiome);
         json.addProperty("showDimension", HovaHud.showDimension);
+        json.addProperty("showExperience", HovaHud.showExperience);
+        json.addProperty("showHeldItem", HovaHud.showHeldItem);
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json));
