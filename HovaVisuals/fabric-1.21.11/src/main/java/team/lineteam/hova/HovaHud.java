@@ -172,7 +172,7 @@ public final class HovaHud {
                 drawContext.drawTextWithShadow(client.textRenderer, "DIMENSION: " + dimension, x, y, 0xFF9ED9C0);
                 y += 12;
             }
-            if (showNear && client.world != null) {
+            if (showNear && !HovaConfig.fpsBoost && client.world != null) {
                 int nearby = 0;
                 drawContext.drawTextWithShadow(client.textRenderer, "NEARBY PLAYERS:", x, y, 0xFFFFD27A);
                 y += 12;
@@ -240,9 +240,9 @@ public final class HovaHud {
                 if (showEmptySlots) { drawContext.drawTextWithShadow(client.textRenderer, "EMPTY SLOTS: " + java.util.stream.IntStream.range(0, 36).filter(i -> client.player.getInventory().getStack(i).isEmpty()).count(), x, y, 0xFFE0E8E2); y += 12; }
                 if (showArmorAverage) { int total = 0, count = 0; for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) { ItemStack a = client.player.getEquippedStack(slot); if (!a.isEmpty()) { total += a.isDamageable() ? (a.getMaxDamage()-a.getDamage())*100/a.getMaxDamage() : 100; count++; } } drawContext.drawTextWithShadow(client.textRenderer, "ARMOR AVG: " + (count == 0 ? 0 : total/count) + "%", x, y, 0xFFE0E8E2); y += 12; }
                 if (showEffectCount) { drawContext.drawTextWithShadow(client.textRenderer, "ACTIVE EFFECTS: " + client.player.getStatusEffects().size(), x, y, 0xFFB9D8FF); y += 12; }
-                if (showNearbyEntities) { int count = client.world.getEntitiesByClass(net.minecraft.entity.Entity.class, client.player.getBoundingBox().expand(16.0), e -> e != client.player).size(); drawContext.drawTextWithShadow(client.textRenderer, "ENTITIES (16M): " + count, x, y, 0xFFB9D8FF); y += 12; }
-                if (showNearbyMobs) { int count = client.world.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, client.player.getBoundingBox().expand(32.0), e -> true).size(); drawContext.drawTextWithShadow(client.textRenderer, "MOBS (32M): " + count, x, y, 0xFFB9D8FF); y += 12; }
-                if (showDroppedItems) { int count = client.world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, client.player.getBoundingBox().expand(16.0), e -> true).size(); drawContext.drawTextWithShadow(client.textRenderer, "DROPPED ITEMS: " + count, x, y, 0xFFB9D8FF); y += 12; }
+                if (showNearbyEntities && !HovaConfig.fpsBoost) { int count = client.world.getEntitiesByClass(net.minecraft.entity.Entity.class, client.player.getBoundingBox().expand(16.0), e -> e != client.player).size(); drawContext.drawTextWithShadow(client.textRenderer, "ENTITIES (16M): " + count, x, y, 0xFFB9D8FF); y += 12; }
+                if (showNearbyMobs && !HovaConfig.fpsBoost) { int count = client.world.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, client.player.getBoundingBox().expand(32.0), e -> true).size(); drawContext.drawTextWithShadow(client.textRenderer, "MOBS (32M): " + count, x, y, 0xFFB9D8FF); y += 12; }
+                if (showDroppedItems && !HovaConfig.fpsBoost) { int count = client.world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, client.player.getBoundingBox().expand(16.0), e -> true).size(); drawContext.drawTextWithShadow(client.textRenderer, "DROPPED ITEMS: " + count, x, y, 0xFFB9D8FF); y += 12; }
                 if (showBiomeTemp) { float temp = client.world.getBiome(playerPos).value().getTemperature(); drawContext.drawTextWithShadow(client.textRenderer, String.format(java.util.Locale.ROOT, "BIOME TEMP: %.2f", temp), x, y, 0xFF9ED9C0); y += 12; }
                 if (showBlockBelow) { String below = client.world.getBlockState(playerPos.down()).getBlock().getName().getString(); drawContext.drawTextWithShadow(client.textRenderer, "UNDERFOOT: " + below, x, y, 0xFF9ED9C0); y += 12; }
             }
