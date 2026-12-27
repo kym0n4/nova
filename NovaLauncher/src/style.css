@@ -119,3 +119,18 @@
 #savedServersList .file-info b{font-size:11px;color:#e3f3e7;}
 #savedServersList .file-info small{font-size:10px;color:#8ebc98;overflow-wrap:anywhere;}
 #savedServersList button{flex-shrink:0;}
+
+/* Saved multiplayer servers */
+.server-connect-panel{border-color:#31583a}
+.saved-server-list{display:grid;gap:8px;margin-top:15px}
+.saved-server-row{display:flex;align-items:center;gap:9px;padding:11px;background:#101b14;border:1px solid var(--line);border-radius:8px}
+.saved-server-info{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.saved-server-info b{font-size:11px;color:#e5f1e7}
+.saved-server-info span{font-size:9px;color:var(--muted);overflow-wrap:anywhere}
+.visuals-gameplay{position:relative;margin:14px 0 18px;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:#07100a;min-height:180px}
+.visuals-gameplay img{display:block;width:100%;max-height:300px;object-fit:cover;object-position:center 45%;opacity:.9}
+.visuals-gameplay>div{position:absolute;left:0;right:0;bottom:0;padding:24px 16px 13px;background:linear-gradient(transparent,#07100a)}
+.visuals-gameplay b,.visuals-gameplay span{display:block}
+.visuals-gameplay b{font-size:10px;letter-spacing:1.5px;color:#fff}
+.visuals-gameplay span{font-size:9px;color:#c0d0c4;margin-top:4px}
+@media(max-width:600px){.saved-server-row{flex-wrap:wrap}.saved-server-info{flex-basis:100%}}
