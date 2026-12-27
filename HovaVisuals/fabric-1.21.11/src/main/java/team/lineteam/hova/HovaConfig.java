@@ -29,6 +29,7 @@ public final class HovaConfig {
     public static int nearbyCardPosition = 1;
     public static int targetCardPosition = 3;
     public static int armorCardPosition = 2;
+    public static int statusCardX=-1,statusCardY=-1,nearbyCardX=-1,nearbyCardY=-1,targetCardX=-1,targetCardY=-1,armorCardX=-1,armorCardY=-1;
     private HovaConfig() {}
 
     public static void load() {
@@ -52,6 +53,10 @@ public final class HovaConfig {
             nearbyCardPosition = getPosition(json, "nearbyCardPosition", 1);
             targetCardPosition = getPosition(json, "targetCardPosition", 3);
             armorCardPosition = getPosition(json, "armorCardPosition", 2);
+            statusCardX=json.has("statusCardX")?json.get("statusCardX").getAsInt():-1; statusCardY=json.has("statusCardY")?json.get("statusCardY").getAsInt():-1;
+            nearbyCardX=json.has("nearbyCardX")?json.get("nearbyCardX").getAsInt():-1; nearbyCardY=json.has("nearbyCardY")?json.get("nearbyCardY").getAsInt():-1;
+            targetCardX=json.has("targetCardX")?json.get("targetCardX").getAsInt():-1; targetCardY=json.has("targetCardY")?json.get("targetCardY").getAsInt():-1;
+            armorCardX=json.has("armorCardX")?json.get("armorCardX").getAsInt():-1; armorCardY=json.has("armorCardY")?json.get("armorCardY").getAsInt():-1;
             HovaHud.showFps = getBoolean(json, "showFps", true);
             HovaHud.showPing = getBoolean(json, "showPing", true);
             HovaHud.showCoordinates = getBoolean(json, "showCoordinates", false);
@@ -136,6 +141,10 @@ public final class HovaConfig {
         json.addProperty("nearbyCardPosition", nearbyCardPosition);
         json.addProperty("targetCardPosition", targetCardPosition);
         json.addProperty("armorCardPosition", armorCardPosition);
+        json.addProperty("statusCardX",statusCardX); json.addProperty("statusCardY",statusCardY);
+        json.addProperty("nearbyCardX",nearbyCardX); json.addProperty("nearbyCardY",nearbyCardY);
+        json.addProperty("targetCardX",targetCardX); json.addProperty("targetCardY",targetCardY);
+        json.addProperty("armorCardX",armorCardX); json.addProperty("armorCardY",armorCardY);
         json.addProperty("showFps", HovaHud.showFps);
         json.addProperty("showPing", HovaHud.showPing);
         json.addProperty("showCoordinates", HovaHud.showCoordinates);
