@@ -35,6 +35,8 @@ const pages = {
       <label class="toggle-row"><span><b>Счётчик FPS</b><small>Показывать значение FPS</small></span><input type="checkbox" data-visual="fps"></label>
       <label class="toggle-row"><span><b>Пинг</b><small>Показывать задержку соединения</small></span><input type="checkbox" data-visual="ping"></label>
       <label class="toggle-row"><span><b>Координаты</b><small>Показывать координаты игрока</small></span><input type="checkbox" data-visual="coordinates"></label>
+      <label class="toggle-row"><span><b>Armor HUD</b><small>Прочность надетой брони</small></span><input type="checkbox" data-visual="armorHud"></label>
+      <label class="toggle-row"><span><b>Target HUD</b><small>Здоровье существа под прицелом</small></span><input type="checkbox" data-visual="targetHud"></label>
       
     </div><p class="hint">Изменения записываются в .minecraft/config/hova-visuals.json. Если Minecraft уже открыт, перезапусти игру, чтобы перечитать настройки.</p>`,
   'Профили игры': () => `
