@@ -166,56 +166,52 @@ $('downloadJava').onclick=async()=>{
 window.nova.onJavaProgress(data=>{$('javaDetail').textContent='Загрузка Java: '+JSON.stringify(data).slice(0,180)});
 checkJava();
 $('createServer').onclick=async()=>{
- try{msg('serverMessage','Загружаем серверный файл…');const r=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value});createdServer=r;msg('serverMessage',`${r.label} создан. Прими EULA, чтобы запустить.`);$('serverFolder').textContent=r.folder;$('startServer').disabled=false;}
- catch(e){msg('serverMessage',`Ошибка: ${e.message}`)}
-};
-$('startServer').onclick=async()=>{
- if(!createdServer)return;
- if(!$('eula').checked){msg('serverMessage','Сначала подтверди принятие EULA.');return}
- try{await window.nova.acceptEula(createdServer.folder);await window.nova.startServer({folder:createdServer.folder,ram:$('serverRam').value});msg('serverMessage','Сервер запускается…');}
- catch(e){msg('serverMessage',`Ошибка: ${e.message}`)}
-};
-$('stopServer').onclick=()=>window.nova.stopServer();
-$('eula').onchange=()=>{$('startServer').disabled=!createdServer||!$('eula').checked};
-window.nova.onServerLog(line=>{const c=$('serverLog');c.textContent+=line;c.scrollTop=c.scrollHeight});
-window.nova.onServerState(async s=>{
- $('serverState').textContent=s.running?'● ЗАПУЩЕН':'● ОСТАНОВЛЕН';
- $('stopServer').disabled=!s.running;
- const output=$('serverAddresses');
- if(!s.running){output.textContent='';return;}
+ const button=$('createServer');button.disabled=true;msg('serverMessage','Проверяем параметры и загружаем серверный файл…');
  try{
-  const info=await window.nova.getServerConnectionInfo();
-  output.textContent='На этом ПК: '+info.local+(info.lan.length?'\nВ локальной сети: '+info.lan.join('  ·  '):'\nНе удалось определить LAN-адрес.');
- }catch(e){output.textContent='Не удалось получить адреса: '+e.message;}
-});
-
-async function renderSavedServers(){
- const list=await window.nova.listSavedServers();
- const root=$('savedServersList');root.innerHTML='';
- if(!list.length){const empty=document.createElement('div');empty.className='hint';empty.textContent='Пока нет сохранённых адресов.';root.appendChild(empty);return;}
- list.forEach(server=>{
-  const row=document.createElement('div');row.className='file-row';
-  const info=document.createElement('div');info.className='file-info';
-  const title=document.createElement('b');title.textContent=server.name;
-  const address=document.createElement('small');address.textContent=server.address+(server.port===25565?'':':'+server.port);
-  info.append(title,address);
-  const remove=document.createElement('button');remove.className='outline';remove.textContent='УДАЛИТЬ';
-  remove.onclick=async()=>{await window.nova.removeServerEntry(server.id);await renderSavedServers();};
-  row.append(info,remove);root.appendChild(row);
- });
-}
-$('saveServerEntry').onclick=async()=>{
- const button=$('saveServerEntry');button.disabled=true;
- try{
-  await window.nova.saveServerEntry({name:$('savedServerName').value,address:$('savedServerAddress').value,port:$('savedServerPort').value});
-  msg('savedServerMessage','Сервер сохранён.');
-  $('savedServerAddress').value='';
-  await renderSavedServers();
- }catch(e){msg('savedServerMessage','Ошибка: '+e.message);}
+  const result=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value,port:25565});
+  createdServer=result;$('serverFolder').textContent=result.folder;$('eula').checked=!result.needsEula;
+  $('startServer').disabled=result.needsEula;
+  msg('serverMessage',result.label+' подготовлен. '+(result.needsEula?'Прими EULA, чтобы запустить сервер.':'EULA уже принята — сервер готов к запуску.'));
+  $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…\n';
+ }catch(error){msg('serverMessage','Ошибка: '+error.message);}
  finally{button.disabled=false;}
 };
-renderSavedServers().catch(e=>msg('savedServerMessage','Ошибка загрузки списка: '+e.message));
-
+$('eula').onchange=()=>{$('startServer').disabled=!createdServer||!$('eula').checked;};
+$('startServer').onclick=async()=>{
+ if(!createdServer){msg('serverMessage','Сначала создай сервер.');return;}
+ if(!$('eula').checked){msg('serverMessage','Сначала подтверди принятие Minecraft EULA.');return;}
+ const button=$('startServer');button.disabled=true;msg('serverMessage','Подготавливаем Java и запускаем сервер…');
+ try{
+  await window.nova.acceptEula(createdServer.folder);
+  const result=await window.nova.startServer({folder:createdServer.folder,ram:Number($('serverRam').value)});
+  msg('serverMessage','Сервер запускается. Порт '+result.port+'. Первый запуск может занять немного времени.');
+ }catch(error){msg('serverMessage','Ошибка запуска: '+error.message);button.disabled=false;}
+};
+$('stopServer').onclick=async()=>{
+ $('stopServer').disabled=true;
+ try{await window.nova.stopServer();msg('serverMessage','Отправлена команда корректной остановки…');}
+ catch(error){msg('serverMessage','Ошибка остановки: '+error.message);$('stopServer').disabled=false;}
+};
+$('serverCommandSend').onclick=async()=>{
+ const input=$('serverCommand'),value=input.value.trim();if(!value)return;
+ try{await window.nova.serverCommand(value);input.value='';}
+ catch(error){msg('serverMessage','Команда не отправлена: '+error.message);}
+};
+$('serverCommand').addEventListener('keydown',event=>{if(event.key==='Enter')$('serverCommandSend').click();});
+window.nova.onServerLog(chunk=>{
+ const consoleEl=$('serverLog');
+ if(consoleEl.textContent==='Сервер подготовлен. Ожидает запуска…\n')consoleEl.textContent='';
+ consoleEl.textContent=(consoleEl.textContent+chunk).slice(-30000);consoleEl.scrollTop=consoleEl.scrollHeight;
+});
+window.nova.onServerState(async state=>{
+ $('serverState').textContent=state.starting?'● ЗАПУСКАЕТСЯ':state.running?'● РАБОТАЕТ':'● ОСТАНОВЛЕН';
+ $('stopServer').disabled=!state.running&&!state.starting;
+ $('startServer').disabled=!createdServer||!$('eula').checked||state.running||state.starting;
+ if(state.error)msg('serverMessage','Ошибка: '+state.error);
+ if(!state.running){$('serverAddresses').textContent='';if(state.code!==undefined)msg('serverMessage',state.code===0?'Сервер корректно остановлен.':'Сервер завершился (код '+(state.code??'неизвестен')+'). Проверь консоль.');return;}
+ try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='На этом ПК: '+info.local+(info.lan.length?'\nВ локальной сети: '+info.lan.join('  ·  '):'\nLAN-адрес не найден. Проверь подключение к сети.');}
+ catch(error){$('serverAddresses').textContent='Не удалось определить адреса: '+error.message;}
+});
 
 // Hova Visuals settings and one-click installation
 const VISUAL_GROUPS=[
