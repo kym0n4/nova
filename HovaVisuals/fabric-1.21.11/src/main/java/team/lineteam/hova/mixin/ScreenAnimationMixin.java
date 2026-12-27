@@ -35,19 +35,19 @@ public abstract class ScreenAnimationMixin {
         float eased = 1.0f - (float) Math.pow(1.0f - progress, 3.0);
         float scale = 0.94f + 0.06f * eased;
         float offsetY = (1.0f - eased) * 9.0f;
-        context.getMatrices().push();
+        context.getMatrices().pushMatrix();
         int screenWidth = MinecraftClient.getInstance().getWindow().getScaledWidth();
         int screenHeight = MinecraftClient.getInstance().getWindow().getScaledHeight();
-        context.getMatrices().translate(screenWidth / 2.0, screenHeight / 2.0 + offsetY, 0.0);
-        context.getMatrices().scale(scale, scale, 1.0f);
-        context.getMatrices().translate(-screenWidth / 2.0, -screenHeight / 2.0, 0.0);
+        context.getMatrices().translate(screenWidth / 2.0f, screenHeight / 2.0f + offsetY);
+        context.getMatrices().scale(scale, scale);
+        context.getMatrices().translate(-screenWidth / 2.0f, -screenHeight / 2.0f);
         hova$matrixPushed = true;
     }
 
     @Inject(method = "render", at = @At("TAIL"))
     private void hova$restoreMatrix(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if (hova$matrixPushed) {
-            context.getMatrices().pop();
+            context.getMatrices().popMatrix();
             hova$matrixPushed = false;
         }
     }
