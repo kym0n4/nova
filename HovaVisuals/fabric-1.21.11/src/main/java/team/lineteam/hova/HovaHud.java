@@ -77,14 +77,21 @@ public final class HovaHud {
         r=Math.max(1,Math.min(r,Math.min(w,h)/2));
         for(int row=0;row<h;row++){double dy=row<r?r-row-0.5:row>=h-r?row-(h-r)+0.5:0;int inset=(row<r||row>=h-r)?r-(int)Math.floor(Math.sqrt(Math.max(0,r*r-dy*dy))):0;c.fill(x+inset,y+row,x+w-inset,y+row+1,color);}
     }
-    private static void neonCard(net.minecraft.client.gui.DrawContext c,int x,int y,int w,int h){roundedFill(c,x,y,w,h,7,0xFF20F05A);roundedFill(c,x+1,y+1,w-2,h-2,6,0xFF050907);roundedFill(c,x+3,y+3,w-6,h-6,5,0xF00A100C);}
+    private static int cardBg() { return (Math.max(40,Math.min(255,HovaConfig.cardBackgroundAlpha)) << 24) | (HovaConfig.cardBackgroundColor & 0x00FFFFFF); }
+    private static void neonCard(net.minecraft.client.gui.DrawContext c,int x,int y,int w,int h){
+        int b=Math.max(1,Math.min(5,HovaConfig.cardBorderWidth)),r=Math.max(0,Math.min(14,HovaConfig.cardCornerRadius));
+        if(HovaConfig.cardGlow){int glow=(HovaConfig.cardBorderColor&0x00FFFFFF)|0x44000000;roundedFill(c,x-1,y-1,w+2,h+2,r+2,glow);}
+        roundedFill(c,x,y,w,h,r,HovaConfig.cardBorderColor);
+        int innerW=Math.max(1,w-b*2),innerH=Math.max(1,h-b*2);
+        roundedFill(c,x+b,y+b,innerW,innerH,Math.max(0,r-b),cardBg());
+    }
     private static int anchorX(int a,int w,int sw){return a==1?8:a==2?sw-w-8:a==3?(sw-w)/2:8;}
     private static int anchorY(int a,int h,int sh){return a==1||a==2?sh-h-8:a==3?sh-h-48:8;}
     private static int cardX(int x,int fallback,int w,int sw){return Math.max(0,Math.min(sw-w,x<0?fallback:x));}
     private static int cardY(int y,int fallback,int h,int sh){return Math.max(0,Math.min(sh-h,y<0?fallback:y));}
     private static void metric(net.minecraft.client.gui.DrawContext c,MinecraftClient m,String l,String v,int x,int y,int color){c.drawText(m.textRenderer,l,x,y,0xFF8CB49A,false);c.drawTextWithShadow(m.textRenderer,v,x,y+11,color);}
     private static int armorPercent(net.minecraft.entity.player.PlayerEntity p){int left=0,max=0;for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}){ItemStack a=p.getEquippedStack(slot);if(!a.isEmpty()){if(a.isDamageable()){left+=Math.max(0,a.getMaxDamage()-a.getDamage());max+=a.getMaxDamage();}else{left++;max++;}}}return max==0?0:left*100/max;}
-    private static void playerCard(net.minecraft.client.gui.DrawContext c,MinecraftClient m,net.minecraft.entity.player.PlayerEntity p,int x,int y,int w){neonCard(c,x,y,w,30);float hp=p.getHealth(),mx=p.getMaxHealth();String h=String.format(java.util.Locale.ROOT,"%.1f/%.1f HP",hp,mx);c.drawTextWithShadow(m.textRenderer,p.getName().getString(),x+9,y+5,0xFFEAF5EC);c.drawTextWithShadow(m.textRenderer,h,x+w-9-m.textRenderer.getWidth(h),y+5,hp<=mx*.3f?0xFFFF7777:0xFF65F58A);int a=armorPercent(p);c.fill(x+9,y+19,x+w-9,y+22,0xFF1A3021);int bw=(w-18)*a/100;if(bw>0)c.fill(x+9,y+19,x+9+bw,y+22,a<25?0xFFFF6666:0xFF24E85A);c.drawText(m.textRenderer,"ARMOR "+a+"%",x+9,y+23,0xFF9AB7A1,false);}
+    private static void playerCard(net.minecraft.client.gui.DrawContext c,MinecraftClient m,net.minecraft.entity.player.PlayerEntity p,int x,int y,int w){neonCard(c,x,y,w,30);float hp=p.getHealth(),mx=p.getMaxHealth();String h=String.format(java.util.Locale.ROOT,"%.1f/%.1f HP",hp,mx);c.drawTextWithShadow(m.textRenderer,p.getName().getString(),x+9,y+5,HovaConfig.cardTextColor);c.drawTextWithShadow(m.textRenderer,h,x+w-9-m.textRenderer.getWidth(h),y+5,hp<=mx*.3f?0xFFFF7777:0xFF65F58A);int a=armorPercent(p);c.fill(x+9,y+19,x+w-9,y+22,0xFF1A3021);int bw=(w-18)*a/100;if(bw>0)c.fill(x+9,y+19,x+9+bw,y+22,a<25?0xFFFF6666:HovaConfig.cardAccentColor);c.drawText(m.textRenderer,"ARMOR "+a+"%",x+9,y+23,HovaConfig.cardAccentColor,false);}
 
     // Every textual HUD feature is rendered as its own compact card. The accent is
     // stable per feature label, so widgets remain visually distinct while values update.
@@ -333,24 +340,24 @@ public final class HovaHud {
                 int aw=220,ah=42,ax=cardX(HovaConfig.armorCardX,anchorX(HovaConfig.armorCardPosition,aw,screenW),aw,screenW),ay=cardY(HovaConfig.armorCardY,anchorY(HovaConfig.armorCardPosition,ah,screenH),ah,screenH);
                 neonCard(drawContext,ax,ay,aw,ah);
                 int percent=armorPercent(client.player);
-                drawContext.drawTextWithShadow(client.textRenderer,"ARMOR DURABILITY",ax+9,ay+6,0xFF65F58A);
+                drawContext.drawTextWithShadow(client.textRenderer,"ARMOR DURABILITY",ax+9,ay+6,HovaConfig.cardAccentColor);
                 drawContext.drawTextWithShadow(client.textRenderer,percent+"%",ax+aw-9-client.textRenderer.getWidth(percent+"%"),ay+6,percent<25?0xFFFF7777:0xFFEAF5EC);
                 drawContext.fill(ax+9,ay+24,ax+aw-9,ay+29,0xFF1A3021);
                 int bw=(aw-18)*percent/100;
-                if(bw>0)drawContext.fill(ax+9,ay+24,ax+9+bw,ay+29,percent<25?0xFFFF6666:0xFF24E85A);
+                if(bw>0)drawContext.fill(ax+9,ay+24,ax+9+bw,ay+29,percent<25?0xFFFF6666:HovaConfig.cardAccentColor);
             }
             if (showTargetHud && client.crosshairTarget instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity target) {
                 int tw=196,th=44,tx=cardX(HovaConfig.targetCardX,anchorX(HovaConfig.targetCardPosition,tw,screenW),tw,screenW),ty=cardY(HovaConfig.targetCardY,anchorY(HovaConfig.targetCardPosition,th,screenH),th,screenH);
                 neonCard(drawContext,tx,ty,tw,th);
                 float hp=target.getHealth(),mx=target.getMaxHealth();
-                drawContext.drawTextWithShadow(client.textRenderer,target.getName().getString(),tx+9,ty+6,0xFFEAF5EC);
+                drawContext.drawTextWithShadow(client.textRenderer,target.getName().getString(),tx+9,ty+6,HovaConfig.cardTextColor);
                 String hpText=String.format(java.util.Locale.ROOT,"%.1f/%.1f HP",hp,mx);
                 drawContext.drawTextWithShadow(client.textRenderer,hpText,tx+tw-9-client.textRenderer.getWidth(hpText),ty+6,hp<=mx*.3f?0xFFFF7777:0xFF65F58A);
                 drawContext.fill(tx+9,ty+24,tx+tw-9,ty+29,0xFF1A3021);
                 int hpw=(tw-18)*(int)Math.max(0,Math.min(100,hp/mx*100))/100;
-                if(hpw>0)drawContext.fill(tx+9,ty+24,tx+9+hpw,ty+29,hp<=mx*.3f?0xFFFF6666:0xFF24E85A);
+                if(hpw>0)drawContext.fill(tx+9,ty+24,tx+9+hpw,ty+29,hp<=mx*.3f?0xFFFF6666:HovaConfig.cardAccentColor);
                 int armor=target instanceof net.minecraft.entity.player.PlayerEntity playerTarget?armorPercent(playerTarget):0;
-                drawContext.drawText(client.textRenderer,"ARMOR "+armor+"%",tx+9,ty+33,0xFF9AB7A1,false);
+                drawContext.drawText(client.textRenderer,"ARMOR "+armor+"%",tx+9,ty+33,HovaConfig.cardAccentColor,false);
             }
         });
     }
