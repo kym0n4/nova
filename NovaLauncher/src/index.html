@@ -64,6 +64,22 @@
  <div class="panel-head"><div><h3>Единый дизайн игрового HUD</h3><p class="muted">Все текстовые показатели и предметные индикаторы оформляются отдельными карточками с фоном, рамкой и цветовым акцентом.</p></div><span class="mode-count">NOVA CARDS</span></div>
  <div class="hud-theme-preview"><span class="hud-preview-card">✦ FPS <b>144</b></span><span class="hud-preview-card blue">PING <b>32 ms</b></span><span class="hud-preview-card violet">XYZ <b>120 / 64 / -45</b></span></div>
 </div>
+<div class="hud-layout-setting">
+ <div class="panel-head"><div><h3>Расположение карточек HUD</h3><p class="muted">Перетаскивай карточки мышкой по полю или выбери карточку и укажи координаты X / Y.</p></div><span class="mode-count">HUD LAYOUT</span></div>
+ <div class="hud-layout-stage" id="hudLayoutStage">
+  <div class="hud-layout-card selected" data-layout-card="status">✦ FPS 144 · XYZ 120 / 64 / -45</div>
+  <div class="hud-layout-card" data-layout-card="nearby">ИГРОКИ РЯДОМ<br><small>Steve · Alex · Nova</small></div>
+  <div class="hud-layout-card" data-layout-card="target">ЦЕЛЬ: Zombie · 20 HP</div>
+  <div class="hud-layout-card" data-layout-card="armor">БРОНЯ · 100%</div>
+ </div>
+ <div class="hud-layout-controls">
+  <label>Карточка<select id="hudLayoutSelect"><option value="status">Статистика</option><option value="nearby">Игроки рядом</option><option value="target">Цель</option><option value="armor">Броня</option></select></label>
+  <label>Позиция X<input id="hudLayoutX" type="number" min="0" max="960" step="1" value="8"></label>
+  <label>Позиция Y<input id="hudLayoutY" type="number" min="0" max="540" step="1" value="8"></label>
+  <button class="outline" id="hudLayoutReset" type="button">СБРОСИТЬ ПОЗИЦИИ</button>
+ </div>
+ <p class="hint" id="hudLayoutMessage">Позиции сохраняются вместе с настройками визуалов.</p>
+</div>
 <div class="time-visual-setting">
  <div class="panel-head"><div><h3>Локальное время — только на твоём экране</h3><p class="muted">Переключение дня и ночи не отправляет команды и пакеты на сервер.</p></div></div>
  <div class="form-grid">
