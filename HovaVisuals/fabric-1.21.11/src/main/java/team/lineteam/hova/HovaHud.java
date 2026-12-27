@@ -92,12 +92,12 @@ public final class HovaHud {
     private static void metric(net.minecraft.client.gui.DrawContext c,MinecraftClient m,String l,String v,int x,int y,int color){c.drawText(m.textRenderer,l,x,y,0xFF8CB49A,false);c.drawTextWithShadow(m.textRenderer,v,x,y+11,color);}
     private static void beginCardScale(net.minecraft.client.gui.DrawContext context, int x, int y, float scale) {
         float s = Math.max(0.2f, Math.min(2.0f, scale));
-        context.getMatrices().push();
-        context.getMatrices().translate(x * (1.0f - s), y * (1.0f - s), 0.0f);
-        context.getMatrices().scale(s, s, 1.0f);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(x * (1.0f - s), y * (1.0f - s));
+        context.getMatrices().scale(s, s);
     }
     private static void endCardScale(net.minecraft.client.gui.DrawContext context) {
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
     }
     private static String playerDirection(net.minecraft.entity.player.PlayerEntity self, net.minecraft.entity.player.PlayerEntity other) {
         double dx = other.getX() - self.getX();
