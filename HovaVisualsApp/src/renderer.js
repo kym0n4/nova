@@ -135,9 +135,9 @@ function show(page) {
         tab.classList.toggle('primary', tab.dataset.visualTab === group);
         tab.classList.toggle('secondary', tab.dataset.visualTab !== group);
       });
-      content.querySelectorAll('.toggle-row').forEach(row => row.hidden = row.dataset.group !== group);
+      content.querySelectorAll('.toggle-row').forEach(row => row.style.display = row.dataset.group === group ? 'flex' : 'none');
     }));
-    content.querySelectorAll('.toggle-row').forEach(row => row.hidden = row.dataset.group !== 'visual');
+    content.querySelectorAll('.toggle-row').forEach(row => row.style.display = row.dataset.group === 'visual' ? 'flex' : 'none');
   }
   if (page === 'Профили игры') document.getElementById('game-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
   if (page === 'Настройки') document.getElementById('game-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
