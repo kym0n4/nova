@@ -1,0 +1,2 @@
+const {contextBridge,ipcRenderer}=require('electron');
+contextBridge.exposeInMainWorld('hova',{load:()=>ipcRenderer.invoke('config:load'),save:c=>ipcRenderer.invoke('config:save',c),install:()=>ipcRenderer.invoke('mod:install'),status:()=>ipcRenderer.invoke('mod:status'),openMods:()=>ipcRenderer.invoke('mod:openFolder'),openConfig:()=>ipcRenderer.invoke('app:openConfig')});
