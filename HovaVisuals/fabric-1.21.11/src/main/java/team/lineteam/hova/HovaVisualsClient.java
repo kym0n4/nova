@@ -32,7 +32,7 @@ public final class HovaVisualsClient implements ClientModInitializer {
             timeKeyWasDown = timeDown;
             if (client.world != null && HovaConfig.timeOverrideEnabled) {
                 // ClientWorld only: no packets or commands are sent to the server.
-                client.world.setTimeOfDay(HovaConfig.localNight ? 18000L : 6000L);
+                client.world.setTime(0L, HovaConfig.localNight ? 18000L : 6000L, false);
             }
             if (down && !menuKeyWasDown) {
                 if (client.currentScreen instanceof HovaClickGuiScreen) {
