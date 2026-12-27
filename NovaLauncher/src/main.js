@@ -306,7 +306,7 @@ ipcMain.handle('server:start', async (_e, cfg) => {
 ipcMain.handle('server:stop', async () => {
   if (!serverProcess) return {running:false};
   const processRef=serverProcess;
-  try { processRef.stdin?.write('stop\\n'); } catch {}
+  try { processRef.stdin?.write('stop\n'); } catch {}
   await new Promise(resolve=>{const timer=setTimeout(()=>{try{processRef.kill();}catch{} resolve();},10000);processRef.once('close',()=>{clearTimeout(timer);resolve();});});
   if(serverProcess===processRef)serverProcess=null;
   send('server:state',{running:false}); return {running:false};
@@ -315,7 +315,7 @@ ipcMain.handle('server:command', async (_e, command) => {
   if (!serverProcess) throw new Error('Сервер не запущен.');
   const safe=String(command).replace(/[\r\n]/g,'').slice(0,200);
   if(!serverProcess.stdin?.writable) throw new Error('Консоль сервера недоступна.');
-  serverProcess.stdin.write(safe+'\\n');
+  serverProcess.stdin.write(safe+'\n');
   return {sent:true};
 });
 
