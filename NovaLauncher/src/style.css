@@ -113,3 +113,10 @@
 .hud-editor-card[hidden]{display:none!important;}
 
 .hud-editor-stage:before{content:"Gameplay screenshot: Xbox México · CC BY 3.0";position:absolute;right:9px;bottom:7px;z-index:4;padding:4px 7px;border-radius:5px;background:rgba(4,10,7,.72);color:rgba(235,248,238,.78);font-size:8px;letter-spacing:.2px;pointer-events:none;}
+
+/* Saved multiplayer server entries */
+#savedServersList .file-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;margin-top:8px;background:#121e16;border:1px solid #2a4030;border-radius:7px;}
+#savedServersList .file-info{display:flex;flex-direction:column;gap:4px;min-width:0;}
+#savedServersList .file-info b{font-size:11px;color:#e3f3e7;}
+#savedServersList .file-info small{font-size:10px;color:#8ebc98;overflow-wrap:anywhere;}
+#savedServersList button{flex-shrink:0;}
