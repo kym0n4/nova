@@ -13,6 +13,9 @@ public final class HovaConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("hova-visuals.json");
     public static int openMenuKey = 295; // F6 default
+    public static int fpsStyle = 1;
+    public static boolean fpsShowLabel = true;
+    public static boolean fpsShowIcon = true;
     public static boolean animateInventory = true;
     public static boolean animateContainers = true;
     public static boolean animateClickGui = true;
@@ -24,6 +27,9 @@ public final class HovaConfig {
         try (var reader = Files.newBufferedReader(FILE)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
             openMenuKey = json.has("openMenuKey") ? json.get("openMenuKey").getAsInt() : 295;
+            fpsStyle = json.has("fpsStyle") ? Math.max(0, Math.min(3, json.get("fpsStyle").getAsInt())) : 1;
+            fpsShowLabel = getBoolean(json, "fpsShowLabel", true);
+            fpsShowIcon = getBoolean(json, "fpsShowIcon", true);
             animateInventory = getBoolean(json, "animateInventory", true);
             animateContainers = getBoolean(json, "animateContainers", true);
             animateClickGui = getBoolean(json, "animateClickGui", true);
@@ -96,6 +102,9 @@ public final class HovaConfig {
     public static void save() {
         JsonObject json = new JsonObject();
         json.addProperty("openMenuKey", openMenuKey);
+        json.addProperty("fpsStyle", fpsStyle);
+        json.addProperty("fpsShowLabel", fpsShowLabel);
+        json.addProperty("fpsShowIcon", fpsShowIcon);
         json.addProperty("animateInventory", animateInventory);
         json.addProperty("animateContainers", animateContainers);
         json.addProperty("animateClickGui", animateClickGui);
