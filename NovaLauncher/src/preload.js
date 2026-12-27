@@ -1,9 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('nova', {
   paths: () => ipcRenderer.invoke('app:paths'),
-  getVisualsConfig: () => ipcRenderer.invoke('visuals:getConfig'),
-  saveVisualsConfig: cfg => ipcRenderer.invoke('visuals:saveConfig', cfg),
-  installVisuals: cfg => ipcRenderer.invoke('visuals:install', cfg),
   installGame: cfg => ipcRenderer.invoke('game:install', cfg),
   launchGame: cfg => ipcRenderer.invoke('game:launch', cfg),
   stopGame: () => ipcRenderer.invoke('game:stop'),
@@ -22,4 +19,12 @@ contextBridge.exposeInMainWorld('nova', {
   onJavaProgress: cb => ipcRenderer.on('java:progress', (_e, data) => cb(data)),
   openJavaDownload: () => ipcRenderer.invoke('java:openDownload'),
   openLink: url => ipcRenderer.invoke('links:open',url),
+  createServer: cfg => ipcRenderer.invoke('server:create',cfg),
+  acceptEula: folder => ipcRenderer.invoke('server:acceptEula',folder),
+  startServer: cfg => ipcRenderer.invoke('server:start',cfg),
+  getServerConnectionInfo: () => ipcRenderer.invoke('server:getConnectionInfo'),
+  stopServer: () => ipcRenderer.invoke('server:stop'),
+  serverCommand: command => ipcRenderer.invoke('server:command'),
+  onServerLog: cb => ipcRenderer.on('server:log',(_e,line)=>cb(line)),
+  onServerState: cb => ipcRenderer.on('server:state',(_e,state)=>cb(state))
 });
