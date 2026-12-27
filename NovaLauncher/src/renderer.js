@@ -189,7 +189,66 @@ const VISUAL_GROUPS=[
  ['Инвентарь и окружение',[['showOffhand','Вторая рука'],['showHotbarSlot','Слот хотбара'],['showEmptySlots','Пустые слоты'],['showArmorAverage','Средняя прочность брони'],['showEffectCount','Количество эффектов'],['showNearbyEntities','Сущности рядом'],['showNearbyMobs','Мобы рядом'],['showDroppedItems','Выпавшие предметы']]],
  ['Мини-индикаторы предметов',[['showMiniSword','Меч'],['showMiniShield','Щит'],['showMiniBow','Лук'],['showMiniCrossbow','Арбалет'],['showMiniTrident','Трезубец'],['showMiniTotem','Тотем'],['showMiniPotion','Зелье'],['showMiniGoldenApple','Золотое яблоко'],['showMiniPearl','Эндер-жемчуг'],['showMiniClock','Часы'],['showMiniCompass','Компас'],['showMiniElytra','Элитры'],['showFlightStatus','Статус полёта'],['showHeldDurabilityBar','Прочность предмета'],['showArmorDurabilityBars','Прочность брони'],['showEnchantMarker','Метка зачарования'],['showHotbarItemName','Название предмета'],['showEffectIcons','Метки эффектов'],['showUseProgress','Прогресс использования'],['showOffhandIcon','Иконка второй руки']]]
 ];
-let visualsLoaded=false;
+const VISUAL_MODES=[
+ {name:'Ranked PvP',category:'PvP',icon:'⚔',desc:'Чистый соревновательный HUD',on:['showFps','showPing','showArmorHud','showTargetHud','showPotionHud','showTotemCounter','showHealth','showHunger','showKeystrokes','showCps','showDirection','showHeldDurabilityBar','showArmorDurabilityBars','showUseProgress']},
+ {name:'Crystal PvP',category:'PvP',icon:'◇',desc:'Всё важное для быстрых файтов',on:['showFps','showPing','showArmorHud','showTargetHud','showTotemCounter','showHealth','showHunger','showCps','showKeystrokes','showHeldItem','showOffhand','showMiniTotem','showMiniGoldenApple','showMiniPearl','showArmorDurabilityBars']},
+ {name:'Sword PvP',category:'PvP',icon:'⚔',desc:'Минимум отвлечений в дуэли',on:['showFps','showPing','showHealth','showHunger','showArmorHud','showTargetHud','showKeystrokes','showCps','showHeldDurabilityBar','showHotbarItemName']},
+ {name:'UHC',category:'PvP',icon:'♥',desc:'Здоровье, броня и ресурсы',on:['showFps','showPing','showHealth','showHunger','showArmorHud','showCoordinates','showDirection','showTargetHud','showPotionHud','showTotemCounter','showKeystrokes']},
+ {name:'Practice',category:'PvP',icon:'◎',desc:'Тренировка механик и кликов',on:['showFps','showPing','showCps','showKeystrokes','showYawPitch','showDirection','showTargetHud','showHealth']},
+ {name:'Survival+',category:'Выживание',icon:'♧',desc:'Сбалансированный интерфейс на каждый день',on:['showFps','showPing','showCoordinates','showArmorHud','showPotionHud','showHealth','showHunger','showExperience','showCompass','showWorldClock','showBiome','showDimension']},
+ {name:'Hardcore',category:'Выживание',icon:'♥',desc:'Выживание с контролем каждого ресурса',on:['showHealth','showHunger','showArmorHud','showPotionHud','showCoordinates','showLightLevel','showBlockBelow','showBiome','showWeather','showDayCount','showTotemCounter']},
+ {name:'Builder',category:'Строительство',icon:'▦',desc:'Координаты, чанки и освещение',on:['showCoordinates','showChunkCoords','showDirection','showBiome','showDimension','showLightLevel','showSkyLight','showBlockLight','showBlockBelow','showCompass']},
+ {name:'Redstone Lab',category:'Строительство',icon:'⌁',desc:'Техническая информация и точность',on:['showCoordinates','showChunkCoords','showYawPitch','showLightLevel','showSkyLight','showBlockLight','showTargetBlock','showTargetDistance','showBlockBelow','showFps']},
+ {name:'Explorer',category:'Исследование',icon:'⌖',desc:'Навигация по новым территориям',on:['showCoordinates','showDirection','showCompass','showBiome','showBiomeTemp','showDimension','showWeather','showWorldClock','showDayCount','showMoonPhase','showTargetDistance']},
+ {name:'Cave Finder',category:'Исследование',icon:'◈',desc:'Свет, глубина и блок под прицелом',on:['showCoordinates','showChunkCoords','showLightLevel','showSkyLight','showBlockLight','showTargetBlock','showTargetDistance','showBlockBelow','showFps']},
+ {name:'Nether Run',category:'Исследование',icon:'♨',desc:'Ориентиры и контроль маршрута',on:['showCoordinates','showDirection','showCompass','showBiome','showDimension','showHealth','showArmorHud','showWorldClock','showTargetDistance']},
+ {name:'End Explorer',category:'Исследование',icon:'✧',desc:'Полет, элитры и ориентирование',on:['showCoordinates','showDirection','showCompass','showDimension','showHealth','showArmorHud','showFlightStatus','showMiniElytra','showTargetDistance']},
+ {name:'Farmer',category:'Выживание',icon:'♣',desc:'Удобный спокойный HUD для фермы',on:['showHealth','showHunger','showExperience','showWorldClock','showDayCount','showWeather','showBiome','showNearbyMobs','showDroppedItems']},
+ {name:'Mob Hunter',category:'Выживание',icon:'☠',desc:'Мобы, эффекты и боевой статус',on:['showHealth','showHunger','showArmorHud','showPotionHud','showEffectCount','showEffectIcons','showNearbyMobs','showNearbyEntities','showTargetHud','showTotemCounter']},
+ {name:'Minimal',category:'Производительность',icon:'—',desc:'Только самое необходимое на экране',on:['showFps','showPing','showCoordinates','animateInventory','animateContainers']},
+ {name:'FPS Boost',category:'Производительность',icon:'↗',desc:'Лёгкий интерфейс и меньше лишнего HUD',on:['fpsBoost','showFps','showPing']},
+ {name:'Cinematic',category:'Производительность',icon:'▣',desc:'Чистый экран для скриншотов и видео',on:['animateInventory','animateContainers','animateClickGui']},
+ {name:'Streamer',category:'Строительство',icon:'◉',desc:'Информативный, но аккуратный HUD',on:['showFps','showPing','showCoordinates','showKeystrokes','showCps','showHealth','showArmorHud','showPotionHud','showBiome','showDirection','showWorldClock']},
+ {name:'Full Info',category:'Исследование',icon:'✦',desc:'Максимум доступной информации',on:VISUAL_GROUPS.flatMap(g=>g[1].map(x=>x[0]))}
+];
+let visualsLoaded=false,activeModeFilter='Все';
+function setVisualsTab(tab){
+ document.querySelectorAll('[data-visual-tab]').forEach(b=>b.classList.toggle('active',b.dataset.visualTab===tab));
+ $('visualModeFilters').hidden=tab!=='modes';$('visualModesGrid').hidden=tab!=='modes';$('visualSettingsPanel').hidden=tab!=='settings';
+}
+document.querySelectorAll('[data-visual-tab]').forEach(b=>b.onclick=()=>setVisualsTab(b.dataset.visualTab));
+document.querySelectorAll('[data-mode-filter]').forEach(b=>b.onclick=()=>{
+ activeModeFilter=b.dataset.modeFilter;
+ document.querySelectorAll('[data-mode-filter]').forEach(x=>x.classList.toggle('active',x===b));
+ renderVisualModes();
+});
+function renderVisualModes(){
+ const grid=$('visualModesGrid');grid.innerHTML='';
+ VISUAL_MODES.filter(m=>activeModeFilter==='Все'||m.category===activeModeFilter).forEach((mode,index)=>{
+  const card=document.createElement('article');card.className='visual-mode-card';
+  const top=document.createElement('div');top.className='visual-mode-top';
+  const icon=document.createElement('div');icon.className='visual-mode-icon';icon.textContent=mode.icon;
+  const tag=document.createElement('span');tag.className='visual-mode-tag';tag.textContent=mode.category;
+  top.append(icon,tag);
+  const title=document.createElement('h4');title.textContent=mode.name;
+  const desc=document.createElement('p');desc.textContent=mode.desc;
+  const meta=document.createElement('small');meta.textContent=mode.on.length+' параметров включено';
+  const apply=document.createElement('button');apply.className='mode-apply';apply.textContent='ПРИМЕНИТЬ РЕЖИМ →';
+  apply.onclick=()=>applyVisualMode(mode);
+  card.append(top,title,desc,meta,apply);grid.appendChild(card);
+ });
+}
+async function applyVisualMode(mode){
+ try{
+  const current=await window.nova.getVisualsConfig(),cfg={...current};
+  VISUAL_GROUPS.forEach(group=>group[1].forEach(([key])=>cfg[key]=false));
+  mode.on.forEach(key=>cfg[key]=true);
+  const result=await window.nova.saveVisualsConfig(cfg);
+  document.querySelectorAll('[data-visual-key]').forEach(input=>input.checked=!!cfg[input.dataset.visualKey]);
+  msg('visualsProfileMessage','Режим «'+mode.name+'» применён. Перезапусти Minecraft, чтобы увидеть изменения.');
+  msg('visualsMessage','Профиль «'+mode.name+'» сохранён: '+result.file);
+ }catch(e){msg('visualsProfileMessage','Не удалось применить режим: '+e.message)}
+}
 async function loadVisuals(){
  const target=$('visualsOptions');if(!target)return;
  try{
@@ -202,7 +261,7 @@ async function loadVisuals(){
     const text=document.createElement('span');text.textContent=label;row.append(input,text);target.appendChild(row);
    });
   });
-  visualsLoaded=true;
+  renderVisualModes();visualsLoaded=true;
   const names=await window.nova.listFiles('mods');const installed=names.some(n=>n.toLowerCase().includes('hova-visuals'));
   $('visualsInstallState').textContent=installed?'Hova Visuals найден в mods':'Мод ещё не установлен';
  }catch(e){$('visualsInstallState').textContent='Не удалось проверить';msg('visualsMessage',e.message)}
@@ -210,7 +269,7 @@ async function loadVisuals(){
 $('saveVisuals').onclick=async()=>{
  try{
   const cfg={};document.querySelectorAll('[data-visual-key]').forEach(input=>cfg[input.dataset.visualKey]=input.checked);
-  const result=await window.nova.saveVisualsConfig(cfg);msg('visualsMessage','Настройки сохранены: '+result.file);
+  const result=await window.nova.saveVisualsConfig(cfg);msg('visualsMessage','Настройки сохранены: '+result.file);msg('visualsProfileMessage','Твои настройки HUD сохранены.');
  }catch(e){msg('visualsMessage','Ошибка сохранения: '+e.message)}
 };
 function updateVisualsLoaderInfo(){
