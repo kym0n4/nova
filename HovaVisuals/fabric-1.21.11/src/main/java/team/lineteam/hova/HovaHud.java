@@ -110,7 +110,8 @@ public final class HovaHud {
                 y += 12;
             }
             if (showBiome && client.world != null) {
-                String biome = client.world.getBiome(client.player.getBlockPos()).value().getName().getString();
+                String biome = client.world.getBiome(client.player.getBlockPos()).getKey()
+                    .map(key -> key.getValue().getPath()).orElse("unknown");
                 drawContext.drawTextWithShadow(client.textRenderer, "BIOME: " + biome, x, y, 0xFF9ED9C0);
                 y += 12;
             }
