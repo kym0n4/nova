@@ -172,13 +172,13 @@ $('createServer').onclick=async()=>{
 $('startServer').onclick=async()=>{
  if(!createdServer)return;
  if(!$('eula').checked){msg('serverMessage','Сначала подтверди принятие EULA.');return}
- try{await window.nova.acceptEula(createdServer.folder);await window.nova.startServer({folder:createdServer.folder,ram:$('serverRam').value});msg('serverMessage','Сервер запускается…');}
+ try{await window.nova.acceptEula(createdServer.folder);$('serverLog').textContent='Запускаем локальный сервер…\\n';const started=await window.nova.startServer({folder:createdServer.folder,ram:$('serverRam').value});$('serverFolder').textContent='На этом компьютере: '+started.localAddress+' · В локальной сети: '+((started.lanAddresses||[]).join(', ')||'адрес не найден');msg('serverMessage','Сервер запускается. Друзья в одной сети могут подключаться по LAN-адресу после появления статуса ГОТОВ.');}
  catch(e){msg('serverMessage',`Ошибка: ${e.message}`)}
 };
 $('stopServer').onclick=()=>window.nova.stopServer();
 $('eula').onchange=()=>{$('startServer').disabled=!createdServer||!$('eula').checked};
 window.nova.onServerLog(line=>{const c=$('serverLog');c.textContent+=line;c.scrollTop=c.scrollHeight});
-window.nova.onServerState(s=>{$('serverState').textContent=s.running?'● ЗАПУЩЕН':'● ОСТАНОВЛЕН';$('stopServer').disabled=!s.running});
+window.nova.onServerState(s=>{$('serverState').textContent=s.running?(s.ready?'● ГОТОВ К ИГРЕ':'● ЗАПУСКАЕТСЯ'):'● ОСТАНОВЛЕН';$('stopServer').disabled=!s.running;if(s.ready)msg('serverMessage','Сервер готов! Адрес для этого ПК: localhost:25565. Для друзей в одной сети используй LAN-IP из строки ниже.');});
 
 async function renderSavedServers(){
  const list=await window.nova.listSavedServers();
