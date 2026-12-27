@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const pages=['home','versions','mods','packs','servers','folder','java','settings'];
+const pages=['home','versions','mods','visuals','packs','servers','folder','java','settings'];
 let createdServer=null;
 function msg(id,text){$(id).textContent=text}
 function setNick(name){$('nickname').value=name;$('settingsNick').value=name;$('sideNick').textContent=name||'Игрок';$('statNick').textContent=name||'Игрок'}
@@ -11,7 +11,7 @@ function saveNick(){
 function navigate(page){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
- if(page==='mods')loadFiles('mods');if(page==='packs')loadFiles('resourcepacks');if(page==='folder')loadMinecraftFolder();
+ if(page==='mods')loadFiles('mods');if(page==='visuals')loadVisuals();if(page==='packs')loadFiles('resourcepacks');if(page==='folder')loadMinecraftFolder();
 }
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('saveNick').onclick=saveNick;$('saveSettingsNick').onclick=()=>{$('nickname').value=$('settingsNick').value;saveNick()};
@@ -166,3 +166,42 @@ $('stopServer').onclick=()=>window.nova.stopServer();
 $('eula').onchange=()=>{$('startServer').disabled=!createdServer||!$('eula').checked};
 window.nova.onServerLog(line=>{const c=$('serverLog');c.textContent+=line;c.scrollTop=c.scrollHeight});
 window.nova.onServerState(s=>{$('serverState').textContent=s.running?'● ЗАПУЩЕН':'● ОСТАНОВЛЕН';$('stopServer').disabled=!s.running});
+
+// Hova Visuals settings and one-click installation
+const VISUAL_GROUPS=[
+ ['Основной HUD',[['showFps','FPS'],['showPing','Пинг'],['showCoordinates','Координаты'],['showArmorHud','Броня HUD'],['showTargetHud','Цель HUD'],['showPotionHud','Эффекты HUD'],['showTotemCounter','Счётчик тотемов'],['showWorldClock','Часы мира'],['showHealth','Здоровье'],['showHunger','Голод'],['showSpeed','Скорость'],['showDirection','Направление'],['showNear','Игроки рядом'],['showBiome','Биом'],['showDimension','Измерение'],['showExperience','Опыт и уровень'],['showHeldItem','Предмет в руке'],['showKeystrokes','Клавиши'],['showCompass','Компас'],['showCps','CPS']]],
+ ['Информация о мире',[['showYawPitch','Yaw / Pitch'],['showChunkCoords','Координаты чанка'],['showDayCount','День мира'],['showMoonPhase','Фаза луны'],['showWeather','Погода'],['showLightLevel','Уровень освещения'],['showSkyLight','Небесный свет'],['showBlockLight','Свет блока'],['showTargetBlock','Блок под прицелом'],['showTargetDistance','Дистанция до цели'],['showBlockBelow','Блок под ногами'],['showBiomeTemp','Температура биома']]],
+ ['Инвентарь и окружение',[['showOffhand','Вторая рука'],['showHotbarSlot','Слот хотбара'],['showEmptySlots','Пустые слоты'],['showArmorAverage','Средняя прочность брони'],['showEffectCount','Количество эффектов'],['showNearbyEntities','Сущности рядом'],['showNearbyMobs','Мобы рядом'],['showDroppedItems','Выпавшие предметы']]],
+ ['Мини-индикаторы предметов',[['showMiniSword','Меч'],['showMiniShield','Щит'],['showMiniBow','Лук'],['showMiniCrossbow','Арбалет'],['showMiniTrident','Трезубец'],['showMiniTotem','Тотем'],['showMiniPotion','Зелье'],['showMiniGoldenApple','Золотое яблоко'],['showMiniPearl','Эндер-жемчуг'],['showMiniClock','Часы'],['showMiniCompass','Компас'],['showMiniElytra','Элитры'],['showFlightStatus','Статус полёта'],['showHeldDurabilityBar','Прочность предмета'],['showArmorDurabilityBars','Прочность брони'],['showEnchantMarker','Метка зачарования'],['showHotbarItemName','Название предмета'],['showEffectIcons','Метки эффектов'],['showUseProgress','Прогресс использования'],['showOffhandIcon','Иконка второй руки']]]
+];
+let visualsLoaded=false;
+async function loadVisuals(){
+ const target=$('visualsOptions');if(!target)return;
+ try{
+  const cfg=await window.nova.getVisualsConfig();target.innerHTML='';
+  VISUAL_GROUPS.forEach(([group,items])=>{
+   const heading=document.createElement('div');heading.className='visual-group';heading.textContent=group;target.appendChild(heading);
+   items.forEach(([key,label])=>{
+    const row=document.createElement('label');row.className='visual-toggle';
+    const input=document.createElement('input');input.type='checkbox';input.dataset.visualKey=key;input.checked=!!cfg[key];
+    const text=document.createElement('span');text.textContent=label;row.append(input,text);target.appendChild(row);
+   });
+  });
+  visualsLoaded=true;
+  const names=await window.nova.listFiles('mods');const installed=names.some(n=>n.toLowerCase().includes('hova-visuals'));
+  $('visualsInstallState').textContent=installed?'Hova Visuals найден в mods':'Мод ещё не установлен';
+ }catch(e){$('visualsInstallState').textContent='Не удалось проверить';msg('visualsMessage',e.message)}
+}
+$('saveVisuals').onclick=async()=>{
+ try{
+  const cfg={openMenuKey:295};document.querySelectorAll('[data-visual-key]').forEach(input=>cfg[input.dataset.visualKey]=input.checked);
+  const result=await window.nova.saveVisualsConfig(cfg);msg('visualsMessage','Настройки сохранены: '+result.file);
+ }catch(e){msg('visualsMessage','Ошибка сохранения: '+e.message)}
+};
+$('installVisuals').onclick=async()=>{
+ const button=$('installVisuals');button.disabled=true;button.textContent='УСТАНОВКА…';msg('visualsMessage','Загружаем Hova Visuals и Fabric API…');
+ try{const r=await window.nova.installVisuals();msg('visualsMessage','Готово! Установлено в '+r.folder+'. Перезапусти Minecraft.');$('visualsInstallState').textContent='Мод установлен';}
+ catch(e){msg('visualsMessage','Не удалось установить: '+e.message)}
+ finally{button.disabled=false;button.textContent='УСТАНОВИТЬ / ОБНОВИТЬ HOVA VISUALS'}
+};
+$('refreshVisuals').onclick=loadVisuals;
