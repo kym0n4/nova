@@ -43,6 +43,7 @@ const pages = {
   `,
   'Визуальные настройки': () => `
     <div class="section-head"><div class="eyebrow green">ИНТЕРФЕЙС</div><h3>Элементы HUD</h3><p>Измени параметры и сохрани их в приложении.</p></div>
+    <div class="settings-tabs"><button class="primary" data-visual-tab="visual">Визуальные</button><button class="secondary" data-visual-tab="combat">Помощь в бою</button></div>
     <div class="tile settings-list">
       <label class="toggle-row"><span><b>Счётчик FPS</b><small>Показывать значение FPS</small></span><input type="checkbox" data-visual="fps"></label>
       <label class="toggle-row"><span><b>Пинг</b><small>Показывать задержку соединения</small></span><input type="checkbox" data-visual="ping"></label>
@@ -123,7 +124,20 @@ function show(page) {
   document.querySelectorAll('.nav').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   if (page === 'FPS Boost') document.getElementById('preset-status').textContent = presets[settings.preset]?.label || presets.balanced.label;
   if (page === 'Визуальные настройки') {
-    content.querySelectorAll('[data-visual]').forEach(input => input.checked = !!settings.visuals[input.dataset.visual]);
+    const combatKeys = new Set(['armorHud','targetHud','potionHud','totemCounter','keystrokes','cps','targetDistance','targetBlock','heldDurabilityBar','armorDurabilityBars','enchantMarker','effectIcons','useProgress','offhandIcon','miniSword','miniShield','miniBow','miniCrossbow','miniTrident','miniTotem','miniPotion','miniGoldenApple','miniPearl']);
+    content.querySelectorAll('[data-visual]').forEach(input => {
+      input.checked = !!settings.visuals[input.dataset.visual];
+      input.closest('.toggle-row').dataset.group = combatKeys.has(input.dataset.visual) ? 'combat' : 'visual';
+    });
+    content.querySelectorAll('[data-visual-tab]').forEach(button => button.addEventListener('click', () => {
+      const group = button.dataset.visualTab;
+      content.querySelectorAll('[data-visual-tab]').forEach(tab => {
+        tab.classList.toggle('primary', tab.dataset.visualTab === group);
+        tab.classList.toggle('secondary', tab.dataset.visualTab !== group);
+      });
+      content.querySelectorAll('.toggle-row').forEach(row => row.hidden = row.dataset.group !== group);
+    }));
+    content.querySelectorAll('.toggle-row').forEach(row => row.hidden = row.dataset.group !== 'visual');
   }
   if (page === 'Профили игры') document.getElementById('game-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
   if (page === 'Настройки') document.getElementById('game-folder').textContent = settings.minecraftDir || 'Папка ещё не выбрана';
