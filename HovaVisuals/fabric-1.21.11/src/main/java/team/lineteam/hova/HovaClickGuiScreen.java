@@ -119,10 +119,7 @@ public final class HovaClickGuiScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("→"),b->{page=Math.min(pages-1,page+1);refresh();}).dimensions(x+w-45,navY,45,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"),b->close()).dimensions(x,panelY+navY-panelY+31,w,20).build());
         if (!combatTab) {
-            addDrawableChild(ButtonWidget.builder(Text.literal("Редактор: FPS / Ping / XYZ — "+positionName(HovaConfig.statusCardPosition)),b->{HovaConfig.statusCardPosition=(HovaConfig.statusCardPosition+1)%4;HovaConfig.save();refresh();}).dimensions(x,panelY+navY-panelY+58,w,20).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal("Редактор: Игроки рядом — "+positionName(HovaConfig.nearbyCardPosition)),b->{HovaConfig.nearbyCardPosition=(HovaConfig.nearbyCardPosition+1)%4;HovaConfig.save();refresh();}).dimensions(x,panelY+navY-panelY+82,w,20).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal("Редактор: Target / HP — "+positionName(HovaConfig.targetCardPosition)),b->{HovaConfig.targetCardPosition=(HovaConfig.targetCardPosition+1)%4;HovaConfig.save();refresh();}).dimensions(x,panelY+navY-panelY+106,w,20).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal("Редактор: Прочность — "+positionName(HovaConfig.armorCardPosition)),b->{HovaConfig.armorCardPosition=(HovaConfig.armorCardPosition+1)%4;HovaConfig.save();refresh();}).dimensions(x,panelY+navY-panelY+130,w,20).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("✥ Перетаскивать HUD-карточки"),b->{client.setScreen(new HovaHudEditorScreen());}).dimensions(x,panelY+navY-panelY+58,w,24).build());
         } else {
             addDrawableChild(ButtonWidget.builder(Text.literal("FPS: Сбалансированный"),b->apply(FpsBoostController.Preset.BALANCED)).dimensions(x,panelY+navY-panelY+58,w,20).build());
         }
