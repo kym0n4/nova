@@ -24,15 +24,12 @@
     ],
     "win": {
       "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
       ],
       "artifactName": "Hova-Visuals-Setup-${version}.${ext}"
     },
+    "portable": { "artifactName": "Hova-Visuals-Portable-${version}.${ext}" },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
