@@ -84,11 +84,19 @@ ipcMain.handle('visuals:install', async () => {
  const loader=await resolveModloader('1.21.11','fabric');
  const instance=path.join(root,'instances','NovaLauncher',`1.21.11-fabric-${loader.version}`);
  const folders=[path.join(root,'mods'),path.join(instance,'mods')];
+ const bundledVisuals=app.isPackaged?path.join(process.resourcesPath,'hova-visuals-1.21.11.jar'):path.join(__dirname,'..','resources','hova-visuals-1.21.11.jar');
+ let visualsUrl=null;
+ if(!fs.existsSync(bundledVisuals)){
+  const release=await getJson('https://api.github.com/repos/kym0n4/nova/releases/tags/hova-visuals-latest');
+  const asset=(release.assets||[]).find(item=>item.name==='hova-visuals-1.21.11.jar'&&item.state==='uploaded');
+  if(!asset?.browser_download_url)throw new Error('В релизе Hova Visuals пока нет файла hova-visuals-1.21.11.jar. Повтори установку позже.');
+  visualsUrl=asset.browser_download_url;
+ }
  const assets=[
-  {name:'hova-visuals-1.21.11.jar',url:'https://github.com/kym0n4/nova/releases/download/hova-visuals-latest/hova-visuals-1.21.11.jar'},
+  {name:'hova-visuals-1.21.11.jar',url:visualsUrl,bundled:bundledVisuals},
   {name:'fabric-api-0.139.5+1.21.11.jar',url:'https://maven.fabricmc.net/net/fabricmc/fabric-api/0.139.5+1.21.11/fabric-api-0.139.5+1.21.11.jar'}
  ];
- for(const folder of folders){await fsp.mkdir(folder,{recursive:true});for(const asset of assets){const dest=path.join(folder,asset.name),temp=dest+'.download';const bundled=asset.name==='hova-visuals-1.21.11.jar'?(app.isPackaged?path.join(process.resourcesPath,asset.name):path.join(__dirname,'..','resources',asset.name)):null;if(bundled&&fs.existsSync(bundled))await fsp.copyFile(bundled,temp);else await download(asset.url,temp);const fd=await fsp.open(temp,'r');try{const head=Buffer.alloc(4);await fd.read(head,0,4,0);if(head[0]!==0x50||head[1]!==0x4b)throw new Error('Скачанный файл не похож на JAR: '+asset.name);}finally{await fd.close();}await fsp.rm(dest,{force:true});await fsp.rename(temp,dest);}}
+ for(const folder of folders){await fsp.mkdir(folder,{recursive:true});for(const asset of assets){const dest=path.join(folder,asset.name),temp=dest+'.download';try{if(asset.bundled&&fs.existsSync(asset.bundled))await fsp.copyFile(asset.bundled,temp);else await download(asset.url,temp);const fd=await fsp.open(temp,'r');try{const head=Buffer.alloc(4);await fd.read(head,0,4,0);if(head[0]!==0x50||head[1]!==0x4b)throw new Error('Скачанный файл не похож на JAR: '+asset.name);}finally{await fd.close();}await fsp.rm(dest,{force:true});await fsp.rename(temp,dest);}catch(error){await fsp.rm(temp,{force:true});throw new Error('Не удалось установить '+asset.name+': '+error.message);}}}
  return {installed:true,folder:folders[1],files:assets.map(x=>x.name)};
 });
 ipcMain.handle('app:openMinecraftFolder', async () => {
