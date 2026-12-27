@@ -8,7 +8,7 @@ let settingsPath;
 const defaults = {
   minecraftDir: '',
   preset: 'balanced',
-  visuals: { fps: true, ping: true, coordinates: false, armorHud: true, targetHud: true, potionHud: true, totemCounter: true, worldClock: false, health: true, hunger: true, speed: false, direction: false, near: true, biome: false, dimension: false, experience: true, heldItem: false, keystrokes: true, compass: false, cps: false, yawPitch: false, chunkCoords: false, dayCount: false, moonPhase: false, weather: false, lightLevel: false, skyLight: false, blockLight: false, targetBlock: false, targetDistance: false, offhand: false, hotbarSlot: false, emptySlots: false, armorAverage: false, effectCount: false, nearbyEntities: false, nearbyMobs: false, droppedItems: false, biomeTemp: false, blockBelow: false }
+  visuals: { fps: true, ping: true, coordinates: false, armorHud: true, targetHud: true, potionHud: true, totemCounter: true, worldClock: false, health: true, hunger: true, speed: false, direction: false, near: true, biome: false, dimension: false, experience: true, heldItem: false, keystrokes: true, compass: false, cps: false, yawPitch: false, chunkCoords: false, dayCount: false, moonPhase: false, weather: false, lightLevel: false, skyLight: false, blockLight: false, targetBlock: false, targetDistance: false, offhand: false, hotbarSlot: false, emptySlots: false, armorAverage: false, effectCount: false, nearbyEntities: false, nearbyMobs: false, droppedItems: false, biomeTemp: false, blockBelow: false, miniSword: false, miniShield: false, miniBow: false, miniCrossbow: false, miniTrident: false, miniTotem: false, miniPotion: false, miniGoldenApple: false, miniPearl: false, miniClock: false, miniCompass: false, miniElytra: false, flightStatus: false, heldDurabilityBar: false, armorDurabilityBars: false, enchantMarker: false, hotbarItemName: false, effectIcons: false, useProgress: false, offhandIcon: false }
 };
 
 function readSettings() {
@@ -100,6 +100,26 @@ function syncModConfig(settings) {
     showDroppedItems: !!settings.visuals.droppedItems,
     showBiomeTemp: !!settings.visuals.biomeTemp,
     showBlockBelow: !!settings.visuals.blockBelow,
+    showMiniSword: !!settings.visuals.miniSword,
+    showMiniShield: !!settings.visuals.miniShield,
+    showMiniBow: !!settings.visuals.miniBow,
+    showMiniCrossbow: !!settings.visuals.miniCrossbow,
+    showMiniTrident: !!settings.visuals.miniTrident,
+    showMiniTotem: !!settings.visuals.miniTotem,
+    showMiniPotion: !!settings.visuals.miniPotion,
+    showMiniGoldenApple: !!settings.visuals.miniGoldenApple,
+    showMiniPearl: !!settings.visuals.miniPearl,
+    showMiniClock: !!settings.visuals.miniClock,
+    showMiniCompass: !!settings.visuals.miniCompass,
+    showMiniElytra: !!settings.visuals.miniElytra,
+    showFlightStatus: !!settings.visuals.flightStatus,
+    showHeldDurabilityBar: !!settings.visuals.heldDurabilityBar,
+    showArmorDurabilityBars: !!settings.visuals.armorDurabilityBars,
+    showEnchantMarker: !!settings.visuals.enchantMarker,
+    showHotbarItemName: !!settings.visuals.hotbarItemName,
+    showEffectIcons: !!settings.visuals.effectIcons,
+    showUseProgress: !!settings.visuals.useProgress,
+    showOffhandIcon: !!settings.visuals.offhandIcon,
     showYawPitch: !!settings.visuals.yawPitch,
     showChunkCoords: !!settings.visuals.chunkCoords,
     showDayCount: !!settings.visuals.dayCount,
