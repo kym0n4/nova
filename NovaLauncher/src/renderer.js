@@ -1,4 +1,12 @@
 const $=id=>document.getElementById(id);
+/* Reliable navigation: capture clicks before page-level handlers. */
+document.addEventListener('click',event=>{
+ const button=event.target.closest('.nav[data-page]');
+ if(!button)return;
+ event.preventDefault();
+ navigate(button.dataset.page);
+},true);
+
 let createdServer=null;
 function msg(id,text){$(id).textContent=text}
 function setNick(name){$('nickname').value=name;$('settingsNick').value=name;$('sideNick').textContent=name||'Игрок';$('statNick').textContent=name||'Игрок'}
