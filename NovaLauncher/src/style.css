@@ -10,3 +10,5 @@
 #page-folder .file-item{align-items:center;gap:12px}
 #page-folder .file-item span{overflow-wrap:anywhere}
 #page-folder .file-item small{color:var(--muted);white-space:nowrap}
+
+.game-progress{margin-top:13px;max-width:480px}.game-progress[hidden]{display:none}.game-progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;color:#9aaf9e;font-size:9px;letter-spacing:1px}.game-progress-top b{color:var(--accent);font-size:11px}.game-progress-track{height:8px;background:#1a2a1e;border:1px solid #2b4531;border-radius:20px;overflow:hidden}.game-progress-bar{height:100%;width:0;background:linear-gradient(90deg,#269b45,var(--accent));border-radius:20px;transition:width .2s ease;box-shadow:0 0 12px #65e57255}
