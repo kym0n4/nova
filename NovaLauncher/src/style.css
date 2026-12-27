@@ -229,3 +229,17 @@ body::-webkit-scrollbar{width:0;height:0;display:none}
 button,a,input,select,textarea,[role="button"]{pointer-events:auto}
 .nav{position:relative;z-index:5;cursor:pointer;user-select:none}
 .nav:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+
+/* Draggable HUD layout editor */
+.hud-layout-setting{margin:18px 0;padding:17px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(145deg,#101b14,#0b130e)}
+.hud-layout-setting>.panel-head{margin-bottom:13px}
+.hud-layout-stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #35543d;border-radius:9px;background-color:#0a140e;background-image:linear-gradient(#1b302322 1px,transparent 1px),linear-gradient(90deg,#1b302322 1px,transparent 1px),radial-gradient(ellipse at center,#1b3423,#080f0b 75%);background-size:24px 24px,24px 24px,cover;touch-action:none}
+.hud-layout-card{position:absolute;left:0;top:0;max-width:38%;padding:8px 11px;border:1px solid #5ca66d;border-left:3px solid #72e6a1;border-radius:6px;background:#07110ddd;color:#e5f1e7;font-size:10px;font-weight:800;line-height:1.5;white-space:nowrap;cursor:grab;user-select:none;touch-action:none;box-shadow:0 4px 14px #0008}
+.hud-layout-card small{font-size:9px;color:#9eb8a4}
+.hud-layout-card.selected{outline:2px solid #d9ffe2;outline-offset:2px;box-shadow:0 0 0 4px #70e49325,0 0 18px #70e49355;z-index:5}
+.hud-layout-card:active{cursor:grabbing}
+.hud-layout-controls{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:10px;align-items:end;margin-top:13px}
+.hud-layout-controls label{display:flex;flex-direction:column;gap:6px;color:#b8c7bd;font-size:10px}
+.hud-layout-controls input,.hud-layout-controls select{width:100%;min-width:0;padding:9px;border:1px solid #2a4031;border-radius:6px;background:#0a120d;color:#e5f1e7}
+@media(max-width:700px){.hud-layout-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
