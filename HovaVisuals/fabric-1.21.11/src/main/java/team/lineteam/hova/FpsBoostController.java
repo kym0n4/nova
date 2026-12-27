@@ -3,7 +3,7 @@ package team.lineteam.hova;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.client.option.ParticlesMode;
+import net.minecraft.particle.ParticlesMode;
 
 public final class FpsBoostController {
     public enum Preset { BALANCED, PERFORMANCE, POTATO }
