@@ -1,6 +1,4 @@
 const $=id=>document.getElementById(id);
-const pages=['home','versions','mods','visuals','packs','servers','folder','java','settings'];
-let createdServer=null;
 function msg(id,text){$(id).textContent=text}
 function setNick(name){$('nickname').value=name;$('settingsNick').value=name;$('sideNick').textContent=name||'Игрок';$('statNick').textContent=name||'Игрок'}
 function saveNick(){
@@ -34,7 +32,7 @@ $('loaderSelect').addEventListener('change',rememberGameChoice);
 async function loadVersions(){
  try{
   const data=await window.nova.listVersions();
-  for(const id of ['versionSelect','serverVersion','homeVersion','modsGameVersion','packsGameVersion']){
+  for(const id of ['versionSelect','homeVersion','modsGameVersion','packsGameVersion']){
    const el=$(id);el.innerHTML='';
    const versions=data.versions.slice(0,100);
    versions.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.id;el.appendChild(o)});
@@ -148,7 +146,7 @@ $('searchMods').onclick=()=>searchCatalog('mod');
 $('searchPacks').onclick=()=>searchCatalog('resourcepack');
 
 async function checkJava(){
- const r=await window.nova.checkJava();$('javaTitle').textContent=r.installed?`Java ${r.version} обнаружена`:'Java не найдена';$('javaDetail').textContent=r.installed?'Среда выполнения доступна.':'Установи Java для запуска Minecraft и сервера.';
+ const r=await window.nova.checkJava();$('javaTitle').textContent=r.installed?`Java ${r.version} обнаружена`:'Java не найдена';$('javaDetail').textContent=r.installed?'Среда выполнения доступна.':'Установи Java для запуска Minecraft.';
  $('statJava').textContent=r.installed?'Найдена':'Не найдена';$('statJavaDetail').textContent=r.version||'Нужна установка';
 }
 $('checkJava').onclick=checkJava;
@@ -165,54 +163,6 @@ $('downloadJava').onclick=async()=>{
 };
 window.nova.onJavaProgress(data=>{$('javaDetail').textContent='Загрузка Java: '+JSON.stringify(data).slice(0,180)});
 checkJava();
-$('createServer').onclick=async()=>{
- const button=$('createServer');button.disabled=true;msg('serverMessage','Проверяем параметры и загружаем серверный файл…');
- try{
-  const result=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value,port:25565});
-  createdServer=result;$('serverFolder').textContent=result.folder;$('eula').checked=!result.needsEula;
-  $('startServer').disabled=result.needsEula;
-  msg('serverMessage',result.label+' подготовлен. '+(result.needsEula?'Прими EULA, чтобы запустить сервер.':'EULA уже принята — сервер готов к запуску.'));
-  $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…\n';
- }catch(error){msg('serverMessage','Ошибка: '+error.message);}
- finally{button.disabled=false;}
-};
-$('eula').onchange=()=>{$('startServer').disabled=!createdServer||!$('eula').checked;};
-$('startServer').onclick=async()=>{
- if(!createdServer){msg('serverMessage','Сначала создай сервер.');return;}
- if(!$('eula').checked){msg('serverMessage','Сначала подтверди принятие Minecraft EULA.');return;}
- const button=$('startServer');button.disabled=true;msg('serverMessage','Подготавливаем Java и запускаем сервер…');
- try{
-  await window.nova.acceptEula(createdServer.folder);
-  const result=await window.nova.startServer({folder:createdServer.folder,ram:Number($('serverRam').value)});
-  msg('serverMessage','Сервер запускается. Порт '+result.port+'. Первый запуск может занять немного времени.');
- }catch(error){msg('serverMessage','Ошибка запуска: '+error.message);button.disabled=false;}
-};
-$('stopServer').onclick=async()=>{
- $('stopServer').disabled=true;
- try{await window.nova.stopServer();msg('serverMessage','Отправлена команда корректной остановки…');}
- catch(error){msg('serverMessage','Ошибка остановки: '+error.message);$('stopServer').disabled=false;}
-};
-$('serverCommandSend').onclick=async()=>{
- const input=$('serverCommand'),value=input.value.trim();if(!value)return;
- try{await window.nova.serverCommand(value);input.value='';}
- catch(error){msg('serverMessage','Команда не отправлена: '+error.message);}
-};
-$('serverCommand').addEventListener('keydown',event=>{if(event.key==='Enter')$('serverCommandSend').click();});
-window.nova.onServerLog(chunk=>{
- const consoleEl=$('serverLog');
- if(consoleEl.textContent==='Сервер подготовлен. Ожидает запуска…\n')consoleEl.textContent='';
- consoleEl.textContent=(consoleEl.textContent+chunk).slice(-30000);consoleEl.scrollTop=consoleEl.scrollHeight;
-});
-window.nova.onServerState(async state=>{
- $('serverState').textContent=state.starting?'● ЗАПУСКАЕТСЯ':state.running?'● РАБОТАЕТ':'● ОСТАНОВЛЕН';
- $('stopServer').disabled=!state.running&&!state.starting;
- $('startServer').disabled=!createdServer||!$('eula').checked||state.running||state.starting;
- if(state.error)msg('serverMessage','Ошибка: '+state.error);
- if(!state.running){$('serverAddresses').textContent='';if(state.code!==undefined)msg('serverMessage',state.code===0?'Сервер корректно остановлен.':'Сервер завершился (код '+(state.code??'неизвестен')+'). Проверь консоль.');return;}
- try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='На этом ПК: '+info.local+(info.lan.length?'\nВ локальной сети: '+info.lan.join('  ·  '):'\nLAN-адрес не найден. Проверь подключение к сети.');}
- catch(error){$('serverAddresses').textContent='Не удалось определить адреса: '+error.message;}
-});
-
 // Hova Visuals settings and one-click installation
 const VISUAL_GROUPS=[
  ['Производительность',[['fpsBoost','FPS Boost — экономный режим HUD (меньше сканирования мира)']]],
