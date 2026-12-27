@@ -24,6 +24,27 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.0'
+
+      - name: Build Hova Visuals mod
+        working-directory: HovaVisuals/fabric-1.21.11
+        run: gradle clean build --no-daemon
+
+      - name: Bundle Hova Visuals into launcher
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force NovaLauncher/resources | Out-Null
+          Copy-Item HovaVisuals/fabric-1.21.11/build/libs/hova-visuals-1.21.11-0.3.0.jar NovaLauncher/resources/hova-visuals-1.21.11.jar
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
