@@ -1,6 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('nova', {
   paths: () => ipcRenderer.invoke('app:paths'),
+  getVisualsConfig: () => ipcRenderer.invoke('visuals:getConfig'),
+  saveVisualsConfig: cfg => ipcRenderer.invoke('visuals:saveConfig', cfg),
+  installVisuals: () => ipcRenderer.invoke('visuals:install'),
   installGame: cfg => ipcRenderer.invoke('game:install', cfg),
   launchGame: cfg => ipcRenderer.invoke('game:launch', cfg),
   stopGame: () => ipcRenderer.invoke('game:stop'),
