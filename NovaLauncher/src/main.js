@@ -200,6 +200,10 @@ ipcMain.handle('java:install', async (_e, major) => {
   const runtimeManager = new RuntimeManager(path.join(mcDir(), 'java'));
   runtimeManager.on('progress', progress => send('java:progress', progress));
   const executable = await runtimeManager.use(await getJavaComponent(gameVersion));
+  const runtimeFile=path.join(app.getPath('userData'),'java-runtimes.json');
+  let runtimes={};try{runtimes=JSON.parse(await fsp.readFile(runtimeFile,'utf8'));}catch{}
+  runtimes[String(Number(major))]=executable;
+  await fsp.writeFile(runtimeFile,JSON.stringify(runtimes,null,2),'utf8');
   return { installed: true, major: Number(major), executable };
 });
 ipcMain.handle('java:openDownload', async () => {
@@ -287,9 +291,15 @@ ipcMain.handle('server:start', async (_e, cfg) => {
   if (!folder.startsWith(allowed)) throw new Error('Недопустимая папка сервера');
   if (!fs.existsSync(path.join(folder,'eula.txt')) || !fs.readFileSync(path.join(folder,'eula.txt'),'utf8').includes('eula=true'))
     throw new Error('Сначала прими EULA Minecraft.');
-  const java=cfg.javaPath || 'java';
-  const javaCheck=spawnSync(java,['-version'],{encoding:'utf8',windowsHide:true});
-  if(javaCheck.error||javaCheck.status!==0) throw new Error('Java не найдена. Установи Java 21 во вкладке «Java» или добавь Java в PATH.');
+  let java=cfg.javaPath || 'java';
+  let javaCheck=spawnSync(java,['-version'],{encoding:'utf8',windowsHide:true});
+  if(javaCheck.error||javaCheck.status!==0){
+    const version=String(cfg.gameVersion||'1.21.11');
+    const parts=version.split('.').map(Number);
+    const major=parts[1]>=20&&(parts[1]>20||(parts[2]||0)>=5)?21:parts[1]>=18?17:8;
+    try{const runtimes=JSON.parse(await fsp.readFile(path.join(app.getPath('userData'),'java-runtimes.json'),'utf8'));if(runtimes[String(major)]){java=runtimes[String(major)];javaCheck=spawnSync(java,['-version'],{encoding:'utf8',windowsHide:true});}}catch{}
+  }
+  if(javaCheck.error||javaCheck.status!==0) throw new Error('Подходящая Java не найдена. Установи нужную версию во вкладке «Java» или добавь Java в PATH.');
   const ram=Math.max(1,Math.min(16,Number(cfg.ram)||2));
   serverProcess=spawn(java,[`-Xms${ram}G`,`-Xmx${ram}G`,'-jar','server.jar','nogui'],{cwd:folder,windowsHide:true,stdio:['pipe','pipe','pipe']});
   serverLog=[];
