@@ -28,7 +28,19 @@ public final class HovaHud {
     public static boolean showDimension = false;
     public static boolean showExperience = true;
     public static boolean showHeldItem = false;
+    public static boolean showKeystrokes = true, showCompass = false, showCps = false;
+    private static boolean leftMouseDown, rightMouseDown;
+    private static int leftClicks, rightClicks, leftCps, rightCps;
+    private static long cpsWindowStart = System.currentTimeMillis();
     private HovaHud() {}
+
+    private static void drawKey(net.minecraft.client.gui.DrawContext context, MinecraftClient client, String label, int x, int y, int key, long handle) {
+        boolean down = org.lwjgl.glfw.GLFW.glfwGetKey(handle, key) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        int color = down ? 0xFF72E6A1 : 0xFFB8C7BD;
+        int width = Math.max(20, client.textRenderer.getWidth(label) + 8);
+        context.fill(x, y, x + width, y + 17, down ? 0xCC244A35 : 0xAA101812);
+        context.drawCenteredTextWithShadow(client.textRenderer, label, x + width / 2, y + 4, color);
+    }
 
     @SuppressWarnings("deprecation")
     public static void register() {
@@ -136,6 +148,38 @@ public final class HovaHud {
                 if (nearby == 0) {
                     drawContext.drawTextWithShadow(client.textRenderer, "No players within 64m", x, y, 0xFF9AA79F);
                     y += 12;
+                }
+            }
+            if (showKeystrokes || showCompass || showCps) {
+                int rightX = client.getWindow().getScaledWidth() - 92;
+                int rightY = 28;
+                long handle = client.getWindow().getHandle();
+                if (showKeystrokes) {
+                    drawKey(drawContext, client, "W", rightX + 22, rightY, org.lwjgl.glfw.GLFW.GLFW_KEY_W, handle);
+                    drawKey(drawContext, client, "A", rightX, rightY + 20, org.lwjgl.glfw.GLFW.GLFW_KEY_A, handle);
+                    drawKey(drawContext, client, "S", rightX + 22, rightY + 20, org.lwjgl.glfw.GLFW.GLFW_KEY_S, handle);
+                    drawKey(drawContext, client, "D", rightX + 44, rightY + 20, org.lwjgl.glfw.GLFW.GLFW_KEY_D, handle);
+                    drawKey(drawContext, client, "SPACE", rightX, rightY + 40, org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE, handle);
+                    drawKey(drawContext, client, "SHIFT", rightX + 48, rightY + 40, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT, handle);
+                    rightY += 66;
+                }
+                if (showCompass) {
+                    String compass = "COMPASS: " + client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT) + " / " + Math.round(client.player.getYaw()) + "°";
+                    drawContext.drawTextWithShadow(client.textRenderer, compass, rightX - 8, rightY, 0xFF9ED9C0);
+                    rightY += 14;
+                }
+                if (showCps) {
+                    boolean leftDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(handle, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+                    boolean rightDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(handle, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+                    if (leftDown && !leftMouseDown) leftClicks++;
+                    if (rightDown && !rightMouseDown) rightClicks++;
+                    leftMouseDown = leftDown; rightMouseDown = rightDown;
+                    long now = System.currentTimeMillis();
+                    if (now - cpsWindowStart >= 1000L) {
+                        leftCps = leftClicks; rightCps = rightClicks;
+                        leftClicks = 0; rightClicks = 0; cpsWindowStart = now;
+                    }
+                    drawContext.drawTextWithShadow(client.textRenderer, "CPS: " + leftCps + " | " + rightCps, rightX - 8, rightY, 0xFFFFD27A);
                 }
             }
             if (showTotemCounter) {
