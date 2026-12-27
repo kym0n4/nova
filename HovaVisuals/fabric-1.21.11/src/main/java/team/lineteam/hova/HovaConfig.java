@@ -12,6 +12,7 @@ import java.nio.file.Path;
 public final class HovaConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("hova-visuals.json");
+    public static boolean visualsEnabled = true;
     public static int openMenuKey = 295; // F6 default
     public static int fpsStyle = 1;
     public static boolean fpsShowLabel = true;
@@ -30,6 +31,7 @@ public final class HovaConfig {
         if (!Files.exists(FILE)) return;
         try (var reader = Files.newBufferedReader(FILE)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+            visualsEnabled = getBoolean(json, "visualsEnabled", true);
             openMenuKey = json.has("openMenuKey") ? json.get("openMenuKey").getAsInt() : 295;
             fpsStyle = json.has("fpsStyle") ? Math.max(0, Math.min(3, json.get("fpsStyle").getAsInt())) : 1;
             fpsShowLabel = getBoolean(json, "fpsShowLabel", true);
@@ -109,6 +111,7 @@ public final class HovaConfig {
 
     public static void save() {
         JsonObject json = new JsonObject();
+        json.addProperty("visualsEnabled", visualsEnabled);
         json.addProperty("openMenuKey", openMenuKey);
         json.addProperty("fpsStyle", fpsStyle);
         json.addProperty("fpsShowLabel", fpsShowLabel);
