@@ -26,6 +26,7 @@ public final class HovaClickGuiScreen extends Screen {
         add(list,"Анимация инвентаря",()->HovaConfig.animateInventory,()->HovaConfig.animateInventory=!HovaConfig.animateInventory);
         add(list,"Анимация сундуков и контейнеров",()->HovaConfig.animateContainers,()->HovaConfig.animateContainers=!HovaConfig.animateContainers);
         add(list,"Анимация меню Hova",()->HovaConfig.animateClickGui,()->HovaConfig.animateClickGui=!HovaConfig.animateClickGui);
+        add(list,"FPS Boost",()->HovaConfig.fpsBoost,()->HovaConfig.fpsBoost=!HovaConfig.fpsBoost);
         add(list,"FPS",()->HovaHud.showFps,()->HovaHud.showFps=!HovaHud.showFps);
         add(list,"Ping",()->HovaHud.showPing,()->HovaHud.showPing=!HovaHud.showPing);
         add(list,"Координаты",()->HovaHud.showCoordinates,()->HovaHud.showCoordinates=!HovaHud.showCoordinates);
