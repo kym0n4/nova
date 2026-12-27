@@ -38,6 +38,26 @@ public final class HovaConfig {
             HovaHud.showKeystrokes = getBoolean(json, "showKeystrokes", true);
             HovaHud.showCompass = getBoolean(json, "showCompass", false);
             HovaHud.showCps = getBoolean(json, "showCps", false);
+            HovaHud.showBlockBelow = getBoolean(json, "showBlockBelow", false);
+            HovaHud.showBiomeTemp = getBoolean(json, "showBiomeTemp", false);
+            HovaHud.showDroppedItems = getBoolean(json, "showDroppedItems", false);
+            HovaHud.showNearbyMobs = getBoolean(json, "showNearbyMobs", false);
+            HovaHud.showNearbyEntities = getBoolean(json, "showNearbyEntities", false);
+            HovaHud.showEffectCount = getBoolean(json, "showEffectCount", false);
+            HovaHud.showArmorAverage = getBoolean(json, "showArmorAverage", false);
+            HovaHud.showEmptySlots = getBoolean(json, "showEmptySlots", false);
+            HovaHud.showHotbarSlot = getBoolean(json, "showHotbarSlot", false);
+            HovaHud.showOffhand = getBoolean(json, "showOffhand", false);
+            HovaHud.showTargetDistance = getBoolean(json, "showTargetDistance", false);
+            HovaHud.showTargetBlock = getBoolean(json, "showTargetBlock", false);
+            HovaHud.showBlockLight = getBoolean(json, "showBlockLight", false);
+            HovaHud.showSkyLight = getBoolean(json, "showSkyLight", false);
+            HovaHud.showLightLevel = getBoolean(json, "showLightLevel", false);
+            HovaHud.showWeather = getBoolean(json, "showWeather", false);
+            HovaHud.showMoonPhase = getBoolean(json, "showMoonPhase", false);
+            HovaHud.showDayCount = getBoolean(json, "showDayCount", false);
+            HovaHud.showChunkCoords = getBoolean(json, "showChunkCoords", false);
+            HovaHud.showYawPitch = getBoolean(json, "showYawPitch", false);
         } catch (Exception exception) {
             HovaVisualsClient.LOGGER.warn("Could not read Hova Visuals config; using defaults.", exception);
         }
@@ -65,6 +85,26 @@ public final class HovaConfig {
         json.addProperty("showKeystrokes", HovaHud.showKeystrokes);
         json.addProperty("showCompass", HovaHud.showCompass);
         json.addProperty("showCps", HovaHud.showCps);
+        json.addProperty("showBlockBelow", HovaHud.showBlockBelow);
+        json.addProperty("showBiomeTemp", HovaHud.showBiomeTemp);
+        json.addProperty("showDroppedItems", HovaHud.showDroppedItems);
+        json.addProperty("showNearbyMobs", HovaHud.showNearbyMobs);
+        json.addProperty("showNearbyEntities", HovaHud.showNearbyEntities);
+        json.addProperty("showEffectCount", HovaHud.showEffectCount);
+        json.addProperty("showArmorAverage", HovaHud.showArmorAverage);
+        json.addProperty("showEmptySlots", HovaHud.showEmptySlots);
+        json.addProperty("showHotbarSlot", HovaHud.showHotbarSlot);
+        json.addProperty("showOffhand", HovaHud.showOffhand);
+        json.addProperty("showTargetDistance", HovaHud.showTargetDistance);
+        json.addProperty("showTargetBlock", HovaHud.showTargetBlock);
+        json.addProperty("showBlockLight", HovaHud.showBlockLight);
+        json.addProperty("showSkyLight", HovaHud.showSkyLight);
+        json.addProperty("showLightLevel", HovaHud.showLightLevel);
+        json.addProperty("showWeather", HovaHud.showWeather);
+        json.addProperty("showMoonPhase", HovaHud.showMoonPhase);
+        json.addProperty("showDayCount", HovaHud.showDayCount);
+        json.addProperty("showChunkCoords", HovaHud.showChunkCoords);
+        json.addProperty("showYawPitch", HovaHud.showYawPitch);
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json));
