@@ -61,6 +61,9 @@ const pages = {
       <label class="toggle-row"><span><b>Dimension HUD</b><small>Текущее измерение: Overworld, Nether или End</small></span><input type="checkbox" data-visual="dimension"></label>
       <label class="toggle-row"><span><b>XP / Level HUD</b><small>Уровень опыта и прогресс полосы</small></span><input type="checkbox" data-visual="experience"></label>
       <label class="toggle-row"><span><b>Held Item HUD</b><small>Предмет в руке и его прочность</small></span><input type="checkbox" data-visual="heldItem"></label>
+      <label class="toggle-row"><span><b>Keystrokes HUD</b><small>Подсветка WASD, Shift и пробела при нажатии</small></span><input type="checkbox" data-visual="keystrokes"></label>
+      <label class="toggle-row"><span><b>Compass HUD</b><small>Сторона света и угол поворота</small></span><input type="checkbox" data-visual="compass"></label>
+      <label class="toggle-row"><span><b>CPS Counter</b><small>Счётчик левых и правых кликов в секунду</small></span><input type="checkbox" data-visual="cps"></label>
       
     </div><p class="hint">Изменения записываются в .minecraft/config/hova-visuals.json. Если Minecraft уже открыт, перезапусти игру, чтобы перечитать настройки.</p>`,
   'Профили игры': () => `
