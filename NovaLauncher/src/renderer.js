@@ -182,6 +182,7 @@ window.nova.onServerState(s=>{$('serverState').textContent=s.running?'● ЗАП
 
 // Hova Visuals settings and one-click installation
 const VISUAL_GROUPS=[
+ ['Производительность',[['fpsBoost','FPS Boost — снизить нагрузку и повысить FPS']]],
  ['Анимации интерфейса',[['animateInventory','Плавное открытие инвентаря'],['animateContainers','Плавное открытие сундуков и контейнеров'],['animateClickGui','Анимация меню Hova по F6']]],
  ['Основной HUD',[['showFps','FPS'],['showPing','Пинг'],['showCoordinates','Координаты'],['showArmorHud','Броня HUD'],['showTargetHud','Цель HUD'],['showPotionHud','Эффекты HUD'],['showTotemCounter','Счётчик тотемов'],['showWorldClock','Часы мира'],['showHealth','Здоровье'],['showHunger','Голод'],['showSpeed','Скорость'],['showDirection','Направление'],['showNear','Игроки рядом'],['showBiome','Биом'],['showDimension','Измерение'],['showExperience','Опыт и уровень'],['showHeldItem','Предмет в руке'],['showKeystrokes','Клавиши'],['showCompass','Компас'],['showCps','CPS']]],
  ['Информация о мире',[['showYawPitch','Yaw / Pitch'],['showChunkCoords','Координаты чанка'],['showDayCount','День мира'],['showMoonPhase','Фаза луны'],['showWeather','Погода'],['showLightLevel','Уровень освещения'],['showSkyLight','Небесный свет'],['showBlockLight','Свет блока'],['showTargetBlock','Блок под прицелом'],['showTargetDistance','Дистанция до цели'],['showBlockBelow','Блок под ногами'],['showBiomeTemp','Температура биома']]],
