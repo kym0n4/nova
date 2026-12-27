@@ -293,10 +293,10 @@ async function applyVisualMode(mode){
  }catch(e){msg('visualsProfileMessage','Не удалось применить режим: '+e.message)}
 }
 const HUD_LAYOUT_META={
- status:{x:'statusCardX',y:'statusCardY',defaultX:8,defaultY:8},
- nearby:{x:'nearbyCardX',y:'nearbyCardY',defaultX:8,defaultY:348},
- target:{x:'targetCardX',y:'targetCardY',defaultX:382,defaultY:448},
- armor:{x:'armorCardX',y:'armorCardY',defaultX:732,defaultY:490}
+ status:{x:'statusCardX',y:'statusCardY',scale:'statusCardScale',defaultX:8,defaultY:8},
+ nearby:{x:'nearbyCardX',y:'nearbyCardY',scale:'nearbyCardScale',defaultX:8,defaultY:348},
+ target:{x:'targetCardX',y:'targetCardY',scale:'targetCardScale',defaultX:382,defaultY:448},
+ armor:{x:'armorCardX',y:'armorCardY',scale:'armorCardScale',defaultX:732,defaultY:490}
 };
 let hudLayoutPositions={};
 let hudLayoutSelected='status';
@@ -305,17 +305,18 @@ function paintHudLayout(){
  const stage=$('hudLayoutStage');if(!stage)return;
  for(const [key,pos] of Object.entries(hudLayoutPositions)){
   const el=stage.querySelector('[data-layout-card="'+key+'"]');if(!el)continue;
-  el.style.left=(pos.x/960*100)+'%';el.style.top=(pos.y/540*100)+'%';
+  el.style.left=(pos.x/960*100)+'%';el.style.top=(pos.y/540*100)+'%';el.style.transform='scale('+(pos.scale||1)+')';el.style.transformOrigin='top left';
   el.classList.toggle('selected',key===hudLayoutSelected);
  }
  const pos=hudLayoutPositions[hudLayoutSelected]||{x:0,y:0};
  $('hudLayoutSelect').value=hudLayoutSelected;$('hudLayoutX').value=pos.x;$('hudLayoutY').value=pos.y;
+ const meta=HUD_LAYOUT_META[hudLayoutSelected],scale=meta&&hudLayoutPositions[hudLayoutSelected].scale||1;$('hudLayoutScale').value=Math.round(scale*100);$('hudLayoutScaleValue').textContent=Math.round(scale*100)+'%';
 }
 function chooseHudLayout(key){if(!HUD_LAYOUT_META[key])return;hudLayoutSelected=key;paintHudLayout();}
 function loadHudLayout(cfg){
  hudLayoutPositions={};
  for(const [key,meta] of Object.entries(HUD_LAYOUT_META)){
-  hudLayoutPositions[key]={x:clampHudLayout(Number.isInteger(cfg[meta.x])?cfg[meta.x]:meta.defaultX,960),y:clampHudLayout(Number.isInteger(cfg[meta.y])?cfg[meta.y]:meta.defaultY,540)};
+  hudLayoutPositions[key]={x:clampHudLayout(Number.isInteger(cfg[meta.x])?cfg[meta.x]:meta.defaultX,960),y:clampHudLayout(Number.isInteger(cfg[meta.y])?cfg[meta.y]:meta.defaultY,540),scale:Math.max(.5,Math.min(2,Number.isFinite(Number(cfg[meta.scale]))?Number(cfg[meta.scale]):1))};
  }
  hudLayoutSelected='status';paintHudLayout();
 }
@@ -323,17 +324,19 @@ function updateHudLayoutAxis(axis,value){
  const pos=hudLayoutPositions[hudLayoutSelected];if(!pos)return;
  pos[axis]=clampHudLayout(value,axis==='x'?960:540);paintHudLayout();
 }
+function updateHudLayoutScale(value){const pos=hudLayoutPositions[hudLayoutSelected];if(!pos)return;pos.scale=Math.max(.5,Math.min(2,Number(value)/100));paintHudLayout();}
 function saveHudLayout(cfg){
  for(const [key,meta] of Object.entries(HUD_LAYOUT_META)){
   const pos=hudLayoutPositions[key]||{x:meta.defaultX,y:meta.defaultY};
-  cfg[meta.x]=pos.x;cfg[meta.y]=pos.y;
+  cfg[meta.x]=pos.x;cfg[meta.y]=pos.y;cfg[meta.scale]=pos.scale||1;
  }
 }
 $('hudLayoutSelect').addEventListener('change',e=>chooseHudLayout(e.target.value));
 $('hudLayoutX').addEventListener('change',e=>updateHudLayoutAxis('x',e.target.value));
 $('hudLayoutY').addEventListener('change',e=>updateHudLayoutAxis('y',e.target.value));
+$('hudLayoutScale').addEventListener('input',e=>updateHudLayoutScale(e.target.value));
 $('hudLayoutReset').addEventListener('click',()=>{
- for(const [key,meta] of Object.entries(HUD_LAYOUT_META))hudLayoutPositions[key]={x:meta.defaultX,y:meta.defaultY};
+ for(const [key,meta] of Object.entries(HUD_LAYOUT_META))hudLayoutPositions[key]={x:meta.defaultX,y:meta.defaultY,scale:1};
  chooseHudLayout('status');msg('hudLayoutMessage','Позиции сброшены. Нажми «Сохранить», чтобы применить.');
 });
 document.querySelectorAll('[data-layout-card]').forEach(card=>{
