@@ -1,5 +1,6 @@
 package team.lineteam.hova;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -20,8 +21,8 @@ public final class HovaHudEditorScreen extends Screen {
         for(int i=0;i<4;i++){int x=getX(i),y=getY(i),w=widths[i],h=heights[i];c.fill(x,y,x+w,y+h,0xEE07110B);c.fill(x,y,x+w,y+2,0xFF31F45B);c.fill(x,y+h-2,x+w,y+h,0xFF31F45B);c.fill(x,y,x+2,y+h,0xFF31F45B);c.fill(x+w-2,y,x+w,y+h,0xFF31F45B);c.drawTextWithShadow(textRenderer,labels[i],x+9,y+8,0xFF8BFFA1);c.drawTextWithShadow(textRenderer,"DRAG",x+w-38,y+8,0xFFB7C9BC);if(i==1){for(int n=0;n<3;n++){int yy=y+28+n*42;c.fill(x+7,yy,x+w-7,yy+36,0xFF101D15);c.drawText(textRenderer,"Player_"+(n+1)+"     20 HP     ARMOR 80%",x+14,yy+12,0xFFEAF5EC,false);}}}
         super.render(c,mx,my,delta);
     }
-    @Override public boolean mouseClicked(double mx,double my,int button){if(button==0){for(int i=3;i>=0;i--){int x=getX(i),y=getY(i);if(mx>=x&&mx<=x+widths[i]&&my>=y&&my<=y+heights[i]){selected=i;dragX=(int)mx-x;dragY=(int)my-y;return true;}}}return super.mouseClicked(mx,my,button);}
-    @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){if(button==0&&selected>=0){setPos(selected,Math.max(0,Math.min(width-widths[selected],(int)mx-dragX)),Math.max(0,Math.min(height-heights[selected],(int)my-dragY)));HovaConfig.save();return true;}return super.mouseDragged(mx,my,button,dx,dy);}
-    @Override public boolean mouseReleased(double mx,double my,int button){if(button==0&&selected>=0){selected=-1;HovaConfig.save();return true;}return super.mouseReleased(mx,my,button);}
+    @Override public boolean mouseClicked(Click click,boolean doubleClick){double mx=click.x(),my=click.y();if(click.button()==0){for(int i=3;i>=0;i--){int x=getX(i),y=getY(i);if(mx>=x&&mx<=x+widths[i]&&my>=y&&my<=y+heights[i]){selected=i;dragX=(int)mx-x;dragY=(int)my-y;return true;}}}return super.mouseClicked(click,doubleClick);}
+    @Override public boolean mouseDragged(Click click,double dx,double dy){double mx=click.x(),my=click.y();if(click.button()==0&&selected>=0){setPos(selected,Math.max(0,Math.min(width-widths[selected],(int)mx-dragX)),Math.max(0,Math.min(height-heights[selected],(int)my-dragY)));return true;}return super.mouseDragged(click,dx,dy);}
+    @Override public boolean mouseReleased(Click click){if(click.button()==0&&selected>=0){selected=-1;HovaConfig.save();return true;}return super.mouseReleased(click);}
     @Override public boolean shouldPause(){return false;}
 }
