@@ -73,3 +73,8 @@
 .hud-preview-card.blue{border-color:#294b6b;border-left-color:#73b7ff}.hud-preview-card.blue b{color:#73b7ff}
 .hud-preview-card.violet{border-color:#51416e;border-left-color:#c49bff}.hud-preview-card.violet b{color:#c49bff}
 .visual-time-toggles{display:flex;flex-wrap:wrap;gap:18px;margin-top:8px}
+
+.visuals-master-control{display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:190px}
+.visuals-master-control .primary{min-width:190px}
+.visuals-master-control .primary.visuals-disabled{background:#26332b;color:#b8c7bd;border:1px solid #53675a}
+@media(max-width:700px){.visuals-master-control{align-items:flex-start;margin-top:12px}}
