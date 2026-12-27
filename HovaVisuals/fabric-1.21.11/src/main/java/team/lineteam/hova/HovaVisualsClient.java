@@ -25,6 +25,8 @@ public final class HovaVisualsClient implements ClientModInitializer {
         ));
         HovaHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player != null && HovaConfig.fpsBoost && !FpsBoostController.isActive()) FpsBoostController.apply(FpsBoostController.Preset.BALANCED);
+            else if (!HovaConfig.fpsBoost && FpsBoostController.isActive()) FpsBoostController.disableAndRestore();
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) {
                     client.setScreen(new HovaClickGuiScreen());
