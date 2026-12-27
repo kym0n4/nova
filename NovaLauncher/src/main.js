@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
 const path = require('node:path');
+const os = require('node:os');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const https = require('node:https');
@@ -287,24 +288,35 @@ ipcMain.handle('server:start', async (_e, cfg) => {
   if (!fs.existsSync(path.join(folder,'eula.txt')) || !fs.readFileSync(path.join(folder,'eula.txt'),'utf8').includes('eula=true'))
     throw new Error('Сначала прими EULA Minecraft.');
   const java=cfg.javaPath || 'java';
-  serverProcess=spawn(java,[`-Xms${Math.max(1,Number(cfg.ram)||2)}G`,`-Xmx${Math.max(1,Number(cfg.ram)||2)}G`,'-jar','server.jar','nogui'],{cwd:folder,windowsHide:true});
+  const javaCheck=spawnSync(java,['-version'],{encoding:'utf8',windowsHide:true});
+  if(javaCheck.error||javaCheck.status!==0) throw new Error('Java не найдена. Установи Java 21 во вкладке «Java» или добавь Java в PATH.');
+  const ram=Math.max(1,Math.min(16,Number(cfg.ram)||2));
+  serverProcess=spawn(java,[`-Xms${ram}G`,`-Xmx${ram}G`,'-jar','server.jar','nogui'],{cwd:folder,windowsHide:true,stdio:['pipe','pipe','pipe']});
   serverLog=[];
-  const onData=d=>{const line=d.toString(); serverLog.push(line); if(serverLog.length>200)serverLog.shift(); send('server:log',line);};
+  const onData=d=>{const line=d.toString(); serverLog.push(line); if(serverLog.length>200)serverLog.shift(); send('server:log',line); if(line.includes('Done (')) send('server:state',{running:true,ready:true});};
   serverProcess.stdout.on('data',onData); serverProcess.stderr.on('data',onData);
   serverProcess.on('close',code=>{send('server:state',{running:false,code});serverProcess=null;});
   serverProcess.on('error',err=>{send('server:log',`Ошибка запуска: ${err.message}`);serverProcess=null;});
-  send('server:state',{running:true});
-  return {started:true};
+  const interfaces=os.networkInterfaces();
+  const lanAddresses=[];
+  for(const entries of Object.values(interfaces)) for(const item of entries||[]) if(item.family==='IPv4'&&!item.internal) lanAddresses.push(item.address);
+  send('server:state',{running:true,ready:false});
+  return {started:true,port:25565,localAddress:'127.0.0.1:25565',lanAddresses:lanAddresses.map(ip=>`${ip}:25565`)};
 });
 ipcMain.handle('server:stop', async () => {
   if (!serverProcess) return {running:false};
-  serverProcess.kill(); serverProcess=null; send('server:state',{running:false}); return {running:false};
+  const processRef=serverProcess;
+  try { processRef.stdin?.write('stop\\n'); } catch {}
+  await new Promise(resolve=>{const timer=setTimeout(()=>{try{processRef.kill();}catch{} resolve();},10000);processRef.once('close',()=>{clearTimeout(timer);resolve();});});
+  if(serverProcess===processRef)serverProcess=null;
+  send('server:state',{running:false}); return {running:false};
 });
 ipcMain.handle('server:command', async (_e, command) => {
   if (!serverProcess) throw new Error('Сервер не запущен.');
   const safe=String(command).replace(/[\r\n]/g,'').slice(0,200);
-  // Server stdin support is added in the server process configuration in a later build.
-  return {sent:false,message:'Отправка консольных команд появится в следующем обновлении.'};
+  if(!serverProcess.stdin?.writable) throw new Error('Консоль сервера недоступна.');
+  serverProcess.stdin.write(safe+'\\n');
+  return {sent:true};
 });
 
 
