@@ -10,6 +10,7 @@ public final class HovaVisualsClient implements ClientModInitializer {
     public static final String MOD_ID = "hova_visuals";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static boolean menuKeyWasDown;
+    private static boolean timeKeyWasDown;
 
     @Override
     public void onInitializeClient() {
@@ -22,6 +23,17 @@ public final class HovaVisualsClient implements ClientModInitializer {
             // Poll the configured GLFW key directly. This works regardless of the active
             // vanilla screen and also picks up changes made by the standalone settings app.
             boolean down = InputUtil.isKeyPressed(client.getWindow(), HovaConfig.openMenuKey);
+            boolean timeDown = InputUtil.isKeyPressed(client.getWindow(), HovaConfig.timeToggleKey);
+            if (timeDown && !timeKeyWasDown) {
+                HovaConfig.timeOverrideEnabled = !HovaConfig.timeOverrideEnabled;
+                HovaConfig.save();
+                LOGGER.info("Local time override {}", HovaConfig.timeOverrideEnabled ? (HovaConfig.localNight ? "night" : "day") : "world time");
+            }
+            timeKeyWasDown = timeDown;
+            if (client.world != null && HovaConfig.timeOverrideEnabled) {
+                // ClientWorld only: no packets or commands are sent to the server.
+                client.world.setTimeOfDay(HovaConfig.localNight ? 18000L : 6000L);
+            }
             if (down && !menuKeyWasDown) {
                 if (client.currentScreen instanceof HovaClickGuiScreen) {
                     client.setScreen(null);
@@ -33,6 +45,6 @@ public final class HovaVisualsClient implements ClientModInitializer {
             }
             menuKeyWasDown = down;
         });
-        LOGGER.info("Hova Visuals loaded. Press the configured key (default F6) to open the menu.");
+        LOGGER.info("Hova Visuals loaded. Default menu key F6; local day/night toggle F7.");
     }
 }
