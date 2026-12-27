@@ -8,6 +8,7 @@ let settingsPath;
 const defaults = {
   minecraftDir: '',
   preset: 'balanced',
+  openMenuKey: 295,
   visuals: { fps: true, ping: true, coordinates: false, armorHud: true, targetHud: true, potionHud: true, totemCounter: true, worldClock: false, health: true, hunger: true, speed: false, direction: false, near: true, biome: false, dimension: false, experience: true, heldItem: false, keystrokes: true, compass: false, cps: false, yawPitch: false, chunkCoords: false, dayCount: false, moonPhase: false, weather: false, lightLevel: false, skyLight: false, blockLight: false, targetBlock: false, targetDistance: false, offhand: false, hotbarSlot: false, emptySlots: false, armorAverage: false, effectCount: false, nearbyEntities: false, nearbyMobs: false, droppedItems: false, biomeTemp: false, blockBelow: false, miniSword: false, miniShield: false, miniBow: false, miniCrossbow: false, miniTrident: false, miniTotem: false, miniPotion: false, miniGoldenApple: false, miniPearl: false, miniClock: false, miniCompass: false, miniElytra: false, flightStatus: false, heldDurabilityBar: false, armorDurabilityBars: false, enchantMarker: false, hotbarItemName: false, effectIcons: false, useProgress: false, offhandIcon: false }
 };
 
@@ -60,6 +61,7 @@ function syncModConfig(settings) {
   const configDir = path.join(settings.minecraftDir, 'config');
   fs.mkdirSync(configDir, { recursive: true });
   const config = {
+    openMenuKey: Number.isInteger(settings.openMenuKey) ? settings.openMenuKey : 295,
     showFps: !!settings.visuals.fps,
     showPing: !!settings.visuals.ping,
     showCoordinates: !!settings.visuals.coordinates,
