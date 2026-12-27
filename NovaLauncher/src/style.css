@@ -12,3 +12,6 @@
 #page-folder .file-item small{color:var(--muted);white-space:nowrap}
 
 .game-progress{margin-top:13px;max-width:480px}.game-progress[hidden]{display:none}.game-progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;color:#9aaf9e;font-size:9px;letter-spacing:1px}.game-progress-top b{color:var(--accent);font-size:11px}.game-progress-track{height:8px;background:#1a2a1e;border:1px solid #2b4531;border-radius:20px;overflow:hidden}.game-progress-bar{height:100%;width:0;background:linear-gradient(90deg,#269b45,var(--accent));border-radius:20px;transition:width .2s ease;box-shadow:0 0 12px #65e57255}
+
+/* Hova Visuals launcher controls */
+.visuals-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.visual-toggle{display:flex;align-items:center;gap:9px;padding:10px;background:#121e16;border:1px solid #24372a;border-radius:6px;color:#b9c9bd;font-size:10px;cursor:pointer}.visual-toggle input{accent-color:var(--accent);width:15px;height:15px}.visual-group{grid-column:1/-1;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:1px;margin:12px 0 2px}@media(max-width:900px){.visuals-options{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.visuals-options{grid-template-columns:1fr}}
