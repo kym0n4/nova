@@ -1,5 +1,5 @@
 name: Build NovaLauncher Windows installer
-# Package the launcher together with the compiled Hova Visuals mod.
+# Package the launcher together with the compiled Hova Visuals mod, including FPS Boost controls.
 
 on:
   workflow_dispatch:
