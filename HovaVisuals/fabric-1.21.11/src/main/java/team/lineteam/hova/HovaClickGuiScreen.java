@@ -6,7 +6,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public final class HovaClickGuiScreen extends Screen {
-    private static final int PANEL_WIDTH = 350, PANEL_HEIGHT = 680;
+    private static final int PANEL_WIDTH = 350, PANEL_HEIGHT = 720;
     private int panelX, panelY;
     private String status = "Hova Visuals готов.";
 
@@ -14,7 +14,7 @@ public final class HovaClickGuiScreen extends Screen {
 
     @Override protected void init() {
         panelX = (width - PANEL_WIDTH) / 2;
-        panelY = (height - PANEL_HEIGHT) / 2;
+        panelY = Math.max(0, (height - PANEL_HEIGHT) / 2);
         int x = panelX + 18, w = PANEL_WIDTH - 36, y = panelY + 58;
         addDrawableChild(ButtonWidget.builder(Text.literal("FPS: Сбалансированный"), b -> apply(FpsBoostController.Preset.BALANCED)).dimensions(x,y,w,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("FPS: Производительность"), b -> apply(FpsBoostController.Preset.PERFORMANCE)).dimensions(x,y+25,w,20).build());
