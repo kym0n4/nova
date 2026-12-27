@@ -216,3 +216,16 @@
 @media(max-width:1000px){#page-visuals .visual-modes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){#page-visuals .hud-editor-workbench{grid-template-columns:1fr}#page-visuals .hud-editor-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#page-visuals .visual-modes-grid{grid-template-columns:1fr}#page-visuals .hud-style-controls{grid-template-columns:repeat(2,minmax(0,1fr))}#page-visuals .page-head{display:block}#page-visuals .visuals-master-control{align-items:flex-start;margin-top:15px}}
+
+
+/* Desktop usability: hide the native scrollbar without disabling scrolling,
+   and keep the interactive shell above decorative layers. */
+html,body{width:100%;min-width:0;min-height:100%;overflow-x:hidden}
+body{overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+body::-webkit-scrollbar{width:0;height:0;display:none}
+.shell{position:relative;width:100%;min-height:100vh;overflow:clip}
+.sidebar,.main{position:relative;z-index:2;pointer-events:auto}
+.main{min-height:100vh;overflow-x:hidden;overflow-y:visible}
+button,a,input,select,textarea,[role="button"]{pointer-events:auto}
+.nav{position:relative;z-index:5;cursor:pointer;user-select:none}
+.nav:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
