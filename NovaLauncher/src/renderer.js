@@ -283,9 +283,10 @@ const HUD_PRESETS=[
  ['#160809','#ff4d5e','#fff0f0','#ff8791'],['#10091b','#a879ff','#f4edff','#c49bff'],
  ['#171105','#e6ad35','#fff7e4','#ffd36b'],['#061719','#27d7d0','#e7ffff','#72f4ed']
 ];
-function hudStageScale(){const r=$('hudEditorStage').getBoundingClientRect();return {x:960/r.width,y:540/r.height};}
+function syncHudStageScale(){const wrap=$('hudEditorStage').parentElement;const scale=Math.min(1,wrap.clientWidth/960);$('hudEditorStage').style.setProperty('--hud-stage-scale',String(scale));}
+function hudStageScale(){syncHudStageScale();const r=$('hudEditorStage').getBoundingClientRect();return {x:960/r.width,y:540/r.height};}
 function loadHudEditorConfig(cfg){
- const stage=$('hudEditorStage');if(!stage)return;
+ const stage=$('hudEditorStage');if(!stage)return;syncHudStageScale();
  for(const [id,meta] of Object.entries(HUD_CARD_META)){const el=stage.querySelector('[data-card="'+id+'"]');const x=Number.isInteger(cfg[meta.x])&&cfg[meta.x]>=0?cfg[meta.x]:meta.defaultX;const y=Number.isInteger(cfg[meta.y])&&cfg[meta.y]>=0?cfg[meta.y]:meta.defaultY;el.style.left=x+'px';el.style.top=y+'px';}
  $('hudPreset').value=String(cfg.cardPreset??0);
  $('hudBgColor').value='#'+(Number(cfg.cardBackgroundColor??-16447481)>>>0).toString(16).padStart(8,'0').slice(-6);
@@ -311,7 +312,7 @@ function readHudEditorConfig(cfg){
 }
 $('hudPreset').addEventListener('change',()=>{const p=HUD_PRESETS[Number($('hudPreset').value)]||HUD_PRESETS[0];[$('hudBgColor').value,$('hudBorderColor').value,$('hudTextColor').value,$('hudAccentColor').value]=p;updateHudStageStyle();});
 ['hudBgColor','hudBorderColor','hudTextColor','hudAccentColor','hudAlpha','hudBorderWidth','hudRadius','hudGlow'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='hudAlpha'||id==='hudBorderWidth'||id==='hudRadius')$(id+'Value').textContent=$(id).value;updateHudStageStyle();}));
-let hudDrag=null;
+let hudDrag=null;window.addEventListener('resize',syncHudStageScale);
 $('hudEditorStage').querySelectorAll('.hud-editor-card').forEach(el=>{
  el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();const scale=hudStageScale();const r=$('hudEditorStage').getBoundingClientRect();hudDrag={el,startX:e.clientX,startY:e.clientY,left:parseFloat(el.style.left)||0,top:parseFloat(el.style.top)||0,scale};el.classList.add('dragging');el.setPointerCapture(e.pointerId);});
  el.addEventListener('pointermove',e=>{if(!hudDrag||hudDrag.el!==el)return;const m=HUD_CARD_META[el.dataset.card];const x=Math.max(0,Math.min(960-m.w,hudDrag.left+(e.clientX-hudDrag.startX)*hudDrag.scale.x));const y=Math.max(0,Math.min(540-m.h,hudDrag.top+(e.clientY-hudDrag.startY)*hudDrag.scale.y));el.style.left=x+'px';el.style.top=y+'px';});
