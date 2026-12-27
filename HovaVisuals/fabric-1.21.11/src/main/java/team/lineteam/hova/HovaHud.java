@@ -90,6 +90,19 @@ public final class HovaHud {
         context.drawTextWithShadow(client.textRenderer, text, x + 6, y, textColor);
     }
 
+    private static void drawItemWidget(net.minecraft.client.gui.DrawContext context, ItemStack stack, int x, int y) {
+        if (stack.isEmpty()) return;
+        String key = stack.getItem().toString();
+        int[] accents = {0xFF72E6A1, 0xFF73B7FF, 0xFFFFC477, 0xFFC49BFF,
+                         0xFFFF8294, 0xFF62D6D0};
+        int accent = accents[Math.abs(key.hashCode()) % accents.length];
+        context.fill(x - 3, y - 3, x + 19, y + 19, 0xCC0B120E);
+        context.fill(x - 3, y - 3, x + 19, y - 2, accent);
+        context.fill(x - 3, y - 3, x - 2, y + 19, accent);
+        context.fill(x + 18, y - 3, x + 19, y + 19, 0xFF315B40);
+        context.drawItem(stack, x, y);
+    }
+
     private static void drawKey(net.minecraft.client.gui.DrawContext context, MinecraftClient client, String label, int x, int y, int key, long handle) {
         boolean down = org.lwjgl.glfw.GLFW.glfwGetKey(handle, key) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
         int color = down ? 0xFF72E6A1 : 0xFFB8C7BD;
@@ -304,19 +317,19 @@ public final class HovaHud {
             int itemX = client.getWindow().getScaledWidth() / 2 - 90;
             ItemStack mainHand = client.player.getMainHandStack();
             ItemStack offHand = client.player.getOffHandStack();
-            if (showMiniSword && mainHand.getItem().toString().toLowerCase(java.util.Locale.ROOT).contains("sword")) { drawContext.drawItem(mainHand, itemX, itemY); itemX += 22; }
-            if (showMiniShield && (mainHand.isOf(Items.SHIELD) || offHand.isOf(Items.SHIELD))) { drawContext.drawItem(mainHand.isOf(Items.SHIELD) ? mainHand : offHand, itemX, itemY); itemX += 22; }
-            if (showMiniBow && (mainHand.isOf(Items.BOW) || offHand.isOf(Items.BOW))) { drawContext.drawItem(mainHand.isOf(Items.BOW) ? mainHand : offHand, itemX, itemY); itemX += 22; }
-            if (showMiniCrossbow && (mainHand.isOf(Items.CROSSBOW) || offHand.isOf(Items.CROSSBOW))) { drawContext.drawItem(mainHand.isOf(Items.CROSSBOW) ? mainHand : offHand, itemX, itemY); itemX += 22; }
-            if (showMiniTrident && (mainHand.isOf(Items.TRIDENT) || offHand.isOf(Items.TRIDENT))) { drawContext.drawItem(mainHand.isOf(Items.TRIDENT) ? mainHand : offHand, itemX, itemY); itemX += 22; }
-            if (showMiniTotem && (mainHand.isOf(Items.TOTEM_OF_UNDYING) || offHand.isOf(Items.TOTEM_OF_UNDYING))) { drawContext.drawItem(mainHand.isOf(Items.TOTEM_OF_UNDYING) ? mainHand : offHand, itemX, itemY); itemX += 22; }
-            if (showMiniPotion && (mainHand.getItem() instanceof net.minecraft.item.PotionItem || offHand.getItem() instanceof net.minecraft.item.PotionItem)) { drawContext.drawItem(mainHand.getItem() instanceof net.minecraft.item.PotionItem ? mainHand : offHand, itemX, itemY); itemX += 22; }
-            if (showMiniGoldenApple && (mainHand.isOf(Items.GOLDEN_APPLE) || offHand.isOf(Items.GOLDEN_APPLE))) { drawContext.drawItem(mainHand.isOf(Items.GOLDEN_APPLE) ? mainHand : offHand, itemX, itemY); itemX += 22; }
-            if (showMiniPearl && (mainHand.isOf(Items.ENDER_PEARL) || offHand.isOf(Items.ENDER_PEARL))) { drawContext.drawItem(mainHand.isOf(Items.ENDER_PEARL) ? mainHand : offHand, itemX, itemY); itemX += 22; }
-            if (showMiniClock && (mainHand.isOf(Items.CLOCK) || offHand.isOf(Items.CLOCK))) { drawContext.drawItem(mainHand.isOf(Items.CLOCK) ? mainHand : offHand, itemX, itemY); itemX += 22; }
-            if (showMiniCompass && (mainHand.isOf(Items.COMPASS) || offHand.isOf(Items.COMPASS))) { drawContext.drawItem(mainHand.isOf(Items.COMPASS) ? mainHand : offHand, itemX, itemY); itemX += 22; }
+            if (showMiniSword && mainHand.getItem().toString().toLowerCase(java.util.Locale.ROOT).contains("sword")) { drawItemWidget(drawContext, mainHand, itemX, itemY); itemX += 22; }
+            if (showMiniShield && (mainHand.isOf(Items.SHIELD) || offHand.isOf(Items.SHIELD))) { drawItemWidget(drawContext, mainHand.isOf(Items.SHIELD) ? mainHand : offHand, itemX, itemY); itemX += 22; }
+            if (showMiniBow && (mainHand.isOf(Items.BOW) || offHand.isOf(Items.BOW))) { drawItemWidget(drawContext, mainHand.isOf(Items.BOW) ? mainHand : offHand, itemX, itemY); itemX += 22; }
+            if (showMiniCrossbow && (mainHand.isOf(Items.CROSSBOW) || offHand.isOf(Items.CROSSBOW))) { drawItemWidget(drawContext, mainHand.isOf(Items.CROSSBOW) ? mainHand : offHand, itemX, itemY); itemX += 22; }
+            if (showMiniTrident && (mainHand.isOf(Items.TRIDENT) || offHand.isOf(Items.TRIDENT))) { drawItemWidget(drawContext, mainHand.isOf(Items.TRIDENT) ? mainHand : offHand, itemX, itemY); itemX += 22; }
+            if (showMiniTotem && (mainHand.isOf(Items.TOTEM_OF_UNDYING) || offHand.isOf(Items.TOTEM_OF_UNDYING))) { drawItemWidget(drawContext, mainHand.isOf(Items.TOTEM_OF_UNDYING) ? mainHand : offHand, itemX, itemY); itemX += 22; }
+            if (showMiniPotion && (mainHand.getItem() instanceof net.minecraft.item.PotionItem || offHand.getItem() instanceof net.minecraft.item.PotionItem)) { drawItemWidget(drawContext, mainHand.getItem() instanceof net.minecraft.item.PotionItem ? mainHand : offHand, itemX, itemY); itemX += 22; }
+            if (showMiniGoldenApple && (mainHand.isOf(Items.GOLDEN_APPLE) || offHand.isOf(Items.GOLDEN_APPLE))) { drawItemWidget(drawContext, mainHand.isOf(Items.GOLDEN_APPLE) ? mainHand : offHand, itemX, itemY); itemX += 22; }
+            if (showMiniPearl && (mainHand.isOf(Items.ENDER_PEARL) || offHand.isOf(Items.ENDER_PEARL))) { drawItemWidget(drawContext, mainHand.isOf(Items.ENDER_PEARL) ? mainHand : offHand, itemX, itemY); itemX += 22; }
+            if (showMiniClock && (mainHand.isOf(Items.CLOCK) || offHand.isOf(Items.CLOCK))) { drawItemWidget(drawContext, mainHand.isOf(Items.CLOCK) ? mainHand : offHand, itemX, itemY); itemX += 22; }
+            if (showMiniCompass && (mainHand.isOf(Items.COMPASS) || offHand.isOf(Items.COMPASS))) { drawItemWidget(drawContext, mainHand.isOf(Items.COMPASS) ? mainHand : offHand, itemX, itemY); itemX += 22; }
             ItemStack chest = client.player.getEquippedStack(EquipmentSlot.CHEST);
-            if (showMiniElytra && chest.isOf(Items.ELYTRA)) { drawContext.drawItem(chest, itemX, itemY); itemX += 22; }
+            if (showMiniElytra && chest.isOf(Items.ELYTRA)) { drawItemWidget(drawContext, chest, itemX, itemY); itemX += 22; }
             if (showFlightStatus && (chest.isOf(Items.ELYTRA) && client.player.getVelocity().horizontalLength() > 0.1 && client.player.getVelocity().y > -0.5)) { String flight = "✦ ELYTRA"; drawWidgetText(drawContext, client, flight, itemX, itemY + 4, 0xFF9ED9C0); itemX += client.textRenderer.getWidth(flight) + 8; }
             if (showHeldDurabilityBar && mainHand.isDamageable()) { int pct = (mainHand.getMaxDamage()-mainHand.getDamage())*100/mainHand.getMaxDamage(); int bx=client.getWindow().getScaledWidth()/2-45, by=itemY+18; drawContext.fill(bx,by,bx+90,by+3,0xAA202820); drawContext.fill(bx,by,bx+pct*90/100,by+3,pct<20?0xFFFF5555:0xFF72E6A1); }
             if (showArmorDurabilityBars) { int ax=client.getWindow().getScaledWidth()-76, ay=client.getWindow().getScaledHeight()-58; for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}) { ItemStack armor=client.player.getEquippedStack(slot); if(!armor.isEmpty()&&armor.isDamageable()){int pct=(armor.getMaxDamage()-armor.getDamage())*100/armor.getMaxDamage();drawContext.fill(ax,ay,ax+64,ay+3,0xAA202820);drawContext.fill(ax,ay,ax+pct*64/100,ay+3,pct<20?0xFFFF5555:0xFF72E6A1);ay+=5;}}}
@@ -324,7 +337,7 @@ public final class HovaHud {
             if (showHotbarItemName && !mainHand.isEmpty()) drawContext.drawCenteredTextWithShadow(client.textRenderer,mainHand.getName().getString(),client.getWindow().getScaledWidth()/2,client.getWindow().getScaledHeight()-72,0xFFEAF2EC);
             if (showEffectIcons) { int ex=8, ey=client.getWindow().getScaledHeight()/2-40; for (var effect : client.player.getStatusEffects()) { String effectLabel = effect.getEffectType().value().getName().getString(); if (effectLabel.length() > 3) effectLabel = effectLabel.substring(0, 3); drawWidgetText(drawContext, client, effectLabel.toUpperCase(java.util.Locale.ROOT), ex, ey, 0xFFB9D8FF); ey += 12; } }
             if (showUseProgress && client.player.isUsingItem()) { int total=Math.max(1,client.player.getItemUseTimeLeft()+client.player.getItemUseTime());int pct=Math.min(100,Math.max(0,client.player.getItemUseTime())*100/total);int ux=client.getWindow().getScaledWidth()/2-50,uy=client.getWindow().getScaledHeight()/2+30;drawContext.fill(ux,uy,ux+100,uy+4,0xAA202820);drawContext.fill(ux,uy,ux+pct,uy+4,0xFF72E6A1);}
-            if (showOffhandIcon && !offHand.isEmpty()) drawContext.drawItem(offHand,8,client.getWindow().getScaledHeight()-58);
+            if (showOffhandIcon && !offHand.isEmpty()) drawItemWidget(drawContext, offHand,8,client.getWindow().getScaledHeight()-58);
 
             if (showTotemCounter) {
                 int totems = client.player.getInventory().count(Items.TOTEM_OF_UNDYING);
