@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.item.ItemStack;
@@ -40,8 +41,11 @@ public final class HovaHud {
             if (showArmorHud) {
                 int armorY = client.getWindow().getScaledHeight() - 38;
                 int armorX = 8;
-                // Use the equipment iterable; PlayerInventory.armor was removed in newer Minecraft versions.
-                for (ItemStack stack : client.player.getArmorItems()) {
+                EquipmentSlot[] armorSlots = {
+                    EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+                };
+                for (EquipmentSlot slot : armorSlots) {
+                    ItemStack stack = client.player.getEquippedStack(slot);
                     if (!stack.isEmpty()) {
                         int remaining = stack.isDamageable() ? stack.getMaxDamage() - stack.getDamage() : 100;
                         int percent = stack.isDamageable() ? remaining * 100 / stack.getMaxDamage() : 100;
