@@ -473,7 +473,7 @@ function findCompatibleSystemJava(version) {
 function parseMinecraftServerAddress(value){
   const raw=String(value||'').trim();
   if(!raw||raw.length>253)throw new Error('Укажи корректный адрес сервера.');
-  let host=raw,port=25565;
+  let host=raw,port=null;
   const colon=raw.lastIndexOf(':');
   if(colon>0&&raw.indexOf(':')===colon){
     host=raw.slice(0,colon);
@@ -509,7 +509,7 @@ async function createOfflineGame(cfg) {
     auth: offlineAuth(nickname),
     paths: { root, instance: path.join(root, 'instances', 'NovaLauncher', modloader ? `${version}-${modloader.name}-${modloader.version}` : version) },
     javaExecutable,
-    ...(serverTarget ? { args: { game: `--server ${serverTarget.host} --port ${serverTarget.port}` } } : {}),
+    ...(serverTarget ? { args: { game: ['--server',serverTarget.host,...(serverTarget.port?['--port',String(serverTarget.port)]:[])].join(' ') } } : {}),
     ...(modloader ? { modloader } : {})
   });
   instance.on('progress', (type, done, total, doneSize, totalSize) => send('game:progress', { stage: type, done, total, doneSize, totalSize }));
