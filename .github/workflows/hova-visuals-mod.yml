@@ -25,7 +25,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14'
+          gradle-version: '9.2.0'
       - name: Build Fabric mod for Minecraft 1.21.11
         working-directory: HovaVisuals/fabric-1.21.11
         run: gradle clean build --no-daemon
