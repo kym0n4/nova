@@ -213,10 +213,24 @@ $('saveVisuals').onclick=async()=>{
   const result=await window.nova.saveVisualsConfig(cfg);msg('visualsMessage','Настройки сохранены: '+result.file);
  }catch(e){msg('visualsMessage','Ошибка сохранения: '+e.message)}
 };
+function updateVisualsLoaderInfo(){
+ const optifine=$('visualsLoader').value==='optifine';
+ $('visualsLoaderInfo').textContent=optifine
+  ?'OptiFine HD U J9 для Minecraft 1.21.11. Откроется официальный сайт OptiFine: скачай Mirror-файл и запусти .jar. Hova Visuals — Fabric-мод и с OptiFine несовместим.'
+  :'Fabric установит Hova Visuals и Fabric API в папку mods. После установки запускай профиль Fabric 1.21.11.';
+ $('installVisuals').textContent=optifine?'ОТКРЫТЬ ЗАГРУЗКУ OPTIFINE':'УСТАНОВИТЬ FABRIC ВИЗУАЛЫ';
+}
+$('visualsLoader').addEventListener('change',updateVisualsLoaderInfo);
+updateVisualsLoaderInfo();
 $('installVisuals').onclick=async()=>{
- const button=$('installVisuals');button.disabled=true;button.textContent='УСТАНОВКА…';msg('visualsMessage','Загружаем Hova Visuals и Fabric API…');
- try{const r=await window.nova.installVisuals();msg('visualsMessage','Готово! Установлено в '+r.folder+'. Перезапусти Minecraft.');$('visualsInstallState').textContent='Мод установлен';}
- catch(e){msg('visualsMessage','Не удалось установить: '+e.message)}
- finally{button.disabled=false;button.textContent='УСТАНОВИТЬ / ОБНОВИТЬ HOVA VISUALS'}
+ const button=$('installVisuals'),loader=$('visualsLoader').value,gameVersion=$('visualsGameVersion').value;
+ button.disabled=true;button.textContent='ПОДГОТОВКА…';
+ msg('visualsMessage',loader==='optifine'?'Открываем официальный сайт OptiFine…':'Загружаем Hova Visuals и Fabric API…');
+ try{
+  const r=await window.nova.installVisuals({loader,gameVersion});
+  if(r.external){msg('visualsMessage','Официальная страница открыта. Для 1.21.11 выбери OptiFine HD U J9 → Mirror, скачай .jar и запусти его. Hova Visuals работает только с Fabric.');}
+  else{msg('visualsMessage','Готово! Установлено в '+r.folder+'. Запусти профиль Fabric 1.21.11 и перезапусти игру.');$('visualsInstallState').textContent='Hova Visuals установлен';}
+ }catch(e){msg('visualsMessage','Не удалось установить: '+e.message)}
+ finally{button.disabled=false;updateVisualsLoaderInfo()}
 };
 $('refreshVisuals').onclick=loadVisuals;
