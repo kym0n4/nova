@@ -91,7 +91,7 @@ public final class HovaHud {
     private static int cardY(int y,int fallback,int h,int sh){return Math.max(0,Math.min(sh-h,y<0?fallback:y));}
     private static void metric(net.minecraft.client.gui.DrawContext c,MinecraftClient m,String l,String v,int x,int y,int color){c.drawText(m.textRenderer,l,x,y,0xFF8CB49A,false);c.drawTextWithShadow(m.textRenderer,v,x,y+11,color);}
     private static void beginCardScale(net.minecraft.client.gui.DrawContext context, int x, int y, float scale) {
-        float s = Math.max(0.5f, Math.min(2.0f, scale));
+        float s = Math.max(0.2f, Math.min(2.0f, scale));
         context.getMatrices().push();
         context.getMatrices().translate(x * (1.0f - s), y * (1.0f - s), 0.0f);
         context.getMatrices().scale(s, s, 1.0f);
@@ -102,10 +102,12 @@ public final class HovaHud {
     private static String playerDirection(net.minecraft.entity.player.PlayerEntity self, net.minecraft.entity.player.PlayerEntity other) {
         double dx = other.getX() - self.getX();
         double dz = other.getZ() - self.getZ();
-        double angle = (Math.toDegrees(Math.atan2(-dx, dz)) + 360.0) % 360.0;
-        String[] directions = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
-        String direction = directions[(int) Math.round(angle / 45.0) % 8];
-        return direction + " · " + Math.round(self.distanceTo(other)) + "m";
+        double worldAngle = (Math.toDegrees(Math.atan2(-dx, dz)) + 360.0) % 360.0;
+        // Show direction relative to where the local player is looking.
+        double relativeAngle = (worldAngle - self.getYaw() + 360.0) % 360.0;
+        String[] arrows = {"↑", "↖", "←", "↙", "↓", "↘", "→", "↗"};
+        String arrow = arrows[(int) Math.round(relativeAngle / 45.0) % 8];
+        return arrow + " · " + Math.round(self.distanceTo(other)) + "m";
     }
     private static int armorPercent(net.minecraft.entity.player.PlayerEntity p){int left=0,max=0;for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}){ItemStack a=p.getEquippedStack(slot);if(!a.isEmpty()){if(a.isDamageable()){left+=Math.max(0,a.getMaxDamage()-a.getDamage());max+=a.getMaxDamage();}else{left++;max++;}}}return max==0?0:left*100/max;}
     private static void playerCard(net.minecraft.client.gui.DrawContext c,MinecraftClient m,net.minecraft.entity.player.PlayerEntity p,int x,int y,int w,String direction){neonCard(c,x,y,w,30);float hp=p.getHealth(),mx=p.getMaxHealth();String h=String.format(java.util.Locale.ROOT,"%.1f/%.1f HP",hp,mx);c.drawTextWithShadow(m.textRenderer,p.getName().getString(),x+9,y+5,HovaConfig.cardTextColor);c.drawTextWithShadow(m.textRenderer,h,x+w-9-m.textRenderer.getWidth(h),y+5,hp<=mx*.3f?0xFFFF7777:0xFF65F58A);int a=armorPercent(p);c.fill(x+9,y+19,x+w-9,y+22,0xFF1A3021);int bw=(w-18)*a/100;if(bw>0)c.fill(x+9,y+19,x+9+bw,y+22,a<25?0xFFFF6666:HovaConfig.cardAccentColor);c.drawText(m.textRenderer,direction,x+9,y+23,0xFF9ED9C0,false);String armor="ARMOR "+a+"%";c.drawText(m.textRenderer,armor,x+w-9-m.textRenderer.getWidth(armor),y+23,HovaConfig.cardAccentColor,false);}
