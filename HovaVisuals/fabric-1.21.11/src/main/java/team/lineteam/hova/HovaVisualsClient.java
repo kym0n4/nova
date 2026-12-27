@@ -17,20 +17,20 @@ public final class HovaVisualsClient implements ClientModInitializer {
         HovaConfig.load();
         HovaHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.player != null && HovaConfig.fpsBoost && !FpsBoostController.isActive()) FpsBoostController.apply(FpsBoostController.Preset.BALANCED);
-            else if (!HovaConfig.fpsBoost && FpsBoostController.isActive()) FpsBoostController.disableAndRestore();
+            if (HovaConfig.visualsEnabled && client.player != null && HovaConfig.fpsBoost && !FpsBoostController.isActive()) FpsBoostController.apply(FpsBoostController.Preset.BALANCED);
+            else if ((!HovaConfig.visualsEnabled || !HovaConfig.fpsBoost) && FpsBoostController.isActive()) FpsBoostController.disableAndRestore();
 
             // Poll the configured GLFW key directly. This works regardless of the active
             // vanilla screen and also picks up changes made by the standalone settings app.
             boolean down = InputUtil.isKeyPressed(client.getWindow(), HovaConfig.openMenuKey);
             boolean timeDown = InputUtil.isKeyPressed(client.getWindow(), HovaConfig.timeToggleKey);
-            if (timeDown && !timeKeyWasDown) {
+            if (HovaConfig.visualsEnabled && timeDown && !timeKeyWasDown) {
                 HovaConfig.timeOverrideEnabled = !HovaConfig.timeOverrideEnabled;
                 HovaConfig.save();
                 LOGGER.info("Local time override {}", HovaConfig.timeOverrideEnabled ? (HovaConfig.localNight ? "night" : "day") : "world time");
             }
             timeKeyWasDown = timeDown;
-            if (client.world != null && HovaConfig.timeOverrideEnabled) {
+            if (HovaConfig.visualsEnabled && client.world != null && HovaConfig.timeOverrideEnabled) {
                 // ClientWorld only: no packets or commands are sent to the server.
                 client.world.setTime(0L, HovaConfig.localNight ? 18000L : 6000L, false);
             }
