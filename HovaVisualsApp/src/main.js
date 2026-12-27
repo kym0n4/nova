@@ -175,6 +175,7 @@ function createWindow() {
       contextIsolation: true, nodeIntegration: false, sandbox: true
     }
   });
+  win.webContents.on('render-process-gone', (_event, details) => { console.error('Hova renderer stopped:', details); dialog.showErrorBox('Hova Visuals — ошибка окна', 'Окно приложения завершило работу: ' + details.reason); });
   win.loadFile(path.join(__dirname, 'index.html')).catch(error => { console.error('Failed to load Hova UI:', error); dialog.showErrorBox('Hova Visuals — не удалось открыть окно', error.message); });
 }
 
@@ -186,9 +187,6 @@ ipcMain.handle('minecraft:choose-folder', async () => {
   return writeSettings({ minecraftDir: result.filePaths[0] });
 });
 ipcMain.handle('minecraft:install-mod', () => installMod());
-
-app.on('render-process-gone', (_event, webContents, details) => { console.error('Hova renderer stopped:', details); });
-process.on('uncaughtException', error => { console.error('Hova startup error:', error); try { dialog.showErrorBox('Hova Visuals — ошибка запуска', error.stack || error.message); } catch {} });
 
 app.on('render-process-gone', (_event, webContents, details) => { console.error('Hova renderer stopped:', details); });
 process.on('uncaughtException', error => { console.error('Hova startup error:', error); try { dialog.showErrorBox('Hova Visuals — ошибка запуска', error.stack || error.message); } catch {} });
