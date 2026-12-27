@@ -7,6 +7,7 @@
   <button class="nav active" data-page="home">◈ <span>Главная</span></button>
   <button class="nav" data-page="versions">▤ <span>Версии</span></button>
   <button class="nav" data-page="mods">◇ <span>Моды</span></button>
+  <button class="nav" data-page="visuals">✦ <span>Визуалы</span></button>
   <button class="nav" data-page="packs">▧ <span>Ресурспаки</span></button>
   <button class="nav" data-page="servers">▣ <span>Сервер</span></button>
   <button class="nav" data-page="folder">📁 <span>Папка Minecraft</span></button>
@@ -39,6 +40,68 @@
 </section>
 
 
+<section class="page" id="page-visuals">
+ <div class="page-head"><div><small>HOVA VISUALS · FABRIC 1.21.11</small><h1>Визуалы</h1><p>Настраивай HUD, плавное открытие инвентаря и анимации интерфейса прямо в NovaLauncher.</p></div><div class="visuals-master-control"><button class="primary" id="toggleVisuals" type="button">ЗАГРУЗКА…</button><small id="visualsMasterState" class="hint">Состояние визуалов</small></div></div>
+ <div class="panel"><div class="panel-head"><h3>Установка визуалов</h3><span class="hint" id="visualsInstallState">Проверка установки…</span></div><div class="form-grid"><label>Версия Minecraft<select id="visualsGameVersion"><option value="1.21.11" selected>1.21.11</option></select></label><label>Тип загрузчика<select id="visualsLoader"><option value="fabric">Fabric — Hova Visuals</option><option value="optifine">OptiFine — шейдеры и графика</option></select></label></div><p class="muted" id="visualsLoaderInfo">Fabric установит Hova Visuals и Fabric API в папку mods. Для OptiFine откроется официальная страница загрузки версии 1.21.11 HD U J9.</p><div class="actions"><button class="primary" id="installVisuals">УСТАНОВИТЬ FABRIC ВИЗУАЛЫ</button><button class="outline" id="refreshVisuals">ПРОВЕРИТЬ</button></div><div class="hint" id="visualsMessage"></div></div>
+ <div class="panel visuals-workspace">
+  <div class="panel-head"><div><h3>Центр игровых режимов</h3><p class="muted">20 готовых профилей под разные стили игры. Выбери режим — Nova настроит доступные переключатели HUD.</p></div><span class="mode-count">20 MODES</span></div>
+  <div class="visuals-tabs" role="tablist">
+   <button class="visual-tab active" data-visual-tab="modes">✦ Режимы <span>20</span></button>
+   <button class="visual-tab" data-visual-tab="settings">⚙ Настройки HUD</button>
+  </div>
+  <div id="visualModeFilters" class="mode-filters">
+   <button class="mode-filter active" data-mode-filter="Все">Все режимы</button>
+   <button class="mode-filter" data-mode-filter="PvP">⚔ PvP</button>
+   <button class="mode-filter" data-mode-filter="Выживание">♧ Выживание</button>
+   <button class="mode-filter" data-mode-filter="Исследование">⌖ Исследование</button>
+   <button class="mode-filter" data-mode-filter="Строительство">▦ Строительство</button>
+   <button class="mode-filter" data-mode-filter="Производительность">◉ Производительность</button>
+  </div>
+  <div id="visualModesGrid" class="visual-modes-grid"></div>
+  <div id="visualSettingsPanel" hidden>
+   <div class="panel-head settings-panel-head"><div><h3>Тонкая настройка</h3><p class="muted">Включай и отключай отдельные элементы интерфейса.</p></div><button class="outline" id="saveVisuals">СОХРАНИТЬ</button></div>
+   <div class="fps-style-setting"><h4>Дизайн счётчика FPS</h4><p class="muted">Выбери оформление виджета в игровом HUD.</p><div class="form-grid"><label>Стиль<select id="fpsStyle"><option value="0">Минимализм</option><option value="1">Nova Outline — зелёная окантовка</option><option value="2">Nova Pulse — плотная карточка</option><option value="3">Compact — компактный бейдж</option></select></label><label class="fps-check"><input type="checkbox" id="fpsShowLabel" checked> Показывать надпись FPS</label><label class="fps-check"><input type="checkbox" id="fpsShowIcon" checked> Показывать значок ✦</label></div><div class="fps-preview"><span>✦ FPS</span><b>144</b><small>PREVIEW</small></div></div><div class="visual-key-setting"><label for="visualMenuKey">Кнопка открытия меню Hova</label><select id="visualMenuKey"><option value="295">F6 (по умолчанию)</option><option value="340">Левый Shift</option><option value="344">Правый Shift</option><option value="341">Левый Ctrl</option><option value="345">Правый Ctrl</option><option value="342">Левый Alt</option><option value="346">Правый Alt</option><option value="32">Пробел</option><option value="86">V</option><option value="71">G</option><option value="72">H</option><option value="82">R</option><option value="66">B</option></select><small>Изменение применяется после перезапуска Minecraft.</small></div><div class="hud-theme-setting">
+ <div class="panel-head"><div><h3>Единый дизайн игрового HUD</h3><p class="muted">Все текстовые показатели и предметные индикаторы оформляются отдельными карточками с фоном, рамкой и цветовым акцентом.</p></div><span class="mode-count">NOVA CARDS</span></div>
+ <div class="hud-theme-preview"><span class="hud-preview-card">✦ FPS <b>144</b></span><span class="hud-preview-card blue">PING <b>32 ms</b></span><span class="hud-preview-card violet">XYZ <b>120 / 64 / -45</b></span></div>
+</div>
+<div class="hud-editor-setting">
+ <div class="panel-head"><div><h3>Редактор расположения HUD</h3><p class="muted">Перетаскивай карточки мышкой по игровому экрану. Координаты сохраняются для Minecraft.</p></div><button class="outline" id="saveHudEditor">СОХРАНИТЬ РАСПОЛОЖЕНИЕ</button></div>
+ <div class="hud-editor-stage-wrap"><div id="hudEditorStage" class="hud-editor-stage">
+  <div class="hud-editor-card status" data-card="status"><b>FPS / PING / XYZ</b><span>144 FPS　32 ms　120 / 64 / -45</span></div>
+  <div class="hud-editor-card nearby" data-card="nearby"><b>PLAYERS NEARBY</b><span>Player_1　20 HP　ARMOR 80%</span><span>Player_2　18 HP　ARMOR 65%</span><span>Player_3　20 HP　ARMOR 90%</span></div>
+  <div class="hud-editor-card target" data-card="target"><b>Target_Name　20/20 HP</b><span>████████████</span></div>
+  <div class="hud-editor-card armor" data-card="armor"><b>ARMOR DURABILITY　85%</b><span>████████████</span></div>
+ </div></div>
+ <div class="hud-style-controls">
+  <label>Палитра<select id="hudPreset"><option value="0">Nova Green</option><option value="1">Ice Blue</option><option value="2">Crimson</option><option value="3">Violet</option><option value="4">Gold</option><option value="5">Cyan</option></select></label>
+  <label>Фон<input id="hudBgColor" type="color" value="#050907"></label>
+  <label>Рамка<input id="hudBorderColor" type="color" value="#20f05a"></label>
+  <label>Текст<input id="hudTextColor" type="color" value="#eaf5ec"></label>
+  <label>Акцент<input id="hudAccentColor" type="color" value="#65f58a"></label>
+  <label>Прозрачность <input id="hudAlpha" type="range" min="40" max="255" value="240"><output id="hudAlphaValue">240</output></label>
+  <label>Толщина рамки <input id="hudBorderWidth" type="range" min="1" max="5" value="2"><output id="hudBorderWidthValue">2</output></label>
+  <label>Скругление <input id="hudRadius" type="range" min="0" max="14" value="7"><output id="hudRadiusValue">7</output></label>
+  <label class="fps-check"><input id="hudGlow" type="checkbox" checked> Свечение рамки</label>
+ </div>
+ <p class="hint" id="hudEditorMessage">Выбери карточку и перетащи её в нужное место.</p>
+</div>
+<div class="time-visual-setting">
+ <div class="panel-head"><div><h3>Локальное время — только на твоём экране</h3><p class="muted">Переключение дня и ночи не отправляет команды и пакеты на сервер.</p></div></div>
+ <div class="form-grid">
+  <label>Время<select id="visualLocalTime"><option value="false">День</option><option value="true">Ночь</option></select></label>
+  <label>Клавиша переключения<select id="visualTimeKey"><option value="298">F7 (по умолчанию)</option><option value="299">F8</option><option value="300">F9</option><option value="301">F10</option><option value="340">Левый Shift</option><option value="341">Левый Ctrl</option><option value="86">V</option><option value="71">G</option><option value="72">H</option><option value="82">R</option><option value="66">B</option></select></label>
+ </div>
+ <div class="visual-time-toggles">
+  <label class="fps-check"><input type="checkbox" id="visualTimeEnabled"> Включить локальную смену времени</label>
+  <label class="fps-check"><input type="checkbox" id="visualTimeWidget" checked> Показывать карточку DAY / NIGHT в HUD</label>
+ </div>
+</div>
+<div id="visualsOptions" class="visuals-options"></div>
+  </div>
+  <div class="hint" id="visualsProfileMessage">Профиль можно дополнительно изменить во вкладке «Настройки HUD».</div>
+ </div>
+<div class="visuals-gameplay"><img src="https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/screenshots/1.21.11-header.jpg?v=1765288741541" alt="Minecraft Java Edition 1.21.11 gameplay"><div><b>MINECRAFT JAVA 1.21.11</b><span>Mounts of Mayhem · официальный игровой скриншот</span></div></div></section>
+
 <section class="page" id="page-packs">
  <div class="page-head"><div><small>ВНЕШНИЙ ВИД</small><h1>Ресурспаки</h1><p>Устанавливай ZIP-ресурспаки в один клик.</p></div></div>
  <div class="panel"><div class="panel-head"><h3>Установленные ресурспаки</h3><button class="primary" id="addPacks">＋ ДОБАВИТЬ ZIP</button></div><div class="catalog-search"><input id="packsQuery" placeholder="Найти ресурспак на Modrinth…"><select id="packsGameVersion"></select><button class="outline" id="searchPacks">НАЙТИ</button></div><div id="packsCatalog" class="catalog-list"></div><div id="packsList" class="file-list"></div><div class="hint" id="packsPath"></div></div>
@@ -47,6 +110,16 @@
 
 <section class="page" id="page-servers">
  <div class="page-head"><div><small>ЛОКАЛЬНЫЙ ХОСТИНГ</small><h1>Твой Minecraft-сервер</h1><p>Сервер работает на этом компьютере. Друзья в одной сети смогут подключиться по LAN-адресу.</p></div><div class="server-pill" id="serverState">● ОСТАНОВЛЕН</div></div>
+ <div class="panel server-connect-panel">
+  <div class="panel-head"><h3>Подключение к серверу</h3><span class="hint">Добавь адрес и запускай Minecraft сразу на сервере</span></div>
+  <div class="form-grid">
+   <label>Название сервера<input id="savedServerName" maxlength="32" placeholder="Nova"></label>
+   <label>IP / адрес сервера<input id="savedServerAddress" maxlength="253" placeholder="nova.mc или play.example.com:25565"></label>
+  </div>
+  <div class="actions"><button class="primary" id="addSavedServer">＋ ДОБАВИТЬ СЕРВЕР</button><span class="hint" id="savedServerMessage">Например: название Nova, адрес nova.mc</span></div>
+  <div id="savedServerList" class="saved-server-list"></div>
+  <p class="muted">Кнопка «Подключиться» запустит выбранную версию Minecraft и передаст ей адрес сервера.</p>
+ </div>
  <div class="panel">
   <div class="panel-head"><h3>1. Создание сервера</h3><span class="hint">Vanilla / Paper</span></div>
   <div class="form-grid">
