@@ -16,6 +16,7 @@ public final class HovaConfig {
     public static boolean animateInventory = true;
     public static boolean animateContainers = true;
     public static boolean animateClickGui = true;
+    public static boolean fpsBoost = false;
     private HovaConfig() {}
 
     public static void load() {
@@ -26,6 +27,7 @@ public final class HovaConfig {
             animateInventory = getBoolean(json, "animateInventory", true);
             animateContainers = getBoolean(json, "animateContainers", true);
             animateClickGui = getBoolean(json, "animateClickGui", true);
+            fpsBoost = getBoolean(json, "fpsBoost", false);
             HovaHud.showFps = getBoolean(json, "showFps", true);
             HovaHud.showPing = getBoolean(json, "showPing", true);
             HovaHud.showCoordinates = getBoolean(json, "showCoordinates", false);
@@ -97,6 +99,7 @@ public final class HovaConfig {
         json.addProperty("animateInventory", animateInventory);
         json.addProperty("animateContainers", animateContainers);
         json.addProperty("animateClickGui", animateClickGui);
+        json.addProperty("fpsBoost", fpsBoost);
         json.addProperty("showFps", HovaHud.showFps);
         json.addProperty("showPing", HovaHud.showPing);
         json.addProperty("showCoordinates", HovaHud.showCoordinates);
