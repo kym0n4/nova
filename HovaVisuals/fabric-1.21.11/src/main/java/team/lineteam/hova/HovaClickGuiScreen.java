@@ -14,7 +14,7 @@ public final class HovaClickGuiScreen extends Screen {
     private static final int PAGE_SIZE = 11;
     private int panelX, panelY, page = 0;
     private boolean combatTab = false;
-    private String status = "F6 — закрыть меню";
+    private String status = "Кнопка меню настраивается в визуалах";
     private final long openedAt = System.currentTimeMillis();
 
     private record ToggleEntry(String label, Supplier<Boolean> enabled, Runnable toggle) {}
@@ -137,7 +137,7 @@ public final class HovaClickGuiScreen extends Screen {
         context.fill(panelX,panelY,panelX+PANEL_WIDTH,bottom,0xF018201B);
         context.fill(panelX,panelY,panelX+PANEL_WIDTH,panelY+3,0xFF72E6A1);
         context.drawTextWithShadow(textRenderer,"HOVA VISUALS",panelX+14,panelY+14,0xFF72E6A1);
-        context.drawTextWithShadow(textRenderer,"F6 — открыть / закрыть",panelX+14,panelY+30,0xFFB8C7BD);
+        context.drawTextWithShadow(textRenderer,"Кнопка открытия настраивается в NovaLauncher",panelX+14,panelY+30,0xFFB8C7BD);
         super.render(context,mouseX,mouseY,delta);
         context.drawCenteredTextWithShadow(textRenderer,Text.literal(status),width/2,Math.min(height-15,panelY+410),0xFFD4E3D9);
         context.getMatrices().popMatrix();
