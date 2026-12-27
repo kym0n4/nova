@@ -129,10 +129,10 @@ public final class HovaClickGuiScreen extends Screen {
         boolean animate = HovaConfig.animateClickGui;
         float progress = animate ? Math.min(1.0f, Math.max(0.0f, (System.currentTimeMillis()-openedAt)/180.0f)) : 1.0f;
         float eased = 1.0f-(float)Math.pow(1.0f-progress,3.0);
-        context.getMatrices().push();
-        context.getMatrices().translate(width/2.0, height/2.0 + (1.0f-eased)*12.0f, 0.0);
-        context.getMatrices().scale(0.96f+0.04f*eased,0.96f+0.04f*eased,1.0f);
-        context.getMatrices().translate(-width/2.0,-height/2.0,0.0);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(width/2.0f, height/2.0f + (1.0f-eased)*12.0f);
+        context.getMatrices().scale(0.96f+0.04f*eased,0.96f+0.04f*eased);
+        context.getMatrices().translate(-width/2.0f,-height/2.0f);
         int bottom=Math.min(height-8,panelY+430);
         context.fill(panelX,panelY,panelX+PANEL_WIDTH,bottom,0xF018201B);
         context.fill(panelX,panelY,panelX+PANEL_WIDTH,panelY+3,0xFF72E6A1);
@@ -140,7 +140,7 @@ public final class HovaClickGuiScreen extends Screen {
         context.drawTextWithShadow(textRenderer,"Right Shift — открыть / закрыть",panelX+14,panelY+30,0xFFB8C7BD);
         super.render(context,mouseX,mouseY,delta);
         context.drawCenteredTextWithShadow(textRenderer,Text.literal(status),width/2,Math.min(height-15,panelY+410),0xFFD4E3D9);
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
     }
     @Override public boolean shouldPause() { return false; }
 }
