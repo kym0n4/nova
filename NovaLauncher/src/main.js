@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
 const path = require('node:path');
+const os = require('node:os');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const https = require('node:https');
@@ -240,8 +241,18 @@ ipcMain.handle('server:create', async (_e, cfg) => {
   }
   await download(url,jar);
   await fsp.writeFile(path.join(folder,'eula.txt'),'eula=false\r\n');
-  await fsp.writeFile(path.join(folder,'server.properties'),'server-port=25565\r\nmotd=NovaLauncher Server\r\nonline-mode=true\r\n');
+  await fsp.writeFile(path.join(folder,'server.properties'),'server-ip=\r\nserver-port=25565\r\nmotd=NovaLauncher Server\r\nonline-mode=true\r\n');
   return {folder,jar,label,needsEula:true};
+});
+ipcMain.handle('server:getConnectionInfo', async () => {
+  const interfaces = os.networkInterfaces();
+  const lan = [];
+  for (const entries of Object.values(interfaces)) {
+    for (const entry of entries || []) {
+      if (entry.family === 'IPv4' && !entry.internal && !entry.address.startsWith('169.254.')) lan.push(entry.address);
+    }
+  }
+  return { local: '127.0.0.1:25565', lan: [...new Set(lan)].map(address => address + ':25565') };
 });
 ipcMain.handle('server:listSaved', async () => {
   const file=path.join(app.getPath('userData'),'saved-servers.json');
