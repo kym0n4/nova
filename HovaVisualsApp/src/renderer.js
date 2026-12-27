@@ -84,7 +84,26 @@ const pages = {
       <label class="toggle-row"><span><b>Dropped Items</b><small>Предметы на земле поблизости</small></span><input type="checkbox" data-visual="droppedItems"></label>
       <label class="toggle-row"><span><b>Biome Temperature</b><small>Температура текущего биома</small></span><input type="checkbox" data-visual="biomeTemp"></label>
       <label class="toggle-row"><span><b>Block Underfoot</b><small>Название блока под ногами</small></span><input type="checkbox" data-visual="blockBelow"></label>
-      
+      <label class="toggle-row"><span><b>Мини-меч</b><small>Иконка меча, когда он в руке</small></span><input type="checkbox" data-visual="miniSword"></label>
+      <label class="toggle-row"><span><b>Мини-щит</b><small>Иконка щита в руке</small></span><input type="checkbox" data-visual="miniShield"></label>
+      <label class="toggle-row"><span><b>Мини-лук</b><small>Иконка лука в руке</small></span><input type="checkbox" data-visual="miniBow"></label>
+      <label class="toggle-row"><span><b>Мини-арбалет</b><small>Иконка арбалета в руке</small></span><input type="checkbox" data-visual="miniCrossbow"></label>
+      <label class="toggle-row"><span><b>Мини-трезубец</b><small>Иконка трезубца в руке</small></span><input type="checkbox" data-visual="miniTrident"></label>
+      <label class="toggle-row"><span><b>Мини-тотем</b><small>Иконка тотема в руке</small></span><input type="checkbox" data-visual="miniTotem"></label>
+      <label class="toggle-row"><span><b>Мини-зелье</b><small>Иконка зелья в руке</small></span><input type="checkbox" data-visual="miniPotion"></label>
+      <label class="toggle-row"><span><b>Золотое яблоко</b><small>Иконка золотого яблока в руке</small></span><input type="checkbox" data-visual="miniGoldenApple"></label>
+      <label class="toggle-row"><span><b>Эндер-жемчуг</b><small>Иконка жемчуга в руке</small></span><input type="checkbox" data-visual="miniPearl"></label>
+      <label class="toggle-row"><span><b>Часы</b><small>Иконка часов в руке</small></span><input type="checkbox" data-visual="miniClock"></label>
+      <label class="toggle-row"><span><b>Компас-предмет</b><small>Иконка компаса в руке</small></span><input type="checkbox" data-visual="miniCompass"></label>
+      <label class="toggle-row"><span><b>Элитры</b><small>Иконка элитр, если они надеты</small></span><input type="checkbox" data-visual="miniElytra"></label>
+      <label class="toggle-row"><span><b>Статус полёта</b><small>Индикатор полёта на элитрах</small></span><input type="checkbox" data-visual="flightStatus"></label>
+      <label class="toggle-row"><span><b>Прочность в руке</b><small>Полоска прочности выбранного предмета</small></span><input type="checkbox" data-visual="heldDurabilityBar"></label>
+      <label class="toggle-row"><span><b>Прочность брони</b><small>Полоски прочности элементов брони</small></span><input type="checkbox" data-visual="armorDurabilityBars"></label>
+      <label class="toggle-row"><span><b>Зачарования</b><small>Метка ✦ для зачарованного предмета</small></span><input type="checkbox" data-visual="enchantMarker"></label>
+      <label class="toggle-row"><span><b>Название над хотбаром</b><small>Название выбранного предмета над хотбаром</small></span><input type="checkbox" data-visual="hotbarItemName"></label>
+      <label class="toggle-row"><span><b>Иконки эффектов</b><small>Иконки активных эффектов</small></span><input type="checkbox" data-visual="effectIcons"></label>
+      <label class="toggle-row"><span><b>Использование предмета</b><small>Полоса прогресса использования предмета</small></span><input type="checkbox" data-visual="useProgress"></label>
+      <label class="toggle-row"><span><b>Иконка второй руки</b><small>Мини-иконка предмета во второй руке</small></span><input type="checkbox" data-visual="offhandIcon"></label>
     </div><p class="hint">Изменения записываются в .minecraft/config/hova-visuals.json. Если Minecraft уже открыт, перезапусти игру, чтобы перечитать настройки.</p>`,
   'Профили игры': () => `
     <div class="section-head"><div class="eyebrow green">MINECRAFT</div><h3>Папка игры</h3><p>Укажи расположение .minecraft, чтобы приложение знало, где установлена игра.</p></div>
