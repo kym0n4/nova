@@ -3,12 +3,17 @@ package team.lineteam.hova;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.item.ItemStack;
 
 public final class HovaHud {
     public static boolean showFps = true;
     public static boolean showPing = true;
     public static boolean showCoordinates = false;
+    public static boolean showArmorHud = true;
+    public static boolean showTargetHud = true;
     private HovaHud() {}
 
     @SuppressWarnings("deprecation")
@@ -31,6 +36,29 @@ public final class HovaHud {
             if (showCoordinates) {
                 BlockPos pos = client.player.getBlockPos();
                 drawContext.drawTextWithShadow(client.textRenderer, "XYZ: " + pos.getX() + " / " + pos.getY() + " / " + pos.getZ(), x, y, 0xFFE0E8E2);
+            }
+            if (showArmorHud) {
+                int armorY = client.getWindow().getScaledHeight() - 38;
+                int armorX = 8;
+                for (ItemStack stack : client.player.getInventory().armor) {
+                    if (!stack.isEmpty()) {
+                        int remaining = stack.isDamageable() ? stack.getMaxDamage() - stack.getDamage() : 100;
+                        int percent = stack.isDamageable() ? remaining * 100 / stack.getMaxDamage() : 100;
+                        drawContext.drawTextWithShadow(client.textRenderer,
+                            stack.getName().getString() + " " + percent + "%", armorX, armorY, percent < 25 ? 0xFFFF7777 : 0xFFE0E8E2);
+                        armorY -= 12;
+                    }
+                }
+            }
+            if (showTargetHud && client.crosshairTarget instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity target) {
+                float health = target.getHealth();
+                float maxHealth = target.getMaxHealth();
+                String name = target.getName().getString();
+                String line = name + "  " + String.format(java.util.Locale.ROOT, "%.1f", health) + "/" + String.format(java.util.Locale.ROOT, "%.1f", maxHealth) + " HP";
+                int targetX = client.getWindow().getScaledWidth() / 2 + 12;
+                int targetY = client.getWindow().getScaledHeight() / 2 + 12;
+                drawContext.fill(targetX - 4, targetY - 4, targetX + client.textRenderer.getWidth(line) + 4, targetY + 13, 0xAA101812);
+                drawContext.drawTextWithShadow(client.textRenderer, line, targetX, targetY, health <= maxHealth * 0.3f ? 0xFFFF7777 : 0xFF72E6A1);
             }
         });
     }
