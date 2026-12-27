@@ -118,6 +118,17 @@ public final class HovaHud {
                 drawFpsWidget(drawContext, client, x, y);
                 y += HovaConfig.fpsStyle == 0 ? 12 : 24;
             }
+            if (HovaConfig.showTimeWidget && HovaConfig.timeOverrideEnabled) {
+                String timeLabel = HovaConfig.localNight ? "NIGHT" : "DAY";
+                int width = client.textRenderer.getWidth(timeLabel) + 28;
+                drawContext.fill(x, y, x + width, y + 20, 0xCC0B120E);
+                drawContext.fill(x, y, x + width, y + 1, 0xFF72E6A1);
+                drawContext.fill(x, y + 19, x + width, y + 20, 0xFF315B40);
+                drawContext.fill(x, y, x + 1, y + 20, 0xFF72E6A1);
+                drawContext.fill(x + width - 1, y, x + width, y + 20, 0xFF315B40);
+                drawContext.drawTextWithShadow(client.textRenderer, "☼ " + timeLabel, x + 7, y + 6, 0xFFB8EFCB);
+                y += 24;
+            }
             if (showPing && client.getNetworkHandler() != null) {
                 PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
                 if (entry != null) {
