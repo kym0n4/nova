@@ -301,7 +301,7 @@ function updateHudStageStyle(){
  const stage=$('hudEditorStage');if(!stage)return;
  stage.style.setProperty('--hud-bg',$('hudBgColor').value);stage.style.setProperty('--hud-border',$('hudBorderColor').value);
  stage.style.setProperty('--hud-text',$('hudTextColor').value);stage.style.setProperty('--hud-accent',$('hudAccentColor').value);
- stage.style.setProperty('--hud-alpha',String(Number($('hudAlpha').value)/255));stage.style.setProperty('--hud-border-width',$('hudBorderWidth').value+'px');
+ stage.style.setProperty('--hud-alpha',(Number($('hudAlpha').value)/255*100)+'%');stage.style.setProperty('--hud-border-width',$('hudBorderWidth').value+'px');
  stage.style.setProperty('--hud-radius',$('hudRadius').value+'px');stage.classList.toggle('no-glow',!$('hudGlow').checked);
 }
 function readHudEditorConfig(cfg){
