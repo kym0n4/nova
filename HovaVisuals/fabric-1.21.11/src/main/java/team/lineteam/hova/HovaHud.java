@@ -114,7 +114,7 @@ public final class HovaHud {
         neonCard(c,x,y,w,34);
         float hp=p.getHealth(),mx=p.getMaxHealth();
         String h=String.format(java.util.Locale.ROOT,"%.1f/%.1f HP",hp,mx);
-        String name=p.getGameProfile().getName();
+        String name=p.getName().getString();
         int nameMax=Math.max(40,w-m.textRenderer.getWidth(h)-28);
         if(m.textRenderer.getWidth(name)>nameMax)name=m.textRenderer.trimToWidth(name,nameMax);
         c.drawTextWithShadow(m.textRenderer,name,x+9,y+5,HovaConfig.cardTextColor);
