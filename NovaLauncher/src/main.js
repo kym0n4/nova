@@ -55,7 +55,7 @@ function download(url, dest) {
 ipcMain.handle('app:paths', () => ({ minecraft: mcDir(), servers: path.join(app.getPath('userData'),'servers') }));
 
 const VISUAL_DEFAULTS = {
- animateInventory:true,animateContainers:true,animateClickGui:true,
+ animateInventory:true,animateContainers:true,animateClickGui:true,fpsBoost:false,
  showFps:true,showPing:true,showCoordinates:false,showArmorHud:true,showTargetHud:true,showPotionHud:true,showTotemCounter:true,showWorldClock:false,showHealth:true,showHunger:true,showSpeed:false,showDirection:false,showNear:true,showBiome:false,showDimension:false,showExperience:true,showHeldItem:false,showKeystrokes:true,showCompass:false,showCps:false,showYawPitch:false,showChunkCoords:false,showDayCount:false,showMoonPhase:false,showWeather:false,showLightLevel:false,showSkyLight:false,showBlockLight:false,showTargetBlock:false,showTargetDistance:false,showOffhand:false,showHotbarSlot:false,showEmptySlots:false,showArmorAverage:false,showEffectCount:false,showNearbyEntities:false,showNearbyMobs:false,showDroppedItems:false,showBiomeTemp:false,showBlockBelow:false,showMiniSword:false,showMiniShield:false,showMiniBow:false,showMiniCrossbow:false,showMiniTrident:false,showMiniTotem:false,showMiniPotion:false,showMiniGoldenApple:false,showMiniPearl:false,showMiniClock:false,showMiniCompass:false,showMiniElytra:false,showFlightStatus:false,showHeldDurabilityBar:false,showArmorDurabilityBars:false,showEnchantMarker:false,showHotbarItemName:false,showEffectIcons:false,showUseProgress:false,showOffhandIcon:false
 };
 const visualsConfigPaths = async () => {
@@ -88,7 +88,7 @@ ipcMain.handle('visuals:install', async () => {
   {name:'hova-visuals-1.21.11.jar',url:'https://github.com/kym0n4/nova/releases/download/hova-visuals-latest/hova-visuals-1.21.11.jar'},
   {name:'fabric-api-0.139.5+1.21.11.jar',url:'https://maven.fabricmc.net/net/fabricmc/fabric-api/0.139.5+1.21.11/fabric-api-0.139.5+1.21.11.jar'}
  ];
- for(const folder of folders){await fsp.mkdir(folder,{recursive:true});for(const asset of assets){const dest=path.join(folder,asset.name),temp=dest+'.download';await download(asset.url,temp);const fd=await fsp.open(temp,'r');try{const head=Buffer.alloc(4);await fd.read(head,0,4,0);if(head[0]!==0x50||head[1]!==0x4b)throw new Error('Скачанный файл не похож на JAR: '+asset.name);}finally{await fd.close();}await fsp.rm(dest,{force:true});await fsp.rename(temp,dest);}}
+ for(const folder of folders){await fsp.mkdir(folder,{recursive:true});for(const asset of assets){const dest=path.join(folder,asset.name),temp=dest+'.download';const bundled=asset.name==='hova-visuals-1.21.11.jar'?(app.isPackaged?path.join(process.resourcesPath,asset.name):path.join(__dirname,'..','resources',asset.name)):null;if(bundled&&fs.existsSync(bundled))await fsp.copyFile(bundled,temp);else await download(asset.url,temp);const fd=await fsp.open(temp,'r');try{const head=Buffer.alloc(4);await fd.read(head,0,4,0);if(head[0]!==0x50||head[1]!==0x4b)throw new Error('Скачанный файл не похож на JAR: '+asset.name);}finally{await fd.close();}await fsp.rm(dest,{force:true});await fsp.rename(temp,dest);}}
  return {installed:true,folder:folders[1],files:assets.map(x=>x.name)};
 });
 ipcMain.handle('app:openMinecraftFolder', async () => {
