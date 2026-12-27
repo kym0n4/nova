@@ -66,12 +66,26 @@
 </div>
 <div class="hud-editor-setting">
  <div class="panel-head"><div><h3>Редактор расположения HUD</h3><p class="muted">Перетаскивай карточки мышкой по игровому экрану. Координаты сохраняются для Minecraft.</p></div><button class="outline" id="saveHudEditor">СОХРАНИТЬ РАСПОЛОЖЕНИЕ</button></div>
- <div class="hud-editor-stage-wrap"><div id="hudEditorStage" class="hud-editor-stage">
-  <div class="hud-editor-card status" data-card="status"><b>FPS / PING / XYZ</b><span>144 FPS　32 ms　120 / 64 / -45</span></div>
-  <div class="hud-editor-card nearby" data-card="nearby"><b>PLAYERS NEARBY</b><span>Player_1　20 HP　ARMOR 80%</span><span>Player_2　18 HP　ARMOR 65%</span><span>Player_3　20 HP　ARMOR 90%</span></div>
-  <div class="hud-editor-card target" data-card="target"><b>Target_Name　20/20 HP</b><span>████████████</span></div>
-  <div class="hud-editor-card armor" data-card="armor"><b>ARMOR DURABILITY　85%</b><span>████████████</span></div>
- </div></div>
+ <div class="hud-editor-workbench">
+  <aside class="hud-editor-sidebar">
+   <div class="hud-editor-side-title"><span>ЭЛЕМЕНТЫ HUD</span><small>ВЫБЕРИ ДЛЯ НАСТРОЙКИ</small></div>
+   <button class="hud-layer active" data-select-hud="status"><i>▤</i><span><b>Статистика</b><small>FPS · Ping · XYZ</small></span><em>●</em></button>
+   <button class="hud-layer" data-select-hud="nearby"><i>♧</i><span><b>Игроки рядом</b><small>Список игроков</small></span><em>●</em></button>
+   <button class="hud-layer" data-select-hud="target"><i>⌖</i><span><b>Цель</b><small>Имя и здоровье</small></span><em>●</em></button>
+   <button class="hud-layer" data-select-hud="armor"><i>⬡</i><span><b>Прочность брони</b><small>Индикатор брони</small></span><em>●</em></button>
+   <div class="hud-editor-tip">Перетаскивай блоки прямо на сцене. Выбранный элемент подсвечивается.</div>
+  </aside>
+  <div class="hud-editor-main">
+   <div class="hud-editor-canvas-head"><span><b>ПРЕДПРОСМОТР HUD</b><small>1920 × 1080 · масштаб 50%</small></span><span class="hud-live-dot">LIVE PREVIEW</span></div>
+   <div class="hud-editor-stage-wrap"><div id="hudEditorStage" class="hud-editor-stage">
+    <div class="hud-editor-card status selected" data-card="status"><b>FPS / PING / XYZ</b><span>144 FPS　32 ms　120 / 64 / -45</span></div>
+    <div class="hud-editor-card nearby" data-card="nearby"><b>PLAYERS NEARBY</b><span>Player_1　20 HP　ARMOR 80%</span><span>Player_2　18 HP　ARMOR 65%</span><span>Player_3　20 HP　ARMOR 90%</span></div>
+    <div class="hud-editor-card target" data-card="target"><b>Target_Name　20/20 HP</b><span>████████████</span></div>
+    <div class="hud-editor-card armor" data-card="armor"><b>ARMOR DURABILITY　85%</b><span>████████████</span></div>
+   </div></div>
+   <div class="hud-editor-selection"><span>ВЫБРАНО: <b id="hudSelectedName">Статистика</b></span><span>X <b id="hudSelectedX">8</b> · Y <b id="hudSelectedY">8</b></span></div>
+  </div>
+ </div>
  <div class="hud-style-controls">
   <label>Палитра<select id="hudPreset"><option value="0">Nova Green</option><option value="1">Ice Blue</option><option value="2">Crimson</option><option value="3">Violet</option><option value="4">Gold</option><option value="5">Cyan</option></select></label>
   <label>Фон<input id="hudBgColor" type="color" value="#050907"></label>
