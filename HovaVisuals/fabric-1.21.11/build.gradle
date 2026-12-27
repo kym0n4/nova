@@ -13,7 +13,10 @@ repositories {
 }
 
 loom {
-    mixin { defaultRefmapName = "hova_visuals-refmap.json" }
+    mixin {
+        useLegacyMixinAp = true
+        defaultRefmapName = "hova_visuals-refmap.json"
+    }
 }
 
 dependencies {
