@@ -39,6 +39,7 @@ public final class HovaConfig {
     public static int cardCornerRadius = 7;
     public static boolean cardGlow = true;
     public static int statusCardX=-1,statusCardY=-1,nearbyCardX=-1,nearbyCardY=-1,targetCardX=-1,targetCardY=-1,armorCardX=-1,armorCardY=-1;
+    public static float statusCardScale=1.0f,nearbyCardScale=1.0f,targetCardScale=1.0f,armorCardScale=1.0f;
     private HovaConfig() {}
 
     public static void load() {
@@ -75,6 +76,7 @@ public final class HovaConfig {
             nearbyCardX=json.has("nearbyCardX")?json.get("nearbyCardX").getAsInt():-1; nearbyCardY=json.has("nearbyCardY")?json.get("nearbyCardY").getAsInt():-1;
             targetCardX=json.has("targetCardX")?json.get("targetCardX").getAsInt():-1; targetCardY=json.has("targetCardY")?json.get("targetCardY").getAsInt():-1;
             armorCardX=json.has("armorCardX")?json.get("armorCardX").getAsInt():-1; armorCardY=json.has("armorCardY")?json.get("armorCardY").getAsInt():-1;
+            statusCardScale=getScale(json,"statusCardScale"); nearbyCardScale=getScale(json,"nearbyCardScale"); targetCardScale=getScale(json,"targetCardScale"); armorCardScale=getScale(json,"armorCardScale");
             HovaHud.showFps = getBoolean(json, "showFps", true);
             HovaHud.showPing = getBoolean(json, "showPing", true);
             HovaHud.showCoordinates = getBoolean(json, "showCoordinates", false);
@@ -172,6 +174,7 @@ public final class HovaConfig {
         json.addProperty("nearbyCardX",nearbyCardX); json.addProperty("nearbyCardY",nearbyCardY);
         json.addProperty("targetCardX",targetCardX); json.addProperty("targetCardY",targetCardY);
         json.addProperty("armorCardX",armorCardX); json.addProperty("armorCardY",armorCardY);
+        json.addProperty("statusCardScale",statusCardScale); json.addProperty("nearbyCardScale",nearbyCardScale); json.addProperty("targetCardScale",targetCardScale); json.addProperty("armorCardScale",armorCardScale);
         json.addProperty("showFps", HovaHud.showFps);
         json.addProperty("showPing", HovaHud.showPing);
         json.addProperty("showCoordinates", HovaHud.showCoordinates);
@@ -239,6 +242,8 @@ public final class HovaConfig {
             HovaVisualsClient.LOGGER.warn("Could not save Hova Visuals config.", exception);
         }
     }
+
+    private static float getScale(JsonObject json, String key) { return json.has(key) ? Math.max(0.5f, Math.min(2.0f, json.get(key).getAsFloat())) : 1.0f; }
 
     private static int getPosition(JsonObject json, String key, int fallback) { return json.has(key) ? Math.max(0, Math.min(3, json.get(key).getAsInt())) : fallback; }
 
