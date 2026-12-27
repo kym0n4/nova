@@ -23,13 +23,11 @@ contextBridge.exposeInMainWorld('nova', {
   openJavaDownload: () => ipcRenderer.invoke('java:openDownload'),
   openLink: url => ipcRenderer.invoke('links:open',url),
   createServer: cfg => ipcRenderer.invoke('server:create',cfg),
-  listSavedServers: () => ipcRenderer.invoke('server:listSaved'),
-  saveServerEntry: entry => ipcRenderer.invoke('server:saveEntry',entry),
-  removeServerEntry: id => ipcRenderer.invoke('server:removeEntry',id),
   acceptEula: folder => ipcRenderer.invoke('server:acceptEula',folder),
   startServer: cfg => ipcRenderer.invoke('server:start',cfg),
   getServerConnectionInfo: () => ipcRenderer.invoke('server:getConnectionInfo'),
   stopServer: () => ipcRenderer.invoke('server:stop'),
+  serverCommand: command => ipcRenderer.invoke('server:command'),
   onServerLog: cb => ipcRenderer.on('server:log',(_e,line)=>cb(line)),
   onServerState: cb => ipcRenderer.on('server:state',(_e,state)=>cb(state))
 });
