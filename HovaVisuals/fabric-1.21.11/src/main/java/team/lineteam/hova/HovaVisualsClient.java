@@ -28,11 +28,13 @@ public final class HovaVisualsClient implements ClientModInitializer {
             if (client.player != null && HovaConfig.fpsBoost && !FpsBoostController.isActive()) FpsBoostController.apply(FpsBoostController.Preset.BALANCED);
             else if (!HovaConfig.fpsBoost && FpsBoostController.isActive()) FpsBoostController.disableAndRestore();
             while (openMenuKey.wasPressed()) {
-                if (client.currentScreen == null) {
+                // F6 must toggle Hova even when another vanilla screen is open.
+                if (client.currentScreen instanceof HovaClickGuiScreen) {
+                    client.setScreen(null);
+                    LOGGER.info("Hova Visuals menu closed.");
+                } else {
                     client.setScreen(new HovaClickGuiScreen());
                     LOGGER.info("Hova Visuals menu opened.");
-                } else if (client.currentScreen instanceof HovaClickGuiScreen) {
-                    client.setScreen(null);
                 }
             }
         });
