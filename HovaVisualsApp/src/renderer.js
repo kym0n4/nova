@@ -64,6 +64,26 @@ const pages = {
       <label class="toggle-row"><span><b>Keystrokes HUD</b><small>Подсветка WASD, Shift и пробела при нажатии</small></span><input type="checkbox" data-visual="keystrokes"></label>
       <label class="toggle-row"><span><b>Compass HUD</b><small>Сторона света и угол поворота</small></span><input type="checkbox" data-visual="compass"></label>
       <label class="toggle-row"><span><b>CPS Counter</b><small>Счётчик левых и правых кликов в секунду</small></span><input type="checkbox" data-visual="cps"></label>
+      <label class="toggle-row"><span><b>Yaw / Pitch</b><small>Угол поворота и наклон камеры</small></span><input type="checkbox" data-visual="yawPitch"></label>
+      <label class="toggle-row"><span><b>Chunk Coords</b><small>Координаты текущего чанка</small></span><input type="checkbox" data-visual="chunkCoords"></label>
+      <label class="toggle-row"><span><b>Day Counter</b><small>Номер игрового дня</small></span><input type="checkbox" data-visual="dayCount"></label>
+      <label class="toggle-row"><span><b>Moon Phase</b><small>Фаза луны в мире</small></span><input type="checkbox" data-visual="moonPhase"></label>
+      <label class="toggle-row"><span><b>Weather HUD</b><small>Ясно, дождь или гроза</small></span><input type="checkbox" data-visual="weather"></label>
+      <label class="toggle-row"><span><b>Light Level</b><small>Общий уровень освещения</small></span><input type="checkbox" data-visual="lightLevel"></label>
+      <label class="toggle-row"><span><b>Sky Light</b><small>Уровень небесного света</small></span><input type="checkbox" data-visual="skyLight"></label>
+      <label class="toggle-row"><span><b>Block Light</b><small>Уровень света от блоков</small></span><input type="checkbox" data-visual="blockLight"></label>
+      <label class="toggle-row"><span><b>Target Block</b><small>Название блока под прицелом</small></span><input type="checkbox" data-visual="targetBlock"></label>
+      <label class="toggle-row"><span><b>Target Distance</b><small>Расстояние до точки под прицелом</small></span><input type="checkbox" data-visual="targetDistance"></label>
+      <label class="toggle-row"><span><b>Offhand HUD</b><small>Предмет во второй руке</small></span><input type="checkbox" data-visual="offhand"></label>
+      <label class="toggle-row"><span><b>Hotbar Slot</b><small>Номер выбранного слота</small></span><input type="checkbox" data-visual="hotbarSlot"></label>
+      <label class="toggle-row"><span><b>Empty Slots</b><small>Количество пустых слотов инвентаря</small></span><input type="checkbox" data-visual="emptySlots"></label>
+      <label class="toggle-row"><span><b>Armor Average</b><small>Средняя прочность брони</small></span><input type="checkbox" data-visual="armorAverage"></label>
+      <label class="toggle-row"><span><b>Effect Counter</b><small>Количество активных эффектов</small></span><input type="checkbox" data-visual="effectCount"></label>
+      <label class="toggle-row"><span><b>Nearby Entities</b><small>Количество сущностей в радиусе 16 блоков</small></span><input type="checkbox" data-visual="nearbyEntities"></label>
+      <label class="toggle-row"><span><b>Nearby Mobs</b><small>Количество мобов в радиусе 32 блоков</small></span><input type="checkbox" data-visual="nearbyMobs"></label>
+      <label class="toggle-row"><span><b>Dropped Items</b><small>Предметы на земле поблизости</small></span><input type="checkbox" data-visual="droppedItems"></label>
+      <label class="toggle-row"><span><b>Biome Temperature</b><small>Температура текущего биома</small></span><input type="checkbox" data-visual="biomeTemp"></label>
+      <label class="toggle-row"><span><b>Block Underfoot</b><small>Название блока под ногами</small></span><input type="checkbox" data-visual="blockBelow"></label>
       
     </div><p class="hint">Изменения записываются в .minecraft/config/hova-visuals.json. Если Minecraft уже открыт, перезапусти игру, чтобы перечитать настройки.</p>`,
   'Профили игры': () => `
