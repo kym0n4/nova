@@ -6,7 +6,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public final class HovaClickGuiScreen extends Screen {
-    private static final int PANEL_WIDTH = 350, PANEL_HEIGHT = 550;
+    private static final int PANEL_WIDTH = 350, PANEL_HEIGHT = 600;
     private int panelX, panelY;
     private String status = "Hova Visuals готов.";
 
@@ -36,7 +36,9 @@ public final class HovaClickGuiScreen extends Screen {
         addToggle(x,y+408,w,"NEAR (игроки рядом)",HovaHud.showNear,() -> HovaHud.showNear=!HovaHud.showNear);
         addToggle(x,y+433,w,"Биом",HovaHud.showBiome,() -> HovaHud.showBiome=!HovaHud.showBiome);
         addToggle(x,y+458,w,"Измерение",HovaHud.showDimension,() -> HovaHud.showDimension=!HovaHud.showDimension);
-        addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close()).dimensions(x,y+491,w,20).build());
+        addToggle(x,y+483,w,"Уровень и XP",HovaHud.showExperience,() -> HovaHud.showExperience=!HovaHud.showExperience);
+        addToggle(x,y+508,w,"Предмет в руке",HovaHud.showHeldItem,() -> HovaHud.showHeldItem=!HovaHud.showHeldItem);
+        addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close()).dimensions(x,y+541,w,20).build());
     }
 
     private void addToggle(int x, int y, int width, String label, boolean enabled, Runnable toggle) {
@@ -64,7 +66,9 @@ public final class HovaClickGuiScreen extends Screen {
             case "Направление" -> HovaHud.showDirection;
             case "NEAR (игроки рядом)" -> HovaHud.showNear;
             case "Биом" -> HovaHud.showBiome;
-            default -> HovaHud.showDimension;
+            case "Измерение" -> HovaHud.showDimension;
+            case "Уровень и XP" -> HovaHud.showExperience;
+            default -> HovaHud.showHeldItem;
         };
     }
 
