@@ -8,6 +8,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 public final class HovaHud {
     public static boolean showFps = true;
@@ -15,6 +16,9 @@ public final class HovaHud {
     public static boolean showCoordinates = false;
     public static boolean showArmorHud = true;
     public static boolean showTargetHud = true;
+    public static boolean showPotionHud = true;
+    public static boolean showTotemCounter = true;
+    public static boolean showWorldClock = false;
     private HovaHud() {}
 
     @SuppressWarnings("deprecation")
@@ -37,6 +41,34 @@ public final class HovaHud {
             if (showCoordinates) {
                 BlockPos pos = client.player.getBlockPos();
                 drawContext.drawTextWithShadow(client.textRenderer, "XYZ: " + pos.getX() + " / " + pos.getY() + " / " + pos.getZ(), x, y, 0xFFE0E8E2);
+                y += 12;
+            }
+            if (showWorldClock && client.world != null) {
+                long dayTicks = Math.floorMod(client.world.getTimeOfDay(), 24000L);
+                int hour = (int) ((dayTicks / 1000L + 6L) % 24L);
+                int minute = (int) ((dayTicks % 1000L) * 60L / 1000L);
+                drawContext.drawTextWithShadow(client.textRenderer,
+                    String.format(java.util.Locale.ROOT, "TIME: %02d:%02d", hour, minute), x, y, 0xFFFFD27A);
+                y += 12;
+            }
+            if (showPotionHud) {
+                int shown = 0;
+                for (var effect : client.player.getStatusEffects()) {
+                    if (shown >= 5) break;
+                    String effectName = effect.getEffectType().value().getName().getString();
+                    int totalSeconds = Math.max(0, effect.getDuration()) / 20;
+                    String duration = String.format(java.util.Locale.ROOT, "%d:%02d", totalSeconds / 60, totalSeconds % 60);
+                    drawContext.drawTextWithShadow(client.textRenderer,
+                        effectName + " " + duration, x, y, 0xFFB9D8FF);
+                    y += 12;
+                    shown++;
+                }
+            }
+            if (showTotemCounter) {
+                int totems = client.player.getInventory().count(Items.TOTEM_OF_UNDYING);
+                String totemLine = "TOTEMS: " + totems;
+                int tx = client.getWindow().getScaledWidth() - client.textRenderer.getWidth(totemLine) - 8;
+                drawContext.drawTextWithShadow(client.textRenderer, totemLine, tx, 8, 0xFFFFD27A);
             }
             if (showArmorHud) {
                 int armorY = client.getWindow().getScaledHeight() - 38;
