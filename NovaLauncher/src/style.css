@@ -81,8 +81,8 @@
 
 /* Launcher-native HUD layout and appearance editor */
 .hud-editor-setting{margin:20px 0;padding:17px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(145deg,#101b14,#0b130e)}
-.hud-editor-stage-wrap{width:100%;overflow:hidden;border:1px solid #294332;border-radius:9px;background:#070d09}
-.hud-editor-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:540px;background:radial-gradient(ellipse at center,#15251a,#080d0a 75%);--hud-bg:#050907;--hud-border:#20f05a;--hud-text:#eaf5ec;--hud-accent:#65f58a;--hud-alpha:.94;--hud-border-width:2px;--hud-radius:7px}
+.hud-editor-stage-wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #294332;border-radius:9px;background:#070d09}
+.hud-editor-stage{position:absolute;left:0;top:0;width:960px;height:540px;transform:scale(var(--hud-stage-scale,1));transform-origin:top left;background:radial-gradient(ellipse at center,#15251a,#080d0a 75%);--hud-bg:#050907;--hud-border:#20f05a;--hud-text:#eaf5ec;--hud-accent:#65f58a;--hud-alpha:.94;--hud-border-width:2px;--hud-radius:7px}
 .hud-editor-card{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:5px 8px;overflow:hidden;border:var(--hud-border-width) solid var(--hud-border);border-radius:var(--hud-radius);background:color-mix(in srgb,var(--hud-bg) calc(var(--hud-alpha)*100%),transparent);color:var(--hud-text);font:9px Inter,sans-serif;cursor:grab;touch-action:none;box-shadow:0 0 13px color-mix(in srgb,var(--hud-border) 30%,transparent)}
 .hud-editor-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--hud-accent)}
 .hud-editor-card b{color:var(--hud-accent);font-size:9px;white-space:nowrap}
