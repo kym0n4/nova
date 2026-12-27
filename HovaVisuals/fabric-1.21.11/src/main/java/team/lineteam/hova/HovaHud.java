@@ -110,7 +110,19 @@ public final class HovaHud {
         return arrow + " · " + Math.round(self.distanceTo(other)) + "m";
     }
     private static int armorPercent(net.minecraft.entity.player.PlayerEntity p){int left=0,max=0;for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}){ItemStack a=p.getEquippedStack(slot);if(!a.isEmpty()){if(a.isDamageable()){left+=Math.max(0,a.getMaxDamage()-a.getDamage());max+=a.getMaxDamage();}else{left++;max++;}}}return max==0?0:left*100/max;}
-    private static void playerCard(net.minecraft.client.gui.DrawContext c,MinecraftClient m,net.minecraft.entity.player.PlayerEntity p,int x,int y,int w,String direction){neonCard(c,x,y,w,30);float hp=p.getHealth(),mx=p.getMaxHealth();String h=String.format(java.util.Locale.ROOT,"%.1f/%.1f HP",hp,mx);c.drawTextWithShadow(m.textRenderer,p.getName().getString(),x+9,y+5,HovaConfig.cardTextColor);c.drawTextWithShadow(m.textRenderer,h,x+w-9-m.textRenderer.getWidth(h),y+5,hp<=mx*.3f?0xFFFF7777:0xFF65F58A);int a=armorPercent(p);c.fill(x+9,y+19,x+w-9,y+22,0xFF1A3021);int bw=(w-18)*a/100;if(bw>0)c.fill(x+9,y+19,x+9+bw,y+22,a<25?0xFFFF6666:HovaConfig.cardAccentColor);c.drawText(m.textRenderer,direction,x+9,y+23,0xFF9ED9C0,false);String armor="ARMOR "+a+"%";c.drawText(m.textRenderer,armor,x+w-9-m.textRenderer.getWidth(armor),y+23,HovaConfig.cardAccentColor,false);}
+    private static void playerCard(net.minecraft.client.gui.DrawContext c,MinecraftClient m,net.minecraft.entity.player.PlayerEntity p,int x,int y,int w,String direction){
+        neonCard(c,x,y,w,34);
+        float hp=p.getHealth(),mx=p.getMaxHealth();
+        String h=String.format(java.util.Locale.ROOT,"%.1f/%.1f HP",hp,mx);
+        String name=p.getGameProfile().getName();
+        int nameMax=Math.max(40,w-m.textRenderer.getWidth(h)-28);
+        if(m.textRenderer.getWidth(name)>nameMax)name=m.textRenderer.trimToWidth(name,nameMax);
+        c.drawTextWithShadow(m.textRenderer,name,x+9,y+5,HovaConfig.cardTextColor);
+        c.drawTextWithShadow(m.textRenderer,h,x+w-9-m.textRenderer.getWidth(h),y+5,hp<=mx*.3f?0xFFFF7777:0xFF65F58A);
+        c.drawText(m.textRenderer,direction,x+9,y+20,0xFF9ED9C0,false);
+        String armor="ARMOR "+armorPercent(p)+"%";
+        c.drawText(m.textRenderer,armor,x+w-9-m.textRenderer.getWidth(armor),y+20,HovaConfig.cardAccentColor,false);
+    }
 
     // Every textual HUD feature is rendered as its own compact card. The accent is
     // stable per feature label, so widgets remain visually distinct while values update.
@@ -262,9 +274,9 @@ public final class HovaHud {
             if(showNear&&client.world!=null){
                 java.util.List<net.minecraft.entity.player.PlayerEntity> nearby=new java.util.ArrayList<>();
                 for(var other:client.world.getPlayers())if(other!=client.player&&!other.isSpectator()&&client.player.distanceTo(other)<=64.0f)nearby.add(other);
-                int count=Math.min(5,nearby.size()),cw=286,ch=24+Math.max(1,count)*32,nx=cardX(HovaConfig.nearbyCardX,anchorX(HovaConfig.nearbyCardPosition,cw,screenW),cw,screenW),ny=cardY(HovaConfig.nearbyCardY,anchorY(HovaConfig.nearbyCardPosition,ch,screenH),ch,screenH);
+                int count=Math.min(5,nearby.size()),cw=286,ch=24+Math.max(1,count)*36,nx=cardX(HovaConfig.nearbyCardX,anchorX(HovaConfig.nearbyCardPosition,cw,screenW),cw,screenW),ny=cardY(HovaConfig.nearbyCardY,anchorY(HovaConfig.nearbyCardPosition,ch,screenH),ch,screenH);
                 beginCardScale(drawContext,nx,ny,HovaConfig.nearbyCardScale);neonCard(drawContext,nx,ny,cw,ch);drawContext.drawTextWithShadow(client.textRenderer,"PLAYERS NEARBY",nx+9,ny+7,0xFF65F58A);int ry=ny+20;
-                if(count==0)drawContext.drawText(client.textRenderer,"Nobody within 64 blocks",nx+9,ry+4,0xFF9AB7A1,false);else for(int i=0;i<count;i++){var player=nearby.get(i);playerCard(drawContext,client,player,nx+5,ry,cw-10,playerDirection(client.player,player));ry+=32;}endCardScale(drawContext);
+                if(count==0)drawContext.drawText(client.textRenderer,"Nobody within 64 blocks",nx+9,ry+4,0xFF9AB7A1,false);else for(int i=0;i<count;i++){var player=nearby.get(i);playerCard(drawContext,client,player,nx+5,ry,cw-10,playerDirection(client.player,player));ry+=36;}endCardScale(drawContext);
             }
             if (showKeystrokes || showCompass || showCps) {
                 int rightX = client.getWindow().getScaledWidth() - 92;
@@ -356,14 +368,23 @@ public final class HovaHud {
                 drawWidgetText(drawContext, client, totemLine, tx, 8, 0xFFFFD27A);
             }
             if (showArmorHud) {
-                int aw=220,ah=42,ax=cardX(HovaConfig.armorCardX,anchorX(HovaConfig.armorCardPosition,aw,screenW),aw,screenW),ay=cardY(HovaConfig.armorCardY,anchorY(HovaConfig.armorCardPosition,ah,screenH),ah,screenH);
+                int aw=292,ah=58,ax=cardX(HovaConfig.armorCardX,anchorX(HovaConfig.armorCardPosition,aw,screenW),aw,screenW),ay=cardY(HovaConfig.armorCardY,anchorY(HovaConfig.armorCardPosition,ah,screenH),ah,screenH);
                 beginCardScale(drawContext,ax,ay,HovaConfig.armorCardScale);neonCard(drawContext,ax,ay,aw,ah);
-                int percent=armorPercent(client.player);
-                drawContext.drawTextWithShadow(client.textRenderer,"ARMOR DURABILITY",ax+9,ay+6,HovaConfig.cardAccentColor);
-                drawContext.drawTextWithShadow(client.textRenderer,percent+"%",ax+aw-9-client.textRenderer.getWidth(percent+"%"),ay+6,percent<25?0xFFFF7777:0xFFEAF5EC);
-                drawContext.fill(ax+9,ay+24,ax+aw-9,ay+29,0xFF1A3021);
-                int bw=(aw-18)*percent/100;
-                if(bw>0)drawContext.fill(ax+9,ay+24,ax+9+bw,ay+29,percent<25?0xFFFF6666:HovaConfig.cardAccentColor);endCardScale(drawContext);
+                EquipmentSlot[] slots={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
+                String[] labels={"HELM","CHEST","LEGS","BOOTS"};
+                for(int i=0;i<slots.length;i++){
+                    ItemStack piece=client.player.getEquippedStack(slots[i]);int px=ax+10+i*70;
+                    drawContext.drawTextWithShadow(client.textRenderer,labels[i],px,ay+6,HovaConfig.cardTextColor);
+                    if(!piece.isEmpty()){
+                        drawContext.drawItem(piece,px,ay+19);
+                        int pct=piece.isDamageable()?(piece.getMaxDamage()-piece.getDamage())*100/piece.getMaxDamage():100;
+                        String value=pct+"%";drawContext.drawTextWithShadow(client.textRenderer,value,px+22,ay+25,pct<25?0xFFFF7777:HovaConfig.cardAccentColor);
+                    }else{
+                        drawContext.drawText(client.textRenderer,"—",px+5,ay+27,0xFF718078,false);
+                        drawContext.drawText(client.textRenderer,"0%",px+22,ay+27,0xFF718078,false);
+                    }
+                }
+                endCardScale(drawContext);
             }
             if (showTargetHud && client.crosshairTarget instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity target) {
                 int tw=196,th=44,tx=cardX(HovaConfig.targetCardX,anchorX(HovaConfig.targetCardPosition,tw,screenW),tw,screenW),ty=cardY(HovaConfig.targetCardY,anchorY(HovaConfig.targetCardPosition,th,screenH),th,screenH);
