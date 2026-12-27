@@ -49,6 +49,13 @@ const pages = {
       <label class="toggle-row"><span><b>Координаты</b><small>Показывать координаты игрока</small></span><input type="checkbox" data-visual="coordinates"></label>
       <label class="toggle-row"><span><b>Armor HUD</b><small>Прочность надетой брони</small></span><input type="checkbox" data-visual="armorHud"></label>
       <label class="toggle-row"><span><b>Target HUD</b><small>Здоровье существа под прицелом</small></span><input type="checkbox" data-visual="targetHud"></label>
+      <label class="toggle-row"><span><b>Potion HUD</b><small>Активные эффекты и оставшееся время</small></span><input type="checkbox" data-visual="potionHud"></label>
+      <label class="toggle-row"><span><b>Totem Counter</b><small>Количество тотемов в инвентаре</small></span><input type="checkbox" data-visual="totemCounter"></label>
+      <label class="toggle-row"><span><b>Игровые часы</b><small>Время суток в мире Minecraft</small></span><input type="checkbox" data-visual="worldClock"></label>
+      <label class="toggle-row"><span><b>Health HUD</b><small>Текущее здоровье игрока</small></span><input type="checkbox" data-visual="health"></label>
+      <label class="toggle-row"><span><b>Hunger HUD</b><small>Уровень сытости</small></span><input type="checkbox" data-visual="hunger"></label>
+      <label class="toggle-row"><span><b>Speed HUD</b><small>Скорость передвижения в блоках в секунду</small></span><input type="checkbox" data-visual="speed"></label>
+      <label class="toggle-row"><span><b>Direction HUD</b><small>Направление взгляда игрока</small></span><input type="checkbox" data-visual="direction"></label>
       
     </div><p class="hint">Изменения записываются в .minecraft/config/hova-visuals.json. Если Minecraft уже открыт, перезапусти игру, чтобы перечитать настройки.</p>`,
   'Профили игры': () => `
