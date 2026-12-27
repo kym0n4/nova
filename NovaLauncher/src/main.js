@@ -79,10 +79,18 @@ ipcMain.handle('visuals:saveConfig', async (_e,cfg) => {
  for(const file of files){await fsp.mkdir(path.dirname(file),{recursive:true});const temp=file+'.tmp';await fsp.writeFile(temp,JSON.stringify(safe,null,2));await fsp.rm(file,{force:true});await fsp.rename(temp,file);}
  return {saved:true,file:files[0],config:safe};
 });
-ipcMain.handle('visuals:install', async () => {
+ipcMain.handle('visuals:install', async (_e, cfg = {}) => {
+ const gameVersion=String(cfg.gameVersion||'1.21.11');
+ const loader=String(cfg.loader||'fabric');
+ if(gameVersion!=='1.21.11') throw new Error('Пока поддерживается только Minecraft 1.21.11.');
+ if(loader==='optifine'){
+  await shell.openExternal('https://optifine.net/downloads');
+  return {external:true,loader,gameVersion,version:'HD U J9',url:'https://optifine.net/downloads'};
+ }
+ if(loader!=='fabric') throw new Error('Выбери Fabric или OptiFine.');
  const root=mcDir();
- const loader=await resolveModloader('1.21.11','fabric');
- const instance=path.join(root,'instances','NovaLauncher',`1.21.11-fabric-${loader.version}`);
+ const resolved=await resolveModloader(gameVersion,'fabric');
+ const instance=path.join(root,'instances','NovaLauncher',`${gameVersion}-fabric-${resolved.version}`);
  const folders=[path.join(root,'mods'),path.join(instance,'mods')];
  const bundledVisuals=app.isPackaged?path.join(process.resourcesPath,'hova-visuals-1.21.11.jar'):path.join(__dirname,'..','resources','hova-visuals-1.21.11.jar');
  let visualsUrl=null;
@@ -97,7 +105,7 @@ ipcMain.handle('visuals:install', async () => {
   {name:'fabric-api-0.139.5+1.21.11.jar',url:'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.139.5+1.21.11/fabric-api-0.139.5+1.21.11.jar'}
  ];
  for(const folder of folders){await fsp.mkdir(folder,{recursive:true});for(const asset of assets){const dest=path.join(folder,asset.name),temp=dest+'.download';try{if(asset.bundled&&fs.existsSync(asset.bundled))await fsp.copyFile(asset.bundled,temp);else await download(asset.url,temp);const fd=await fsp.open(temp,'r');try{const head=Buffer.alloc(4);await fd.read(head,0,4,0);if(head[0]!==0x50||head[1]!==0x4b)throw new Error('Скачанный файл не похож на JAR: '+asset.name);}finally{await fd.close();}await fsp.rm(dest,{force:true});await fsp.rename(temp,dest);}catch(error){await fsp.rm(temp,{force:true});throw new Error('Не удалось установить '+asset.name+': '+error.message);}}}
- return {installed:true,folder:folders[1],files:assets.map(x=>x.name)};
+ return {installed:true,loader,gameVersion,folder:folders[1],files:assets.map(x=>x.name)};
 });
 ipcMain.handle('app:openMinecraftFolder', async () => {
   const folder = mcDir();
