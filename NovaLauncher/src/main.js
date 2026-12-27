@@ -243,6 +243,35 @@ ipcMain.handle('server:create', async (_e, cfg) => {
   await fsp.writeFile(path.join(folder,'server.properties'),'server-port=25565\r\nmotd=NovaLauncher Server\r\nonline-mode=true\r\n');
   return {folder,jar,label,needsEula:true};
 });
+ipcMain.handle('server:listSaved', async () => {
+  const file=path.join(app.getPath('userData'),'saved-servers.json');
+  try { const data=JSON.parse(await fsp.readFile(file,'utf8')); return Array.isArray(data)?data:[]; }
+  catch { return []; }
+});
+ipcMain.handle('server:saveEntry', async (_e, entry={}) => {
+  const name=String(entry.name||'').trim().slice(0,32);
+  const address=String(entry.address||'').trim().toLowerCase();
+  const port=Number(entry.port||25565);
+  if(!name) throw new Error('Укажи название сервера.');
+  if(!/^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))*$/.test(address) && !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(address))
+    throw new Error('Введи корректный IP или домен, например nova.mc.');
+  if(!Number.isInteger(port)||port<1||port>65535) throw new Error('Порт должен быть от 1 до 65535.');
+  const file=path.join(app.getPath('userData'),'saved-servers.json');
+  let list=[];try{list=JSON.parse(await fsp.readFile(file,'utf8'));if(!Array.isArray(list))list=[];}catch{}
+  const id=String(entry.id||'').slice(0,64)||require('node:crypto').randomUUID();
+  const record={id,name,address,port};
+  const index=list.findIndex(x=>x.id===id);
+  if(index>=0)list[index]=record;else list.push(record);
+  await fsp.writeFile(file,JSON.stringify(list,null,2),'utf8');
+  return list;
+});
+ipcMain.handle('server:removeEntry', async (_e, id) => {
+  const file=path.join(app.getPath('userData'),'saved-servers.json');
+  let list=[];try{list=JSON.parse(await fsp.readFile(file,'utf8'));if(!Array.isArray(list))list=[];}catch{}
+  list=list.filter(x=>x.id!==String(id));
+  await fsp.writeFile(file,JSON.stringify(list,null,2),'utf8');
+  return list;
+});
 ipcMain.handle('server:acceptEula', async (_e, folder) => {
   const resolved=path.resolve(folder);
   const allowed=path.resolve(path.join(app.getPath('userData'),'servers'));
