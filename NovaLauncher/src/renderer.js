@@ -338,10 +338,11 @@ async function applyVisualMode(mode){
 }
 const HUD_LAYOUT_META={
  status:{x:'statusCardX',y:'statusCardY',scale:'statusCardScale',defaultX:8,defaultY:8,w:286,h:34},
- nearby:{x:'nearbyCardX',y:'nearbyCardY',scale:'nearbyCardScale',defaultX:8,defaultY:348,w:286,h:132},
+ nearby:{x:'nearbyCardX',y:'nearbyCardY',scale:'nearbyCardScale',defaultX:8,defaultY:320,w:286,h:204},
  target:{x:'targetCardX',y:'targetCardY',scale:'targetCardScale',defaultX:382,defaultY:448,w:196,h:44},
  armor:{x:'armorCardX',y:'armorCardY',scale:'armorCardScale',defaultX:732,defaultY:490,w:292,h:58},
- cps:{x:'cpsCardX',y:'cpsCardY',scale:'cpsCardScale',defaultX:760,defaultY:410,w:118,h:24},\n keys:{x:'keysCardX',y:'keysCardY',scale:'keysCardScale',defaultX:850,defaultY:28,w:92,h:70}
+ cps:{x:'cpsCardX',y:'cpsCardY',scale:'cpsCardScale',defaultX:760,defaultY:410,w:118,h:24},
+ keys:{x:'keysCardX',y:'keysCardY',scale:'keysCardScale',defaultX:850,defaultY:28,w:92,h:70}
 };
 let hudLayoutPositions={};
 let hudLayoutSelected='status';
