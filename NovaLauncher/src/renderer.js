@@ -271,31 +271,31 @@ window.nova.onServerState(async state=>{
 const VISUAL_GROUPS=[
  ['Производительность',[['fpsBoost','FPS Boost — экономный режим HUD (меньше сканирования мира)']]],
  ['Анимации интерфейса',[['animateInventory','Плавное открытие инвентаря'],['animateContainers','Плавное открытие сундуков и контейнеров'],['animateClickGui','Анимация меню Hova по F6']]],
- ['Основной HUD',[['showFps','FPS'],['showPing','Пинг'],['showCoordinates','Координаты'],['showArmorHud','Броня HUD'],['showTargetHud','Цель HUD'],['showPotionHud','Эффекты HUD'],['showTotemCounter','Счётчик тотемов'],['showWorldClock','Часы мира'],['showHealth','Здоровье'],['showHunger','Голод'],['showSpeed','Скорость'],['showDirection','Направление'],['showNear','Игроки рядом'],['showBiome','Биом'],['showDimension','Измерение'],['showExperience','Опыт и уровень'],['showHeldItem','Предмет в руке'],['showKeystrokes','Клавиши'],['showCompass','Компас'],['showCps','CPS']]],
+ ['Основной HUD',[['showFps','FPS'],['showPing','Пинг'],['showCoordinates','Координаты'],['showArmorHud','Броня HUD'],['showTargetHud','Цель HUD'],['showPotionHud','Эффекты HUD'],['showTotemCounter','Счётчик тотемов'],['showWorldClock','Часы мира'],['showHealth','Здоровье'],['showHunger','Голод'],['showSpeed','Скорость'],['showNear','Игроки рядом'],['showBiome','Биом'],['showDimension','Измерение'],['showExperience','Опыт и уровень'],['showHeldItem','Предмет в руке'],['showKeystrokes','Клавиши'],['showCompass','Компас'],['showCps','CPS']]],
  ['Информация о мире',[['showYawPitch','Yaw / Pitch'],['showChunkCoords','Координаты чанка'],['showDayCount','День мира'],['showMoonPhase','Фаза луны'],['showWeather','Погода'],['showLightLevel','Уровень освещения'],['showSkyLight','Небесный свет'],['showBlockLight','Свет блока'],['showTargetBlock','Блок под прицелом'],['showTargetDistance','Дистанция до цели'],['showBlockBelow','Блок под ногами'],['showBiomeTemp','Температура биома']]],
  ['Инвентарь и окружение',[['showOffhand','Вторая рука'],['showHotbarSlot','Слот хотбара'],['showEmptySlots','Пустые слоты'],['showArmorAverage','Средняя прочность брони'],['showEffectCount','Количество эффектов'],['showNearbyEntities','Сущности рядом'],['showNearbyMobs','Мобы рядом'],['showDroppedItems','Выпавшие предметы']]],
  ['Мини-индикаторы предметов',[['showMiniSword','Меч'],['showMiniShield','Щит'],['showMiniBow','Лук'],['showMiniCrossbow','Арбалет'],['showMiniTrident','Трезубец'],['showMiniTotem','Тотем'],['showMiniPotion','Зелье'],['showMiniGoldenApple','Золотое яблоко'],['showMiniPearl','Эндер-жемчуг'],['showMiniClock','Часы'],['showMiniCompass','Компас'],['showMiniElytra','Элитры'],['showFlightStatus','Статус полёта'],['showHeldDurabilityBar','Прочность предмета'],['showArmorDurabilityBars','Прочность брони'],['showEnchantMarker','Метка зачарования'],['showHotbarItemName','Название предмета'],['showEffectIcons','Метки эффектов'],['showUseProgress','Прогресс использования'],['showOffhandIcon','Иконка второй руки']]]
 ];
 const VISUAL_MODES=[
- {name:'Ranked PvP',category:'PvP',icon:'⚔',desc:'Чистый соревновательный HUD',on:['showFps','showPing','showArmorHud','showTargetHud','showPotionHud','showTotemCounter','showHealth','showHunger','showKeystrokes','showCps','showDirection','showHeldDurabilityBar','showArmorDurabilityBars','showUseProgress']},
+ {name:'Ranked PvP',category:'PvP',icon:'⚔',desc:'Чистый соревновательный HUD',on:['showFps','showPing','showArmorHud','showTargetHud','showPotionHud','showTotemCounter','showHealth','showHunger','showKeystrokes','showCps','showHeldDurabilityBar','showArmorDurabilityBars','showUseProgress']},
  {name:'Crystal PvP',category:'PvP',icon:'◇',desc:'Всё важное для быстрых файтов',on:['showFps','showPing','showArmorHud','showTargetHud','showTotemCounter','showHealth','showHunger','showCps','showKeystrokes','showHeldItem','showOffhand','showMiniTotem','showMiniGoldenApple','showMiniPearl','showArmorDurabilityBars']},
  {name:'Sword PvP',category:'PvP',icon:'⚔',desc:'Минимум отвлечений в дуэли',on:['showFps','showPing','showHealth','showHunger','showArmorHud','showTargetHud','showKeystrokes','showCps','showHeldDurabilityBar','showHotbarItemName']},
- {name:'UHC',category:'PvP',icon:'♥',desc:'Здоровье, броня и ресурсы',on:['showFps','showPing','showHealth','showHunger','showArmorHud','showCoordinates','showDirection','showTargetHud','showPotionHud','showTotemCounter','showKeystrokes']},
- {name:'Practice',category:'PvP',icon:'◎',desc:'Тренировка механик и кликов',on:['showFps','showPing','showCps','showKeystrokes','showYawPitch','showDirection','showTargetHud','showHealth']},
+ {name:'UHC',category:'PvP',icon:'♥',desc:'Здоровье, броня и ресурсы',on:['showFps','showPing','showHealth','showHunger','showArmorHud','showCoordinates','showTargetHud','showPotionHud','showTotemCounter','showKeystrokes']},
+ {name:'Practice',category:'PvP',icon:'◎',desc:'Тренировка механик и кликов',on:['showFps','showPing','showCps','showKeystrokes','showYawPitch','showTargetHud','showHealth']},
  {name:'Survival+',category:'Выживание',icon:'♧',desc:'Сбалансированный интерфейс на каждый день',on:['showFps','showPing','showCoordinates','showArmorHud','showPotionHud','showHealth','showHunger','showExperience','showCompass','showWorldClock','showBiome','showDimension']},
  {name:'Hardcore',category:'Выживание',icon:'♥',desc:'Выживание с контролем каждого ресурса',on:['showHealth','showHunger','showArmorHud','showPotionHud','showCoordinates','showLightLevel','showBlockBelow','showBiome','showWeather','showDayCount','showTotemCounter']},
- {name:'Builder',category:'Строительство',icon:'▦',desc:'Координаты, чанки и освещение',on:['showCoordinates','showChunkCoords','showDirection','showBiome','showDimension','showLightLevel','showSkyLight','showBlockLight','showBlockBelow','showCompass']},
+ {name:'Builder',category:'Строительство',icon:'▦',desc:'Координаты, чанки и освещение',on:['showCoordinates','showChunkCoords','showBiome','showDimension','showLightLevel','showSkyLight','showBlockLight','showBlockBelow','showCompass']},
  {name:'Redstone Lab',category:'Строительство',icon:'⌁',desc:'Техническая информация и точность',on:['showCoordinates','showChunkCoords','showYawPitch','showLightLevel','showSkyLight','showBlockLight','showTargetBlock','showTargetDistance','showBlockBelow','showFps']},
- {name:'Explorer',category:'Исследование',icon:'⌖',desc:'Навигация по новым территориям',on:['showCoordinates','showDirection','showCompass','showBiome','showBiomeTemp','showDimension','showWeather','showWorldClock','showDayCount','showMoonPhase','showTargetDistance']},
+ {name:'Explorer',category:'Исследование',icon:'⌖',desc:'Навигация по новым территориям',on:['showCoordinates','showCompass','showBiome','showBiomeTemp','showDimension','showWeather','showWorldClock','showDayCount','showMoonPhase','showTargetDistance']},
  {name:'Cave Finder',category:'Исследование',icon:'◈',desc:'Свет, глубина и блок под прицелом',on:['showCoordinates','showChunkCoords','showLightLevel','showSkyLight','showBlockLight','showTargetBlock','showTargetDistance','showBlockBelow','showFps']},
- {name:'Nether Run',category:'Исследование',icon:'♨',desc:'Ориентиры и контроль маршрута',on:['showCoordinates','showDirection','showCompass','showBiome','showDimension','showHealth','showArmorHud','showWorldClock','showTargetDistance']},
- {name:'End Explorer',category:'Исследование',icon:'✧',desc:'Полет, элитры и ориентирование',on:['showCoordinates','showDirection','showCompass','showDimension','showHealth','showArmorHud','showFlightStatus','showMiniElytra','showTargetDistance']},
+ {name:'Nether Run',category:'Исследование',icon:'♨',desc:'Ориентиры и контроль маршрута',on:['showCoordinates','showCompass','showBiome','showDimension','showHealth','showArmorHud','showWorldClock','showTargetDistance']},
+ {name:'End Explorer',category:'Исследование',icon:'✧',desc:'Полет, элитры и ориентирование',on:['showCoordinates','showCompass','showDimension','showHealth','showArmorHud','showFlightStatus','showMiniElytra','showTargetDistance']},
  {name:'Farmer',category:'Выживание',icon:'♣',desc:'Удобный спокойный HUD для фермы',on:['showHealth','showHunger','showExperience','showWorldClock','showDayCount','showWeather','showBiome','showNearbyMobs','showDroppedItems']},
  {name:'Mob Hunter',category:'Выживание',icon:'☠',desc:'Мобы, эффекты и боевой статус',on:['showHealth','showHunger','showArmorHud','showPotionHud','showEffectCount','showEffectIcons','showNearbyMobs','showNearbyEntities','showTargetHud','showTotemCounter']},
  {name:'Minimal',category:'Производительность',icon:'—',desc:'Только самое необходимое на экране',on:['showFps','showPing','showCoordinates','animateInventory','animateContainers']},
  {name:'FPS Boost',category:'Производительность',icon:'↗',desc:'Лёгкий интерфейс и меньше лишнего HUD',on:['fpsBoost','showFps','showPing']},
  {name:'Cinematic',category:'Производительность',icon:'▣',desc:'Чистый экран для скриншотов и видео',on:['animateInventory','animateContainers','animateClickGui']},
- {name:'Streamer',category:'Строительство',icon:'◉',desc:'Информативный, но аккуратный HUD',on:['showFps','showPing','showCoordinates','showKeystrokes','showCps','showHealth','showArmorHud','showPotionHud','showBiome','showDirection','showWorldClock']},
+ {name:'Streamer',category:'Строительство',icon:'◉',desc:'Информативный, но аккуратный HUD',on:['showFps','showPing','showCoordinates','showKeystrokes','showCps','showHealth','showArmorHud','showPotionHud','showBiome','showWorldClock']},
  {name:'Full Info',category:'Исследование',icon:'✦',desc:'Максимум доступной информации',on:VISUAL_GROUPS.flatMap(g=>g[1].map(x=>x[0]))}
 ];
 let visualsLoaded=false,activeModeFilter='Все';
@@ -337,12 +337,12 @@ async function applyVisualMode(mode){
  }catch(e){msg('visualsProfileMessage','Не удалось применить режим: '+e.message)}
 }
 const HUD_LAYOUT_META={
- status:{x:'statusCardX',y:'statusCardY',scale:'statusCardScale',defaultX:8,defaultY:8,w:286,h:34},
- nearby:{x:'nearbyCardX',y:'nearbyCardY',scale:'nearbyCardScale',defaultX:8,defaultY:320,w:286,h:204},
- target:{x:'targetCardX',y:'targetCardY',scale:'targetCardScale',defaultX:382,defaultY:448,w:196,h:44},
- armor:{x:'armorCardX',y:'armorCardY',scale:'armorCardScale',defaultX:732,defaultY:490,w:292,h:58},
- cps:{x:'cpsCardX',y:'cpsCardY',scale:'cpsCardScale',defaultX:760,defaultY:410,w:118,h:24},
- keys:{x:'keysCardX',y:'keysCardY',scale:'keysCardScale',defaultX:850,defaultY:28,w:92,h:88}
+ status:{x:'statusCardX',y:'statusCardY',scale:'statusCardScale',defaultX:16,defaultY:16,w:572,h:68},
+ nearby:{x:'nearbyCardX',y:'nearbyCardY',scale:'nearbyCardScale',defaultX:16,defaultY:640,w:572,h:408},
+ target:{x:'targetCardX',y:'targetCardY',scale:'targetCardScale',defaultX:764,defaultY:896,w:392,h:88},
+ armor:{x:'armorCardX',y:'armorCardY',scale:'armorCardScale',defaultX:1464,defaultY:980,w:584,h:116},
+ cps:{x:'cpsCardX',y:'cpsCardY',scale:'cpsCardScale',defaultX:1520,defaultY:820,w:236,h:48},
+ keys:{x:'keysCardX',y:'keysCardY',scale:'keysCardScale',defaultX:1700,defaultY:56,w:184,h:176}
 };
 let hudLayoutPositions={};
 let hudLayoutSelected='status';
@@ -350,7 +350,7 @@ function clampHudLayout(v,max){return Math.max(0,Math.min(max,Number.isFinite(Nu
 function applyHudAppearancePreview(){
  const stage=$('hudLayoutStage');if(!stage)return;
  const hex=id=>$(id)?.value||'#050907';
- const alpha=Math.max(0,Math.min(255,Number($('cardBackgroundAlpha')?.value??240)))/255;
+ const transparency=Math.max(0,Math.min(255,Number($('cardBackgroundAlpha')?.value??15)));\n const alpha=(255-transparency)/255;
  const bg=hex('cardBackgroundColor'),border=hex('cardBorderColor'),text=hex('cardTextColor'),accent=hex('cardAccentColor');
  const rgb=bg.slice(1);
  const bgRgba='rgba('+parseInt(rgb.slice(0,2),16)+','+parseInt(rgb.slice(2,4),16)+','+parseInt(rgb.slice(4,6),16)+','+alpha+')';
@@ -385,7 +385,7 @@ function paintHudLayout(){
  applyHudAppearancePreview();
  for(const [key,pos] of Object.entries(hudLayoutPositions)){
   const el=stage.querySelector('[data-layout-card="'+key+'"]');if(!el)continue;
-  el.style.left=(pos.x/960*100)+'%';el.style.top=(pos.y/540*100)+'%';el.style.transform='scale('+(pos.scale||1)+')';el.style.transformOrigin='top left';
+  el.style.left=(pos.x/1920*100)+'%';el.style.top=(pos.y/1080*100)+'%';el.style.transform='scale('+(pos.scale||1)+')';el.style.transformOrigin='top left';
   el.classList.toggle('selected',key===hudLayoutSelected);
  }
  const pos=hudLayoutPositions[hudLayoutSelected]||{x:0,y:0};
@@ -401,13 +401,13 @@ function chooseHudLayout(key){if(!HUD_LAYOUT_META[key])return;hudLayoutSelected=
 function loadHudLayout(cfg){
  hudLayoutPositions={};
  for(const [key,meta] of Object.entries(HUD_LAYOUT_META)){
-  hudLayoutPositions[key]={x:clampHudLayout(Number.isInteger(cfg[meta.x])&&cfg[meta.x]>=0?cfg[meta.x]:meta.defaultX,960),y:clampHudLayout(Number.isInteger(cfg[meta.y])&&cfg[meta.y]>=0?cfg[meta.y]:meta.defaultY,540),scale:Math.max(.2,Math.min(2,Number.isFinite(Number(cfg[meta.scale]))?Number(cfg[meta.scale]):1))};
+  hudLayoutPositions[key]={x:clampHudLayout(Number.isInteger(cfg[meta.x])&&cfg[meta.x]>=0?cfg[meta.x]:meta.defaultX,1920),y:clampHudLayout(Number.isInteger(cfg[meta.y])&&cfg[meta.y]>=0?cfg[meta.y]:meta.defaultY,1080),scale:Math.max(.2,Math.min(2,Number.isFinite(Number(cfg[meta.scale]))?Number(cfg[meta.scale]):1))};
  }
  hudLayoutSelected='status';paintHudLayout();
 }
 function updateHudLayoutAxis(axis,value){
  const pos=hudLayoutPositions[hudLayoutSelected];if(!pos)return;
- pos[axis]=clampHudLayout(value,axis==='x'?960:540);paintHudLayout();
+ pos[axis]=clampHudLayout(value,axis==='x'?1920:1080);paintHudLayout();
 }
 function updateHudLayoutScale(value){const pos=hudLayoutPositions[hudLayoutSelected];if(!pos)return;pos.scale=Math.max(.2,Math.min(2,Number(value)/100));paintHudLayout();}
 function saveHudLayout(cfg){
@@ -428,12 +428,12 @@ document.querySelectorAll('[data-layout-card]').forEach(card=>{
  card.addEventListener('pointerdown',e=>{
   e.preventDefault();const key=card.dataset.layoutCard;chooseHudLayout(key);
   const stage=$('hudLayoutStage'),rect=stage.getBoundingClientRect(),start=hudLayoutPositions[key];
-  const offsetX=e.clientX-(rect.left+start.x/960*rect.width),offsetY=e.clientY-(rect.top+start.y/540*rect.height);
+  const offsetX=e.clientX-(rect.left+start.x/1920*rect.width),offsetY=e.clientY-(rect.top+start.y/1080*rect.height);
   card.setPointerCapture(e.pointerId);
   const move=ev=>{
    const pos=hudLayoutPositions[key];
-   pos.x=clampHudLayout((ev.clientX-rect.left-offsetX)/rect.width*960,960);
-   pos.y=clampHudLayout((ev.clientY-rect.top-offsetY)/rect.height*540,540);
+   pos.x=clampHudLayout((ev.clientX-rect.left-offsetX)/rect.width*1920,1920);
+   pos.y=clampHudLayout((ev.clientY-rect.top-offsetY)/rect.height*1080,1080);
    paintHudLayout();
   };
   const end=()=>{card.removeEventListener('pointermove',move);card.removeEventListener('pointerup',end);card.removeEventListener('pointercancel',end);};
@@ -449,7 +449,7 @@ async function loadVisuals(){
   $('cardBorderColor').value=toHex(cfg.cardBorderColor??0xFF20F05A);
   $('cardTextColor').value=toHex(cfg.cardTextColor??0xFFEAF5EC);
   $('cardAccentColor').value=toHex(cfg.cardAccentColor??0xFF65F58A);
-  $('cardBackgroundAlpha').value=Number.isInteger(cfg.cardBackgroundAlpha)?cfg.cardBackgroundAlpha:240;
+  $('cardBackgroundAlpha').value=255-(Number.isInteger(cfg.cardBackgroundAlpha)?cfg.cardBackgroundAlpha:240);
   $('cardAlphaValue').textContent=Math.round(Number($('cardBackgroundAlpha').value)/255*100)+'%';target.innerHTML='';updateVisualsMasterControl(cfg.visualsEnabled!==false);$('visualMenuKey').value=String(Number.isInteger(cfg.openMenuKey)?cfg.openMenuKey:295);$('fpsStyle').value=String(Number.isInteger(cfg.fpsStyle)?cfg.fpsStyle:1);$('fpsShowLabel').checked=cfg.fpsShowLabel!==false;$('fpsShowIcon').checked=cfg.fpsShowIcon!==false;$('visualLocalTime').value=String(!!cfg.localNight);$('visualTimeKey').value=String(Number.isInteger(cfg.timeToggleKey)?cfg.timeToggleKey:298);$('visualTimeEnabled').checked=!!cfg.timeOverrideEnabled;$('visualTimeWidget').checked=cfg.showTimeWidget!==false;
   VISUAL_GROUPS.forEach(([group,items])=>{
    const heading=document.createElement('div');heading.className='visual-group';heading.textContent=group;target.appendChild(heading);
@@ -483,7 +483,7 @@ $('saveVisuals').onclick=async()=>{
  try{
   const cfg=await window.nova.getVisualsConfig();cfg.visualsEnabled=$('toggleVisuals').dataset.enabled!=='false';document.querySelectorAll('[data-visual-key]').forEach(input=>cfg[input.dataset.visualKey]=input.checked);cfg.openMenuKey=Number($('visualMenuKey').value);cfg.fpsStyle=Number($('fpsStyle').value);cfg.fpsShowLabel=$('fpsShowLabel').checked;cfg.fpsShowIcon=$('fpsShowIcon').checked;cfg.localNight=$('visualLocalTime').value==='true';cfg.timeToggleKey=Number($('visualTimeKey').value);cfg.timeOverrideEnabled=$('visualTimeEnabled').checked;cfg.showTimeWidget=$('visualTimeWidget').checked;
   const parseColor=id=>parseInt($ (id).value.slice(1),16) | 0xFF000000;
-  cfg.cardBackgroundColor=parseColor('cardBackgroundColor');cfg.cardBorderColor=parseColor('cardBorderColor');cfg.cardTextColor=parseColor('cardTextColor');cfg.cardAccentColor=parseColor('cardAccentColor');cfg.cardBackgroundAlpha=Number($('cardBackgroundAlpha').value);cfg.hudFont=Number($('hudFont').value);
+  cfg.cardBackgroundColor=parseColor('cardBackgroundColor');cfg.cardBorderColor=parseColor('cardBorderColor');cfg.cardTextColor=parseColor('cardTextColor');cfg.cardAccentColor=parseColor('cardAccentColor');cfg.cardBackgroundAlpha=255-Number($('cardBackgroundAlpha').value);cfg.hudFont=Number($('hudFont').value);
   saveHudLayout(cfg);
   const result=await window.nova.saveVisualsConfig(cfg);msg('visualsMessage','Настройки сохранены: '+result.file);msg('visualsProfileMessage','Твои настройки HUD сохранены.');
  }catch(e){msg('visualsMessage','Ошибка сохранения: '+e.message)}
