@@ -192,6 +192,7 @@ neonCard(context, x, y - 2, width, 13);
     @SuppressWarnings("deprecation")
     public static void register() {
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
+            HovaConfig.reloadIfChanged();
             MinecraftClient client = MinecraftClient.getInstance();
             if (!HovaConfig.visualsEnabled || client.player == null || client.options.hudHidden) return;
             int screenW=client.getWindow().getScaledWidth(),screenH=client.getWindow().getScaledHeight();
