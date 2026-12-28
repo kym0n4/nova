@@ -333,3 +333,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .visual-config-trigger:hover{border-color:#76df91;background:#14251a}
 #hudLayoutStage .hud-layout-card{border-radius:5px;box-shadow:0 3px 9px #0005}
 #hudLayoutStage .hud-layout-card.selected{outline:2px solid var(--preview-accent,#65f58a);outline-offset:1px}
+
+#hudLayoutStage .hud-feature-preview{
+ position:absolute;box-sizing:border-box;overflow:hidden;white-space:nowrap;padding:1px 4px;
+ border:1px solid var(--preview-border,#20f05a);border-left:2px solid var(--preview-accent,#65f58a);
+ border-radius:3px;background:var(--preview-bg-rgba,rgba(5,9,7,.94));color:var(--preview-text,#eaf5ec);
+ font-weight:700;line-height:1.1;pointer-events:none;animation:nova-card-in .18s ease both;
+}
