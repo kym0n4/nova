@@ -4,7 +4,8 @@
   "package": "team.lineteam.hova.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "ScreenAnimationMixin"
+    "ScreenAnimationMixin",
+    "HideVanillaStatusEffectsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
