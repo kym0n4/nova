@@ -1,5 +1,7 @@
 package team.lineteam.hova.mixin;
 
+import team.lineteam.hova.HovaHud;
+
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.render.RenderTickCounter;
