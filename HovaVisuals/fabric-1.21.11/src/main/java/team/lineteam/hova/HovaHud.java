@@ -126,6 +126,11 @@ public final class HovaHud {
 
     // Every textual HUD feature is rendered as its own compact card. The accent is
     // stable per feature label, so widgets remain visually distinct while values update.
+    private static net.minecraft.text.Text hudText(String value) {
+        String font = HovaConfig.hudFont == 1 ? "uniform" : "default";
+        return net.minecraft.text.Text.literal(value).setStyle(net.minecraft.text.Style.EMPTY.withFont(net.minecraft.util.Identifier.of("minecraft", font)));
+    }
+
     private static void drawWidgetText(net.minecraft.client.gui.DrawContext context, MinecraftClient client,
                                        String text, int x, int y, int textColor) {
         String key = text == null ? "HUD" : text.replaceAll("[0-9].*$", "").trim();
@@ -137,7 +142,7 @@ public final class HovaHud {
         context.fill(x, y - 2, x + width, y + 11, cardBg());
         context.fill(x, y - 2, x + 2, y + 11, accent);
         context.fill(x + 2, y - 2, x + width, y - 1, (HovaConfig.cardBorderColor & 0x55FFFFFF) | 0x55000000);
-        context.drawTextWithShadow(client.textRenderer, text, x + 6, y, textColor);
+        context.drawTextWithShadow(client.textRenderer, hudText(text), x + 6, y, textColor);
     }
 
     private static void drawItemWidget(net.minecraft.client.gui.DrawContext context, ItemStack stack, int x, int y) {
@@ -158,7 +163,7 @@ public final class HovaHud {
         int color = down ? HovaConfig.cardAccentColor : HovaConfig.cardTextColor;
         int width = Math.max(20, client.textRenderer.getWidth(label) + 8);
         context.fill(x, y, x + width, y + 17, cardBg());
-        context.drawCenteredTextWithShadow(client.textRenderer, label, x + width / 2, y + 4, color);
+        context.drawCenteredTextWithShadow(client.textRenderer, hudText(label), x + width / 2, y + 4, color);
     }
 
     private static void drawFpsWidget(net.minecraft.client.gui.DrawContext context, MinecraftClient client, int x, int y) {
@@ -390,9 +395,9 @@ public final class HovaHud {
                 int tw=196,th=44,tx=cardX(HovaConfig.targetCardX,anchorX(HovaConfig.targetCardPosition,tw,screenW),tw,screenW),ty=cardY(HovaConfig.targetCardY,anchorY(HovaConfig.targetCardPosition,th,screenH),th,screenH);
                 beginCardScale(drawContext,tx,ty,HovaConfig.targetCardScale);neonCard(drawContext,tx,ty,tw,th);
                 float hp=target.getHealth(),mx=target.getMaxHealth();
-                drawContext.drawTextWithShadow(client.textRenderer,target.getName().getString(),tx+9,ty+6,HovaConfig.cardTextColor);
+                drawContext.drawTextWithShadow(client.textRenderer,hudText(target.getName().getString()),tx+9,ty+6,HovaConfig.cardTextColor);
                 String hpText=String.format(java.util.Locale.ROOT,"%.1f/%.1f HP",hp,mx);
-                drawContext.drawTextWithShadow(client.textRenderer,hpText,tx+tw-9-client.textRenderer.getWidth(hpText),ty+6,hp<=mx*.3f?0xFFFF7777:HovaConfig.cardAccentColor);
+                drawContext.drawTextWithShadow(client.textRenderer,hudText(hpText),tx+tw-9-client.textRenderer.getWidth(hpText),ty+6,hp<=mx*.3f?0xFFFF7777:HovaConfig.cardAccentColor);
                 drawContext.fill(tx+9,ty+24,tx+tw-9,ty+29,HovaConfig.cardBorderColor);
                 int hpw=(tw-18)*(int)Math.max(0,Math.min(100,hp/mx*100))/100;
                 if(hpw>0)drawContext.fill(tx+9,ty+24,tx+9+hpw,ty+29,hp<=mx*.3f?0xFFFF6666:HovaConfig.cardAccentColor);
