@@ -8,9 +8,9 @@ import net.minecraft.text.Text;
 /** In-game drag editor. Disabled HUD elements are intentionally omitted. */
 public final class HovaHudEditorScreen extends Screen {
     private int selected=-1, dragX, dragY;
-    private final int[] widths={286,286,196,286,92,92};
-    private final int[] heights={34,184,44,48,70,88};
-    private final String[] labels={"FPS / PING / XYZ","PLAYERS NEARBY","TARGET / HP","ARMOR","CPS","KEYSTROKES"};
+    private final int[] widths={286,286,196,286,92,92,110,220,82,100};
+    private final int[] heights={34,184,44,48,70,88,84,150,60,24};
+    private final String[] labels={"FPS / PING / XYZ","PLAYERS NEARBY","TARGET / HP","ARMOR","CPS","KEYSTROKES","EFFECTS","EXTRA HUD","ARMOR BARS","ITEM DURABILITY"};
     public HovaHudEditorScreen(){super(Text.literal("Nova HUD Editor"));}
     private boolean enabled(int i){return switch(i){
         case 0 -> HovaHud.showFps || HovaHud.showPing || HovaHud.showCoordinates;
@@ -19,6 +19,10 @@ public final class HovaHudEditorScreen extends Screen {
         case 3 -> HovaHud.showArmorHud;
         case 4 -> HovaHud.showCps;
         case 5 -> HovaHud.showKeystrokes || HovaHud.showCompass;
+        case 6 -> HovaHud.showEffectIcons || HovaHud.showPotionHud;
+        case 7 -> HovaHud.showYawPitch || HovaHud.showChunkCoords || HovaHud.showDayCount || HovaHud.showMoonPhase || HovaHud.showWeather || HovaHud.showLightLevel || HovaHud.showSkyLight || HovaHud.showBlockLight || HovaHud.showTargetBlock || HovaHud.showTargetDistance || HovaHud.showOffhand || HovaHud.showHotbarSlot || HovaHud.showEmptySlots || HovaHud.showArmorAverage || HovaHud.showEffectCount || HovaHud.showNearbyEntities || HovaHud.showNearbyMobs || HovaHud.showDroppedItems || HovaHud.showBiomeTemp || HovaHud.showBlockBelow;
+        case 8 -> HovaHud.showArmorDurabilityBars;
+        case 9 -> HovaHud.showHeldDurabilityBar;
         default -> false;
     };}
     private int getX(int i){int v=switch(i){
@@ -35,7 +39,7 @@ public final class HovaHudEditorScreen extends Screen {
         case 2->{HovaConfig.targetCardX=fx;HovaConfig.targetCardY=fy;}
         case 3->{HovaConfig.armorCardX=fx;HovaConfig.armorCardY=fy;}
         case 4->{HovaConfig.cpsCardX=fx;HovaConfig.cpsCardY=fy;}
-        case 5->{HovaConfig.keysCardX=fx;HovaConfig.keysCardY=fy;}
+        case 5->{HovaConfig.keysCardX=fx;HovaConfig.keysCardY=fy;}case 6->{HovaConfig.effectCardX=fx;HovaConfig.effectCardY=fy;}case 7->{HovaConfig.extrasCardX=fx;HovaConfig.extrasCardY=fy;}case 8->{HovaConfig.armorBarsCardX=fx;HovaConfig.armorBarsCardY=fy;}case 9->{HovaConfig.itemDurabilityCardX=fx;HovaConfig.itemDurabilityCardY=fy;}
     }}
     @Override public void render(DrawContext c,int mx,int my,float delta){
         renderBackground(c,mx,my,delta);c.fill(0,0,width,height,0x99000000);
@@ -45,6 +49,10 @@ public final class HovaHudEditorScreen extends Screen {
             c.fill(x,y,x+w,y+h,0xEE07110B);c.fill(x,y,x+w,y+2,0xFF31F45B);c.fill(x,y+h-2,x+w,y+h,0xFF31F45B);
             c.fill(x,y,x+2,y+h,0xFF31F45B);c.fill(x+w-2,y,x+w,y+h,0xFF31F45B);
             c.drawTextWithShadow(textRenderer,labels[i],x+9,y+8,0xFF8BFFA1);c.drawTextWithShadow(textRenderer,"DRAG",x+w-38,y+8,0xFFB7C9BC);
+            if(i==6)c.drawTextWithShadow(textRenderer,"Speed / Strength / Fire Res.",x+9,y+29,0xFFEAF5EC);
+            if(i==7)c.drawTextWithShadow(textRenderer,"Дополнительные включённые HUD",x+9,y+29,0xFFEAF5EC);
+            if(i==8)c.drawTextWithShadow(textRenderer,"HEAD  CHEST  LEGS  FEET",x+9,y+29,0xFFEAF5EC);
+            if(i==9)c.drawTextWithShadow(textRenderer,"ITEM DURABILITY",x+9,y+29,0xFFEAF5EC);
             if(i==1)for(int n=0;n<3;n++){int yy=y+28+n*42;c.fill(x+7,yy,x+w-7,yy+36,0xFF101D15);c.drawText(textRenderer,"Player_"+(n+1)+"     20 HP     ARMOR 80%",x+14,yy+12,0xFFEAF5EC,false);}
         }
         super.render(c,mx,my,delta);
