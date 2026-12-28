@@ -62,7 +62,7 @@ function saveNick(){
 function navigate(page){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
- if(page==='mods')loadFiles('mods');if(page==='visuals')loadVisuals();if(page==='packs')loadFiles('resourcepacks');if(page==='folder')loadMinecraftFolder();
+ if(page==='mods')loadFiles('mods');if(page==='visuals')loadVisuals();if(page==='packs')loadFiles('resourcepacks');if(page==='folder')loadMinecraftFolder();if(page==='servers')loadPaperServers();
 }
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('saveNick').onclick=saveNick;$('saveSettingsNick').onclick=()=>{$('nickname').value=$('settingsNick').value;saveNick()};
@@ -220,7 +220,7 @@ $('createServer').onclick=async()=>{
  const button=$('createServer');button.disabled=true;msg('serverMessage','Проверяем параметры и загружаем серверный файл…');
  try{
   const result=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value,port:25565});
-  createdServer=result;$('serverFolder').textContent=result.folder;$('eula').checked=!result.needsEula;
+  createdServer=result;$('serverFolder').textContent=result.folder;if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
   $('startServer').disabled=result.needsEula;
   msg('serverMessage',result.label+' подготовлен. '+(result.needsEula?'Прими EULA, чтобы запустить сервер.':'EULA уже принята — сервер готов к запуску.'));
   $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…\n';
@@ -573,3 +573,92 @@ async function connectSavedServer(entry,button){
  }catch(error){msg('savedServerMessage','Не удалось подключиться: '+error.message);button.disabled=false;button.textContent='ПОДКЛЮЧИТЬ';}
 }
 renderSavedServers();
+
+
+
+// Paper plugin manager: catalog, installed JARs, and editable text configs.
+let selectedPaperFolder='';
+let selectedPaperFile='';
+function paperMessage(text){const el=$('paperPluginMessage');if(el)el.textContent=text;}
+function selectedPaperVersion(){return $('paperPluginVersion')?.value||$('serverVersion')?.value||'';}
+function selectedPaperServer(){return selectedPaperFolder||$('paperServerSelect')?.value||'';}
+async function loadPaperServers(preferredFolder=''){
+ const select=$('paperServerSelect');if(!select)return;
+ try{
+  const servers=await window.nova.listLocalServers(),papers=servers.filter(x=>x.type==='paper');
+  select.innerHTML='';
+  if(!papers.length){const option=document.createElement('option');option.value='';option.textContent='Нет созданных Paper-серверов';select.appendChild(option);selectedPaperFolder='';$('paperPluginVersion').value='';paperMessage('Сначала создай сервер с движком Paper — тогда здесь появится каталог плагинов.');renderPaperPluginState(false);return;}
+  const wanted=preferredFolder||selectedPaperFolder||localStorage.getItem('nova-paper-server')||createdServer?.folder||'';
+  papers.forEach(server=>{const option=document.createElement('option');option.value=server.folder;option.textContent=server.name+' · '+server.version;select.appendChild(option);});
+  selectedPaperFolder=papers.some(x=>x.folder===wanted)?wanted:papers[0].folder;select.value=selectedPaperFolder;
+  const active=papers.find(x=>x.folder===selectedPaperFolder);$('paperPluginVersion').value=active?.version||'';
+  localStorage.setItem('nova-paper-server',selectedPaperFolder);renderPaperPluginState(true);await refreshPaperPlugins();
+ }catch(error){paperMessage('Не удалось загрузить Paper-серверы: '+error.message);renderPaperPluginState(false);}
+}
+function renderPaperPluginState(enabled){
+ for(const id of ['searchPaperPlugins','refreshPaperPlugins','addPaperPluginJar','refreshPaperPluginFiles']){const el=$(id);if(el)el.disabled=!enabled;}
+}
+$('paperServerSelect').addEventListener('change',async()=>{
+ selectedPaperFolder=$('paperServerSelect').value;localStorage.setItem('nova-paper-server',selectedPaperFolder);
+ const server=(await window.nova.listLocalServers()).find(x=>x.folder===selectedPaperFolder);
+ $('paperPluginVersion').value=server?.version||'';selectedPaperFile='';
+ await refreshPaperPlugins();await refreshPaperPluginFiles();
+});
+function setPaperPluginTab(tab){
+ document.querySelectorAll('[data-plugin-tab]').forEach(button=>button.classList.toggle('active',button.dataset.pluginTab===tab));
+ $('paperPluginCatalogPanel').hidden=tab!=='catalog';$('paperPluginInstalledPanel').hidden=tab!=='installed';$('paperPluginFilesPanel').hidden=tab!=='files';
+ if(tab==='installed')refreshPaperPlugins();if(tab==='files')refreshPaperPluginFiles();
+}
+document.querySelectorAll('[data-plugin-tab]').forEach(button=>button.addEventListener('click',()=>setPaperPluginTab(button.dataset.pluginTab)));
+async function searchPaperPlugins(){
+ const target=$('paperPluginCatalog');target.innerHTML='<div class="hint">Ищем Paper-плагины на Modrinth…</div>';
+ const folder=selectedPaperServer();if(!folder){target.innerHTML='<div class="hint">Сначала выбери Paper-сервер.</div>';return;}
+ try{
+  const hits=await window.nova.searchServerPlugins({version:selectedPaperVersion(),query:$('paperPluginQuery').value.trim()});target.innerHTML='';
+  if(!hits.length){target.innerHTML='<div class="hint">Подходящих Paper-плагинов не найдено.</div>';return;}
+  hits.forEach(hit=>{
+   const row=document.createElement('div');row.className='catalog-item';
+   if(hit.icon){const img=document.createElement('img');img.src=hit.icon;img.alt='';row.appendChild(img);}
+   const meta=document.createElement('div');meta.className='meta';const title=document.createElement('b');title.textContent=hit.title;const desc=document.createElement('small');desc.textContent=hit.description+' · '+Number(hit.downloads||0).toLocaleString()+' загрузок';meta.append(title,desc);row.appendChild(meta);
+   const button=document.createElement('button');button.textContent='УСТАНОВИТЬ';button.onclick=async()=>{button.disabled=true;button.textContent='…';try{const result=await window.nova.installServerPlugin({folder,projectId:hit.id,version:selectedPaperVersion()});button.textContent='УСТАНОВЛЕНО';button.title=result.filename;paperMessage('Плагин '+hit.title+' установлен. Перезапусти Paper-сервер для загрузки.');}catch(error){button.disabled=false;button.textContent='ПОВТОРИТЬ';button.title=error.message;paperMessage('Ошибка установки: '+error.message);}};
+   row.appendChild(button);target.appendChild(row);
+  });
+ }catch(error){target.innerHTML='<div class="hint">Ошибка каталога: '+error.message+'</div>';}
+}
+$('searchPaperPlugins').onclick=searchPaperPlugins;
+$('paperPluginQuery').addEventListener('keydown',event=>{if(event.key==='Enter')searchPaperPlugins();});
+async function refreshPaperPlugins(){
+ const target=$('paperPluginInstalledList');if(!target)return;target.innerHTML='<div class="hint">Загружаем JAR-файлы…</div>';
+ const folder=selectedPaperServer();if(!folder){target.innerHTML='<div class="hint">Выбери Paper-сервер.</div>';return;}
+ try{
+  const files=await window.nova.listServerPlugins(folder);target.innerHTML='';
+  if(!files.length){target.innerHTML='<div class="hint">Папка plugins пока пуста. Установи плагин из каталога или добавь свой JAR.</div>';return;}
+  files.forEach(file=>{const row=document.createElement('div');row.className='file-item plugin-jar-row';const info=document.createElement('span');info.textContent='🧩 '+file.name;const size=document.createElement('small');size.textContent=(file.size/1024/1024).toFixed(2)+' МБ';const remove=document.createElement('button');remove.className='outline';remove.textContent='УДАЛИТЬ';remove.onclick=async()=>{if(!confirm('Удалить '+file.name+'?'))return;try{await window.nova.deleteServerPlugin({folder,filename:file.name});await refreshPaperPlugins();paperMessage('Удалён '+file.name+'.');}catch(error){paperMessage('Не удалось удалить: '+error.message);}};row.append(info,size,remove);target.appendChild(row);});
+ }catch(error){target.innerHTML='<div class="hint">Не удалось прочитать плагины: '+error.message+'</div>';}
+}
+$('refreshPaperPlugins').onclick=refreshPaperPlugins;
+$('addPaperPluginJar').onclick=async()=>{const folder=selectedPaperServer();if(!folder)return;try{const result=await window.nova.addLocalServerPlugins(folder);if(!result.cancelled){await refreshPaperPlugins();paperMessage('Добавлены файлы: '+result.files.join(', '));}}catch(error){paperMessage('Ошибка добавления JAR: '+error.message);}};
+async function refreshPaperPluginFiles(){
+ const target=$('paperPluginFilesList');if(!target)return;target.innerHTML='<div class="hint">Ищем конфиги…</div>';
+ const folder=selectedPaperServer();if(!folder){target.innerHTML='<div class="hint">Выбери Paper-сервер.</div>';return;}
+ try{
+  const files=await window.nova.listServerPluginFiles(folder);target.innerHTML='';
+  if(!files.length){target.innerHTML='<div class="hint">Конфиги появятся после первого запуска сервера с установленными плагинами.</div>';return;}
+  files.forEach(file=>{const button=document.createElement('button');button.className='plugin-config-file';button.textContent=file.path;button.title=(file.size/1024)+' КБ';button.onclick=()=>openPaperPluginFile(file.path);target.appendChild(button);});
+ }catch(error){target.innerHTML='<div class="hint">Не удалось прочитать конфиги: '+error.message+'</div>';}
+}
+$('refreshPaperPluginFiles').onclick=refreshPaperPluginFiles;
+async function openPaperPluginFile(relative){
+ try{
+  const result=await window.nova.readServerPluginFile({folder:selectedPaperServer(),relative});selectedPaperFile=result.path;
+  $('paperPluginFileName').textContent=result.path;$('paperPluginFileEditor').value=result.content;$('paperPluginFileEditor').disabled=false;$('savePaperPluginFile').disabled=false;$('paperPluginFileMessage').textContent='Файл открыт. После сохранения перезапусти сервер, если плагин не перечитывает конфиг автоматически.';
+  document.querySelectorAll('.plugin-config-file').forEach(button=>button.classList.toggle('active',button.textContent===relative));
+ }catch(error){$('paperPluginFileMessage').textContent='Не удалось открыть файл: '+error.message;}
+}
+$('savePaperPluginFile').onclick=async()=>{
+ if(!selectedPaperFile)return;const button=$('savePaperPluginFile');button.disabled=true;
+ try{await window.nova.writeServerPluginFile({folder:selectedPaperServer(),relative:selectedPaperFile,content:$('paperPluginFileEditor').value});$('paperPluginFileMessage').textContent='Сохранено: '+selectedPaperFile; }
+ catch(error){$('paperPluginFileMessage').textContent='Ошибка сохранения: '+error.message;}
+ finally{button.disabled=false;}
+};
+
