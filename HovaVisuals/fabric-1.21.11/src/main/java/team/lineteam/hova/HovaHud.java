@@ -153,7 +153,7 @@ neonCard(context, x, y - 2, width, 13);
                          HovaConfig.cardAccentColor, HovaConfig.cardAccentColor};
         int accent = accents[Math.abs(key.hashCode()) % accents.length];
         neonCard(context, x - 3, y - 3, 22, 22);
-        context.fill(x - 3, y - 3, x + 19, y - 3 + Math.max(2,HovaConfig.cardBorderWidth), accent);
+        fillGui(context,x - 3, y - 3, x + 19, y - 3 + Math.max(2,HovaConfig.cardBorderWidth), accent);
         context.drawItem(stack, x, y);
     }
 
@@ -161,7 +161,7 @@ neonCard(context, x, y - 2, width, 13);
         boolean down = org.lwjgl.glfw.GLFW.glfwGetKey(handle, key) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
         int color = down ? HovaConfig.cardAccentColor : HovaConfig.cardTextColor;
         int width = Math.max(20, client.textRenderer.getWidth(label) + 8);
-        context.fill(x, y, x + width, y + 17, cardBg());
+        fillGui(context,x, y, x + width, y + 17, cardBg());
         context.drawCenteredTextWithShadow(client.textRenderer, hudText(label), x + width / 2, y + 4, color);
     }
 
@@ -179,16 +179,16 @@ neonCard(context, x, y - 2, width, 13);
         int width = client.textRenderer.getWidth(prefix) + client.textRenderer.getWidth(value) + 18;
         int height = 20;
         int bg = HovaConfig.fpsStyle == 2 ? cardBg() : cardBg();
-        context.fill(x, y, x + width, y + height, bg);
-        context.fill(x, y, x + width, y + 1, HovaConfig.cardAccentColor);
-        context.fill(x, y + height - 1, x + width, y + height, HovaConfig.cardBorderColor);
-        context.fill(x, y, x + 1, y + height, HovaConfig.cardAccentColor);
-        context.fill(x + width - 1, y, x + width, y + height, HovaConfig.cardBorderColor);
-        context.fill(x + 5, y + 5, x + 7, y + 15, valueColor);
+        fillGui(context,x, y, x + width, y + height, bg);
+        fillGui(context,x, y, x + width, y + 1, HovaConfig.cardAccentColor);
+        fillGui(context,x, y + height - 1, x + width, y + height, HovaConfig.cardBorderColor);
+        fillGui(context,x, y, x + 1, y + height, HovaConfig.cardAccentColor);
+        fillGui(context,x + width - 1, y, x + width, y + height, HovaConfig.cardBorderColor);
+        fillGui(context,x + 5, y + 5, x + 7, y + 15, valueColor);
         context.drawTextWithShadow(client.textRenderer, prefix, x + 11, y + 6, 0xFFB8C7BD);
         int valueX = x + 11 + client.textRenderer.getWidth(prefix);
         context.drawTextWithShadow(client.textRenderer, value, valueX, y + 6, valueColor);
-        if (HovaConfig.fpsStyle == 3) context.fill(x + width - 4, y + 4, x + width - 2, y + 16, HovaConfig.cardAccentColor);
+        if (HovaConfig.fpsStyle == 3) fillGui(context,x + width - 4, y + 4, x + width - 2, y + 16, HovaConfig.cardAccentColor);
     }
 
     @SuppressWarnings("deprecation")
@@ -209,10 +209,10 @@ neonCard(context, x, y - 2, width, 13);
                 String timeLabel = HovaConfig.localNight ? "NIGHT" : "DAY";
                 int width = client.textRenderer.getWidth(timeLabel) + 28;
                 fillGui(drawContext,x, y, x + width, y + 20, cardBg());
-                drawContext.fill(x, y, x + width, y + 1, HovaConfig.cardAccentColor);
-                drawContext.fill(x, y + 19, x + width, y + 20, HovaConfig.cardBorderColor);
-                drawContext.fill(x, y, x + 1, y + 20, HovaConfig.cardAccentColor);
-                drawContext.fill(x + width - 1, y, x + width, y + 20, HovaConfig.cardBorderColor);
+                fillGui(drawContext,x, y, x + width, y + 1, HovaConfig.cardAccentColor);
+                fillGui(drawContext,x, y + 19, x + width, y + 20, HovaConfig.cardBorderColor);
+                fillGui(drawContext,x, y, x + 1, y + 20, HovaConfig.cardAccentColor);
+                fillGui(drawContext,x + width - 1, y, x + width, y + 20, HovaConfig.cardBorderColor);
                 drawWidgetText(drawContext, client, "☼ " + timeLabel, x + 7, y + 6, HovaConfig.cardTextColor);
                 y += 24;
             }
@@ -361,12 +361,12 @@ if (showWorldClock && client.world != null) {
             ItemStack chest = client.player.getEquippedStack(EquipmentSlot.CHEST);
             if (showMiniElytra && chest.isOf(Items.ELYTRA)) { drawItemWidget(drawContext, chest, itemX, itemY); itemX += 22; }
             if (showFlightStatus && (chest.isOf(Items.ELYTRA) && client.player.getVelocity().horizontalLength() > 0.1 && client.player.getVelocity().y > -0.5)) { String flight = "✦ ELYTRA"; drawWidgetText(drawContext, client, flight, itemX, itemY + 4, 0xFF9ED9C0); itemX += client.textRenderer.getWidth(flight) + 8; }
-            if (showHeldDurabilityBar && mainHand.isDamageable()) { int pct = (mainHand.getMaxDamage()-mainHand.getDamage())*100/mainHand.getMaxDamage(); int bx=HovaConfig.itemDurabilityCardX<0?screenW/2-45:Math.round(HovaConfig.itemDurabilityCardX*screenW/1920f), by=HovaConfig.itemDurabilityCardY<0?itemY+18:Math.round(HovaConfig.itemDurabilityCardY*screenH/1080f); drawContext.fill(bx,by,bx+90,by+3,(HovaConfig.cardBorderColor & 0x00FFFFFF) | 0x55000000); drawContext.fill(bx,by,bx+pct*90/100,by+3,HovaConfig.cardAccentColor); }
-            if (showArmorDurabilityBars) { int ax=HovaConfig.armorBarsCardX<0?screenW-76:Math.round(HovaConfig.armorBarsCardX*screenW/1920f), ay=HovaConfig.armorBarsCardY<0?screenH-58:Math.round(HovaConfig.armorBarsCardY*screenH/1080f); for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}) { ItemStack armor=client.player.getEquippedStack(slot); if(!armor.isEmpty()&&armor.isDamageable()){int pct=(armor.getMaxDamage()-armor.getDamage())*100/armor.getMaxDamage();drawContext.fill(ax,ay,ax+64,ay+3,(HovaConfig.cardBorderColor & 0x00FFFFFF) | 0x55000000);drawContext.fill(ax,ay,ax+pct*64/100,ay+3,HovaConfig.cardAccentColor);ay+=5;}}}
+            if (showHeldDurabilityBar && mainHand.isDamageable()) { int pct = (mainHand.getMaxDamage()-mainHand.getDamage())*100/mainHand.getMaxDamage(); int bx=HovaConfig.itemDurabilityCardX<0?screenW/2-45:Math.round(HovaConfig.itemDurabilityCardX*screenW/1920f), by=HovaConfig.itemDurabilityCardY<0?itemY+18:Math.round(HovaConfig.itemDurabilityCardY*screenH/1080f); fillGui(drawContext,bx,by,bx+90,by+3,(HovaConfig.cardBorderColor & 0x00FFFFFF) | 0x55000000); fillGui(drawContext,bx,by,bx+pct*90/100,by+3,HovaConfig.cardAccentColor); }
+            if (showArmorDurabilityBars) { int ax=HovaConfig.armorBarsCardX<0?screenW-76:Math.round(HovaConfig.armorBarsCardX*screenW/1920f), ay=HovaConfig.armorBarsCardY<0?screenH-58:Math.round(HovaConfig.armorBarsCardY*screenH/1080f); for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}) { ItemStack armor=client.player.getEquippedStack(slot); if(!armor.isEmpty()&&armor.isDamageable()){int pct=(armor.getMaxDamage()-armor.getDamage())*100/armor.getMaxDamage();fillGui(drawContext,ax,ay,ax+64,ay+3,(HovaConfig.cardBorderColor & 0x00FFFFFF) | 0x55000000);fillGui(drawContext,ax,ay,ax+pct*64/100,ay+3,HovaConfig.cardAccentColor);ay+=5;}}}
             if (showEnchantMarker && !mainHand.isEmpty() && mainHand.hasEnchantments()) drawWidgetText(drawContext, client,"✦",client.getWindow().getScaledWidth()/2+12,itemY+4,0xFFFFD75E);
             if (showHotbarItemName && !mainHand.isEmpty()) drawContext.drawCenteredTextWithShadow(client.textRenderer,mainHand.getName().getString(),client.getWindow().getScaledWidth()/2,client.getWindow().getScaledHeight()-72,HovaConfig.cardTextColor);
             if (showEffectIcons) { int ex=effectX, ey=effectY+(showPotionHud?4:0); for (var effect : client.player.getStatusEffects()) { String effectLabel = effect.getEffectType().value().getName().getString(); if (effectLabel.length() > 3) effectLabel = effectLabel.substring(0, 3); drawWidgetText(drawContext, client, effectLabel.toUpperCase(java.util.Locale.ROOT), ex, ey, 0xFFB9D8FF); ey += 12; } }
-            if (showUseProgress && client.player.isUsingItem()) { int total=Math.max(1,client.player.getItemUseTimeLeft()+client.player.getItemUseTime());int pct=Math.min(100,Math.max(0,client.player.getItemUseTime())*100/total);int ux=client.getWindow().getScaledWidth()/2-50,uy=client.getWindow().getScaledHeight()/2+30;drawContext.fill(ux,uy,ux+100,uy+4,(HovaConfig.cardBorderColor & 0x00FFFFFF) | 0x55000000);drawContext.fill(ux,uy,ux+pct,uy+4,HovaConfig.cardAccentColor);}
+            if (showUseProgress && client.player.isUsingItem()) { int total=Math.max(1,client.player.getItemUseTimeLeft()+client.player.getItemUseTime());int pct=Math.min(100,Math.max(0,client.player.getItemUseTime())*100/total);int ux=client.getWindow().getScaledWidth()/2-50,uy=client.getWindow().getScaledHeight()/2+30;fillGui(drawContext,ux,uy,ux+100,uy+4,(HovaConfig.cardBorderColor & 0x00FFFFFF) | 0x55000000);fillGui(drawContext,ux,uy,ux+pct,uy+4,HovaConfig.cardAccentColor);}
             if (showOffhandIcon && !offHand.isEmpty()) drawItemWidget(drawContext, offHand,8,client.getWindow().getScaledHeight()-58);
 
             if (showTotemCounter) {
@@ -406,9 +406,9 @@ if (showWorldClock && client.world != null) {
                 drawContext.drawTextWithShadow(client.textRenderer,hudText(target.getName().getString()),tx+9,ty+6,HovaConfig.cardTextColor);
                 String hpText=String.format(java.util.Locale.ROOT,"%.1f/%.1f HP",hp,mx);
                 drawContext.drawTextWithShadow(client.textRenderer,hudText(hpText),tx+tw-9-client.textRenderer.getWidth(hpText),ty+6,hp<=mx*.3f?0xFFFF7777:HovaConfig.cardAccentColor);
-                drawContext.fill(tx+9,ty+24,tx+tw-9,ty+29,HovaConfig.cardBorderColor);
+                fillGui(drawContext,tx+9,ty+24,tx+tw-9,ty+29,HovaConfig.cardBorderColor);
                 int hpw=(tw-18)*(int)Math.max(0,Math.min(100,hp/mx*100))/100;
-                if(hpw>0)drawContext.fill(tx+9,ty+24,tx+9+hpw,ty+29,hp<=mx*.3f?0xFFFF6666:HovaConfig.cardAccentColor);
+                if(hpw>0)fillGui(drawContext,tx+9,ty+24,tx+9+hpw,ty+29,hp<=mx*.3f?0xFFFF6666:HovaConfig.cardAccentColor);
                 int armor=target instanceof net.minecraft.entity.player.PlayerEntity playerTarget?armorPercent(playerTarget):0;
                 drawContext.drawText(client.textRenderer,"ARMOR "+armor+"%",tx+9,ty+33,HovaConfig.cardAccentColor,false);endCardScale(drawContext);
             }
