@@ -84,7 +84,9 @@ ipcMain.handle('visuals:saveConfig', async (_e,cfg) => {
   else if(['cardBackgroundColor','cardBorderColor','cardTextColor','cardAccentColor'].includes(key))safe[key]=Number.isInteger(cfg?.[key])?cfg[key]|0:VISUAL_DEFAULTS[key];
   else if(['cardPreset','cardBackgroundAlpha','cardBorderWidth','cardCornerRadius'].includes(key)){const limits={cardPreset:[0,5],cardBackgroundAlpha:[0,255],cardBorderWidth:[1,5],cardCornerRadius:[0,14]};const [lo,hi]=limits[key];safe[key]=Number.isInteger(cfg?.[key])?Math.max(lo,Math.min(hi,cfg[key])):VISUAL_DEFAULTS[key];}
   else if(['statusCardX','statusCardY','nearbyCardX','nearbyCardY','targetCardX','targetCardY','armorCardX','armorCardY','cpsCardX','cpsCardY','keysCardX','keysCardY'].includes(key))safe[key]=Number.isInteger(cfg?.[key])?Math.max(-1,Math.min(10000,cfg[key])):VISUAL_DEFAULTS[key];
-  else if(key==='hudFont')safe[key]=Number.isInteger(cfg?.[key])?Math.max(0,Math.min(1,cfg[key])):VISUAL_DEFAULTS[key];\n  else if(key.endsWith('CardScale'))safe[key]=Number.isFinite(cfg?.[key])?Math.max(.2,Math.min(2,cfg[key])):VISUAL_DEFAULTS[key];\n  else safe[key]=typeof cfg?.[key]==='boolean'?cfg[key]:VISUAL_DEFAULTS[key];
+  else if(key==='hudFont')safe[key]=Number.isInteger(cfg?.[key])?Math.max(0,Math.min(1,cfg[key])):VISUAL_DEFAULTS[key];
+  else if(key.endsWith('CardScale'))safe[key]=Number.isFinite(cfg?.[key])?Math.max(.2,Math.min(2,cfg[key])):VISUAL_DEFAULTS[key];
+  else safe[key]=typeof cfg?.[key]==='boolean'?cfg[key]:VISUAL_DEFAULTS[key];
  }
  for(const file of files){await fsp.mkdir(path.dirname(file),{recursive:true});const temp=file+'.tmp';await fsp.writeFile(temp,JSON.stringify(safe,null,2));await fsp.rm(file,{force:true});await fsp.rename(temp,file);}
  return {saved:true,file:files[0],config:safe};
