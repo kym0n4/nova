@@ -39,7 +39,7 @@ public final class HovaConfig {
     public static int cardCornerRadius = 7;
     public static boolean cardGlow = true;
     public static int statusCardX=-1,statusCardY=-1,nearbyCardX=-1,nearbyCardY=-1,targetCardX=-1,targetCardY=-1,armorCardX=-1,armorCardY=-1;
-    public static float statusCardScale=1.0f,nearbyCardScale=1.0f,targetCardScale=1.0f,armorCardScale=1.0f;
+    public static float statusCardScale=1.0f,nearbyCardScale=1.0f,targetCardScale=1.0f,armorCardScale=1.0f,cpsCardScale=1.0f,keysCardScale=1.0f;\n    public static int cpsCardX=-1,cpsCardY=-1,keysCardX=-1,keysCardY=-1;\n    public static int hudFont=0;
     private HovaConfig() {}
 
     public static void load() {
@@ -76,7 +76,7 @@ public final class HovaConfig {
             nearbyCardX=json.has("nearbyCardX")?json.get("nearbyCardX").getAsInt():-1; nearbyCardY=json.has("nearbyCardY")?json.get("nearbyCardY").getAsInt():-1;
             targetCardX=json.has("targetCardX")?json.get("targetCardX").getAsInt():-1; targetCardY=json.has("targetCardY")?json.get("targetCardY").getAsInt():-1;
             armorCardX=json.has("armorCardX")?json.get("armorCardX").getAsInt():-1; armorCardY=json.has("armorCardY")?json.get("armorCardY").getAsInt():-1;
-            statusCardScale=getScale(json,"statusCardScale"); nearbyCardScale=getScale(json,"nearbyCardScale"); targetCardScale=getScale(json,"targetCardScale"); armorCardScale=getScale(json,"armorCardScale");
+            statusCardScale=getScale(json,"statusCardScale"); nearbyCardScale=getScale(json,"nearbyCardScale"); targetCardScale=getScale(json,"targetCardScale"); armorCardScale=getScale(json,"armorCardScale");\n            cpsCardScale=getScale(json,"cpsCardScale"); keysCardScale=getScale(json,"keysCardScale");\n            cpsCardX=json.has("cpsCardX")?json.get("cpsCardX").getAsInt():-1; cpsCardY=json.has("cpsCardY")?json.get("cpsCardY").getAsInt():-1;\n            keysCardX=json.has("keysCardX")?json.get("keysCardX").getAsInt():-1; keysCardY=json.has("keysCardY")?json.get("keysCardY").getAsInt():-1;\n            hudFont=json.has("hudFont")?Math.max(0,Math.min(1,json.get("hudFont").getAsInt())):0;
             HovaHud.showFps = getBoolean(json, "showFps", true);
             HovaHud.showPing = getBoolean(json, "showPing", true);
             HovaHud.showCoordinates = getBoolean(json, "showCoordinates", false);
@@ -174,7 +174,7 @@ public final class HovaConfig {
         json.addProperty("nearbyCardX",nearbyCardX); json.addProperty("nearbyCardY",nearbyCardY);
         json.addProperty("targetCardX",targetCardX); json.addProperty("targetCardY",targetCardY);
         json.addProperty("armorCardX",armorCardX); json.addProperty("armorCardY",armorCardY);
-        json.addProperty("statusCardScale",statusCardScale); json.addProperty("nearbyCardScale",nearbyCardScale); json.addProperty("targetCardScale",targetCardScale); json.addProperty("armorCardScale",armorCardScale);
+        json.addProperty("statusCardScale",statusCardScale); json.addProperty("nearbyCardScale",nearbyCardScale); json.addProperty("targetCardScale",targetCardScale); json.addProperty("armorCardScale",armorCardScale);\n        json.addProperty("cpsCardX",cpsCardX); json.addProperty("cpsCardY",cpsCardY); json.addProperty("keysCardX",keysCardX); json.addProperty("keysCardY",keysCardY);\n        json.addProperty("cpsCardScale",cpsCardScale); json.addProperty("keysCardScale",keysCardScale); json.addProperty("hudFont",hudFont);
         json.addProperty("showFps", HovaHud.showFps);
         json.addProperty("showPing", HovaHud.showPing);
         json.addProperty("showCoordinates", HovaHud.showCoordinates);
