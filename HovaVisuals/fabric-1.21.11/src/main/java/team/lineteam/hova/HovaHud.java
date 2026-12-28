@@ -139,9 +139,8 @@ private HovaHud() {}
                          HovaConfig.cardAccentColor, HovaConfig.cardAccentColor, HovaConfig.cardAccentColor, HovaConfig.cardAccentColor};
         int accent = accents[hash % accents.length];
         int width = Math.max(28, client.textRenderer.getWidth(text) + 12);
-context.fill(x, y - 2, x + width, y + 11, cardBg());
-        context.fill(x, y - 2, x + 2, y + 11, accent);
-        context.fill(x + 2, y - 2, x + width, y - 1, (HovaConfig.cardBorderColor & 0x55FFFFFF) | 0x55000000);
+neonCard(context, x, y - 2, width, 13);
+        context.fill(x, y - 2, x + Math.max(2,HovaConfig.cardBorderWidth), y + 11, accent);
         context.drawTextWithShadow(client.textRenderer, hudText(text), x + 6, y, textColor);
     }
 
