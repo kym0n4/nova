@@ -223,7 +223,8 @@ $('createServer').onclick=async()=>{
   createdServer=result;$('serverFolder').textContent=result.folder;if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
   $('startServer').disabled=result.needsEula;
   msg('serverMessage',result.label+' подготовлен. '+(result.needsEula?'Прими EULA, чтобы запустить сервер.':'EULA уже принята — сервер готов к запуску.'));
-  $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…\n';
+  $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…
+';
  }catch(error){msg('serverMessage','Ошибка: '+error.message);}
  finally{button.disabled=false;}
 };
@@ -251,7 +252,8 @@ $('serverCommandSend').onclick=async()=>{
 $('serverCommand').addEventListener('keydown',event=>{if(event.key==='Enter')$('serverCommandSend').click();});
 window.nova.onServerLog(chunk=>{
  const consoleEl=$('serverLog');
- if(consoleEl.textContent==='Сервер подготовлен. Ожидает запуска…\n')consoleEl.textContent='';
+ if(consoleEl.textContent==='Сервер подготовлен. Ожидает запуска…
+')consoleEl.textContent='';
  consoleEl.textContent=(consoleEl.textContent+chunk).slice(-30000);consoleEl.scrollTop=consoleEl.scrollHeight;
 });
 window.nova.onServerState(async state=>{
@@ -260,7 +262,9 @@ window.nova.onServerState(async state=>{
  $('startServer').disabled=!createdServer||!$('eula').checked||state.running||state.starting;
  if(state.error)msg('serverMessage','Ошибка: '+state.error);
  if(!state.running){$('serverAddresses').textContent='';if(state.code!==undefined)msg('serverMessage',state.code===0?'Сервер корректно остановлен.':'Сервер завершился (код '+(state.code??'неизвестен')+'). Проверь консоль.');return;}
- try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='На этом ПК: '+info.local+(info.lan.length?'\nВ локальной сети: '+info.lan.join('  ·  '):'\nLAN-адрес не найден. Проверь подключение к сети.');}
+ try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='На этом ПК: '+info.local+(info.lan.length?'
+В локальной сети: '+info.lan.join('  ·  '):'
+LAN-адрес не найден. Проверь подключение к сети.');}
  catch(error){$('serverAddresses').textContent='Не удалось определить адреса: '+error.message;}
 });
 
@@ -350,7 +354,8 @@ function clampHudLayout(v,max){return Math.max(0,Math.min(max,Number.isFinite(Nu
 function applyHudAppearancePreview(){
  const stage=$('hudLayoutStage');if(!stage)return;
  const hex=id=>$(id)?.value||'#050907';
- const transparency=Math.max(0,Math.min(255,Number($('cardBackgroundAlpha')?.value??15)));\n const alpha=(255-transparency)/255;
+ const transparency=Math.max(0,Math.min(255,Number($('cardBackgroundAlpha')?.value??15)));
+ const alpha=(255-transparency)/255;
  const bg=hex('cardBackgroundColor'),border=hex('cardBorderColor'),text=hex('cardTextColor'),accent=hex('cardAccentColor');
  const rgb=bg.slice(1);
  const bgRgba='rgba('+parseInt(rgb.slice(0,2),16)+','+parseInt(rgb.slice(2,4),16)+','+parseInt(rgb.slice(4,6),16)+','+alpha+')';
@@ -373,10 +378,12 @@ function renderFeaturePreviews(stage){
   if(special.has(key)||!key.startsWith('show'))return;
   const input=document.querySelector('[data-visual-key="'+key+'"]');if(!input?.checked)return;
   const el=document.createElement('div');el.className='hud-feature-preview';el.textContent=label.toUpperCase();
-  const width=Math.min(300,Math.max(58,label.length*5.7+16));
-  el.style.left=(8/960*100)+'%';el.style.top=((58+row*16)/540*100)+'%';
-  el.style.width=(width/960*100)+'%';el.style.height=(13/540*100)+'%';
-  const sw=stage.getBoundingClientRect().width;el.style.fontSize=(8*sw/960)+'px';
+  const col=row%4,line=Math.floor(row/4);
+  el.style.left=((20+col*460)/1920*100)+'%';
+  el.style.top=((150+line*62)/1080*100)+'%';
+  el.style.width=(420/1920*100)+'%';
+  el.style.height=(48/1080*100)+'%';
+  const sw=stage.getBoundingClientRect().width;el.style.fontSize=(22*sw/1920)+'px';
   stage.appendChild(el);row++;
  }));
 }
@@ -385,7 +392,7 @@ function paintHudLayout(){
  applyHudAppearancePreview();
  for(const [key,pos] of Object.entries(hudLayoutPositions)){
   const el=stage.querySelector('[data-layout-card="'+key+'"]');if(!el)continue;
-  el.style.left=(pos.x/1920*100)+'%';el.style.top=(pos.y/1080*100)+'%';el.style.transform='scale('+(pos.scale||1)+')';el.style.transformOrigin='top left';
+  el.style.left=(pos.x/1920*100)+'%';el.style.top=(pos.y/1080*100)+'%';el.style.width=(HUD_LAYOUT_META[key].w/1920*100)+'%';el.style.minHeight=(HUD_LAYOUT_META[key].h/1080*100)+'%';el.style.transform='scale('+(pos.scale||1)+')';el.style.transformOrigin='top left';
   el.classList.toggle('selected',key===hudLayoutSelected);
  }
  const pos=hudLayoutPositions[hudLayoutSelected]||{x:0,y:0};
@@ -537,7 +544,7 @@ $('refreshVisuals').onclick=loadVisuals;
   showFps:'FPS · 144',showPing:'PING · 32 ms',showCoordinates:'XYZ · 120 / 64 / -45',
   showArmorHud:'ARMOR · 85%',showTargetHud:'TARGET · 20/20 HP',showPotionHud:'POTIONS · Speed 1:24',
   showTotemCounter:'TOTEMS · 3',showWorldClock:'WORLD TIME · 12:30',showHealth:'HEALTH · 20 HP',
-  showHunger:'HUNGER · 20',showSpeed:'SPEED · 5.2 m/s',showDirection:'FACING · NORTH',
+  showHunger:'HUNGER · 20',showSpeed:'SPEED · 5.2 m/s',
   showNear:'PLAYERS NEARBY · 2',showBiome:'BIOME · Plains',showDimension:'DIMENSION · Overworld',
   showExperience:'LEVEL · 24',showHeldItem:'HELD ITEM · Diamond Sword',showKeystrokes:'W A S D · SPACE',
   showCompass:'COMPASS · N 0°',showCps:'CPS · 8 | 6',showYawPitch:'YAW/PITCH · 90 / 0',
