@@ -386,6 +386,7 @@ function renderFeaturePreviews(stage){
 function paintHudLayout(){
  const stage=$('hudLayoutStage');if(!stage)return;
  applyHudAppearancePreview();
+ renderFeaturePreviews(stage);
  for(const [key,pos] of Object.entries(hudLayoutPositions)){
   const el=stage.querySelector('[data-layout-card="'+key+'"]');if(!el)continue;
   el.style.left=(pos.x/1920*100)+'%';el.style.top=(pos.y/1080*100)+'%';el.style.width=(HUD_LAYOUT_META[key].w/1920*100)+'%';el.style.minHeight=(HUD_LAYOUT_META[key].h/1080*100)+'%';el.style.transform='scale('+(pos.scale||1)+')';el.style.transformOrigin='top left';
@@ -398,13 +399,13 @@ function paintHudLayout(){
 function updateLayoutCardVisibility(){
  const on=id=>!!document.querySelector('[data-visual-key="'+id+'"]')?.checked;
  const flags={status:on('showFps')||on('showPing')||on('showCoordinates'),nearby:on('showNear'),target:on('showTargetHud'),armor:on('showArmorHud'),cps:on('showCps'),keys:on('showKeystrokes')||on('showCompass')};
- for(const [key,visible] of Object.entries(flags)){const el=$('hudLayoutStage')?.querySelector('[data-layout-card="'+key+'"]');if(el)el.hidden=!visible;}
+ for(const [key,visible] of Object.entries(flags)){const el=$('hudLayoutStage')?.querySelector('[data-layout-card="'+key+'"]');if(el)el.hidden=!visible;}\n const stage=$('hudLayoutStage');if(stage)renderFeaturePreviews(stage);
 }
 function chooseHudLayout(key){if(!HUD_LAYOUT_META[key])return;hudLayoutSelected=key;paintHudLayout();}
 function loadHudLayout(cfg){
  hudLayoutPositions={};
  for(const [key,meta] of Object.entries(HUD_LAYOUT_META)){
-  hudLayoutPositions[key]={x:clampHudLayout(Number.isInteger(cfg[meta.x])&&cfg[meta.x]>=0?cfg[meta.x]:meta.defaultX,1920),y:clampHudLayout(Number.isInteger(cfg[meta.y])&&cfg[meta.y]>=0?cfg[meta.y]:meta.defaultY,1080),scale:Math.max(.2,Math.min(2,Number.isFinite(Number(cfg[meta.scale]))?Number(cfg[meta.scale]):1))};
+  const oldResolution=Number(cfg.hudEditorResolution)!==1920;\n  const rawX=Number.isInteger(cfg[meta.x])&&cfg[meta.x]>=0?cfg[meta.x]:meta.defaultX;\n  const rawY=Number.isInteger(cfg[meta.y])&&cfg[meta.y]>=0?cfg[meta.y]:meta.defaultY;\n  hudLayoutPositions[key]={x:clampHudLayout(oldResolution?rawX*2:rawX,1920),y:clampHudLayout(oldResolution?rawY*2:rawY,1080),scale:Math.max(.2,Math.min(2,Number.isFinite(Number(cfg[meta.scale]))?Number(cfg[meta.scale]):1))};
  }
  hudLayoutSelected='status';paintHudLayout();
 }
@@ -414,6 +415,7 @@ function updateHudLayoutAxis(axis,value){
 }
 function updateHudLayoutScale(value){const pos=hudLayoutPositions[hudLayoutSelected];if(!pos)return;pos.scale=Math.max(.2,Math.min(2,Number(value)/100));paintHudLayout();}
 function saveHudLayout(cfg){
+ cfg.hudEditorResolution=1920;
  for(const [key,meta] of Object.entries(HUD_LAYOUT_META)){
   const pos=hudLayoutPositions[key]||{x:meta.defaultX,y:meta.defaultY};
   cfg[meta.x]=pos.x;cfg[meta.y]=pos.y;cfg[meta.scale]=pos.scale||1;
