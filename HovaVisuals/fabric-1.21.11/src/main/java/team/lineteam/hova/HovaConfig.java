@@ -41,7 +41,7 @@ public final class HovaConfig {
     public static boolean cardGlow = true;
     public static int statusCardX=-1,statusCardY=-1,nearbyCardX=-1,nearbyCardY=-1,targetCardX=-1,targetCardY=-1,armorCardX=-1,armorCardY=-1;
     public static float statusCardScale=1.0f,nearbyCardScale=1.0f,targetCardScale=1.0f,armorCardScale=1.0f,cpsCardScale=1.0f,keysCardScale=1.0f;
-    public static int cpsCardX=-1,cpsCardY=-1,keysCardX=-1,keysCardY=-1;
+    public static int cpsCardX=-1,cpsCardY=-1,keysCardX=-1,keysCardY=-1,effectCardX=-1,effectCardY=-1,extrasCardX=-1,extrasCardY=-1,armorBarsCardX=-1,armorBarsCardY=-1,itemDurabilityCardX=-1,itemDurabilityCardY=-1;
     public static int hudFont=0;
     public static int hudEditorResolution=1920;
     private HovaConfig() {}
@@ -85,6 +85,7 @@ public final class HovaConfig {
             cpsCardScale=getScale(json,"cpsCardScale"); keysCardScale=getScale(json,"keysCardScale");
             cpsCardX=json.has("cpsCardX")?json.get("cpsCardX").getAsInt():-1; cpsCardY=json.has("cpsCardY")?json.get("cpsCardY").getAsInt():-1;
             keysCardX=json.has("keysCardX")?json.get("keysCardX").getAsInt():-1; keysCardY=json.has("keysCardY")?json.get("keysCardY").getAsInt():-1;
+            effectCardX=getPos(json,"effectCardX");effectCardY=getPos(json,"effectCardY");extrasCardX=getPos(json,"extrasCardX");extrasCardY=getPos(json,"extrasCardY");armorBarsCardX=getPos(json,"armorBarsCardX");armorBarsCardY=getPos(json,"armorBarsCardY");itemDurabilityCardX=getPos(json,"itemDurabilityCardX");itemDurabilityCardY=getPos(json,"itemDurabilityCardY");
             hudFont=json.has("hudFont")?Math.max(0,Math.min(1,json.get("hudFont").getAsInt())):0;
             hudEditorResolution=json.has("hudEditorResolution")?json.get("hudEditorResolution").getAsInt():960;
             if(hudEditorResolution<1920){
@@ -276,6 +277,8 @@ public final class HovaConfig {
     }
 
     private static int scaleOldCoordinate(int value) { return value < 0 ? value : Math.min(1920, value * 2); }
+
+    private static int getPos(JsonObject json,String key){return json.has(key)?Math.max(-1,Math.min(10000,json.get(key).getAsInt())):-1;}
 
     private static float getScale(JsonObject json, String key) { return json.has(key) ? Math.max(0.2f, Math.min(2.0f, json.get(key).getAsFloat())) : 1.0f; }
 
