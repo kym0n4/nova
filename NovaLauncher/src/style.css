@@ -248,3 +248,33 @@ button,a,input,select,textarea,[role="button"]{pointer-events:auto}
 .hud-scale-control output{color:#8ceca6;font-weight:800}
 .hud-scale-control input[type=range]{accent-color:#70e493;padding:0}
 @media(max-width:850px){.hud-layout-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Paper plugin manager */
+.paper-plugin-panel{border-color:#31583a}
+.paper-plugin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.paper-plugin-tabs .visual-tab{border:1px solid #2a4031;border-radius:7px;background:#0b1510;color:#a8b8ac;padding:10px 13px;cursor:pointer}
+.paper-plugin-tabs .visual-tab.active{background:#193322;border-color:#4c9b62;color:#b5f4c2}
+.paper-plugin-pane[hidden]{display:none!important}
+.plugin-jar-row{display:flex;align-items:center;gap:12px}
+.plugin-jar-row>span{flex:1;min-width:0;overflow-wrap:anywhere;color:#dcebe0}
+.plugin-jar-row>small{color:#8da294;white-space:nowrap}
+.plugin-jar-row button{margin-left:auto}
+.plugin-file-editor{display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,1.7fr);gap:13px;min-height:320px}
+.plugin-file-list-wrap,.plugin-file-content{min-width:0;padding:12px;border:1px solid #293e30;border-radius:9px;background:#09120d}
+.plugin-file-list-wrap .panel-head,.plugin-file-content .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.plugin-file-list-wrap h4,.plugin-file-content b{margin:0;color:#dcebe0;font-size:11px}
+.plugin-config-list{display:flex;flex-direction:column;gap:5px;max-height:340px;overflow:auto}
+.plugin-config-file{width:100%;padding:8px 9px;border:1px solid transparent;border-radius:6px;background:#101b14;color:#b7c9bc;text-align:left;font:10px ui-monospace,monospace;overflow-wrap:anywhere;cursor:pointer}
+.plugin-config-file:hover,.plugin-config-file.active{border-color:#4c925e;background:#173020;color:#d8f6df}
+#paperPluginFileEditor{width:100%;min-height:280px;resize:vertical;padding:12px;border:1px solid #2a4031;border-radius:7px;background:#050b07;color:#d8e8dc;font:11px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+#paperPluginFileEditor:disabled{opacity:.55}
+@media(max-width:760px){.plugin-file-editor{grid-template-columns:1fr}.plugin-config-list{max-height:190px}.plugin-jar-row{flex-wrap:wrap}}
+/* Official Minecraft Java 1.21.11 gameplay artwork in the HUD editor preview. */
+#hudLayoutStage{
+ background-image:linear-gradient(180deg,rgba(4,12,7,.16),rgba(4,12,7,.34)),url("https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/screenshots/1.21.11-header.jpg?v=1765288741541") !important;
+ background-size:cover !important;background-position:center 48% !important;
+ border-color:#5a9b69;box-shadow:inset 0 0 0 1px #0005,0 8px 24px #0005;
+}
+#hudLayoutStage:before{content:"MINECRAFT JAVA 1.21.11 · HUD PREVIEW";position:absolute;left:10px;top:9px;z-index:1;padding:5px 8px;border:1px solid #ffffff45;border-radius:5px;background:#06100bc9;color:#e5f1e7;font:800 8px Inter,sans-serif;letter-spacing:1px;pointer-events:none}
+#hudLayoutStage .hud-layout-card{z-index:2;background:#07110ddd}
