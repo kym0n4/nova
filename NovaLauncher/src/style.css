@@ -278,3 +278,8 @@ button,a,input,select,textarea,[role="button"]{pointer-events:auto}
 }
 #hudLayoutStage:before{content:"MINECRAFT JAVA 1.21.11 · HUD PREVIEW";position:absolute;left:10px;top:9px;z-index:1;padding:5px 8px;border:1px solid #ffffff45;border-radius:5px;background:#06100bc9;color:#e5f1e7;font:800 8px Inter,sans-serif;letter-spacing:1px;pointer-events:none}
 #hudLayoutStage .hud-layout-card{z-index:2;background:#07110ddd}
+
+
+/* Hide the browser's right-edge scrollbar while keeping page scrolling enabled. */
+html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
