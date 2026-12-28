@@ -13,6 +13,7 @@ public final class HovaConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("hova-visuals.json");
     private static long lastModified = -1L;
+    private static long lastSize = -1L;
     public static boolean visualsEnabled = true;
     public static int openMenuKey = 295; // F6 default
     public static int fpsStyle = 1;
@@ -48,7 +49,8 @@ public final class HovaConfig {
 
     public static void load() {
         if (!Files.exists(FILE)) return;
-        try { lastModified = Files.getLastModifiedTime(FILE).toMillis(); } catch (IOException ignored) {}
+        try { lastModified = Files.getLastModifiedTime(FILE).toMillis();
+            lastSize = Files.size(FILE); lastSize = Files.size(FILE); } catch (IOException ignored) {}
         try (var reader = Files.newBufferedReader(FILE)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
             visualsEnabled = getBoolean(json, "visualsEnabled", true);
@@ -167,7 +169,8 @@ public final class HovaConfig {
         try {
             if (Files.exists(FILE)) {
                 long modified = Files.getLastModifiedTime(FILE).toMillis();
-                if (modified != lastModified) load();
+                long size = Files.size(FILE);
+                if (modified != lastModified || size != lastSize) load();
             }
         } catch (IOException ignored) {}
     }
