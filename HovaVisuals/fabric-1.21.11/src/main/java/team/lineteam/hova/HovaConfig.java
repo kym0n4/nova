@@ -42,6 +42,7 @@ public final class HovaConfig {
     public static float statusCardScale=1.0f,nearbyCardScale=1.0f,targetCardScale=1.0f,armorCardScale=1.0f,cpsCardScale=1.0f,keysCardScale=1.0f;
     public static int cpsCardX=-1,cpsCardY=-1,keysCardX=-1,keysCardY=-1;
     public static int hudFont=0;
+    public static int hudEditorResolution=1920;
     private HovaConfig() {}
 
     public static void load() {
@@ -83,6 +84,16 @@ public final class HovaConfig {
             cpsCardX=json.has("cpsCardX")?json.get("cpsCardX").getAsInt():-1; cpsCardY=json.has("cpsCardY")?json.get("cpsCardY").getAsInt():-1;
             keysCardX=json.has("keysCardX")?json.get("keysCardX").getAsInt():-1; keysCardY=json.has("keysCardY")?json.get("keysCardY").getAsInt():-1;
             hudFont=json.has("hudFont")?Math.max(0,Math.min(1,json.get("hudFont").getAsInt())):0;
+            hudEditorResolution=json.has("hudEditorResolution")?json.get("hudEditorResolution").getAsInt():960;
+            if(hudEditorResolution<1920){
+                statusCardX=scaleOldCoordinate(statusCardX);statusCardY=scaleOldCoordinate(statusCardY);
+                nearbyCardX=scaleOldCoordinate(nearbyCardX);nearbyCardY=scaleOldCoordinate(nearbyCardY);
+                targetCardX=scaleOldCoordinate(targetCardX);targetCardY=scaleOldCoordinate(targetCardY);
+                armorCardX=scaleOldCoordinate(armorCardX);armorCardY=scaleOldCoordinate(armorCardY);
+                cpsCardX=scaleOldCoordinate(cpsCardX);cpsCardY=scaleOldCoordinate(cpsCardY);
+                keysCardX=scaleOldCoordinate(keysCardX);keysCardY=scaleOldCoordinate(keysCardY);
+                hudEditorResolution=1920;
+            }
             HovaHud.showFps = getBoolean(json, "showFps", true);
             HovaHud.showPing = getBoolean(json, "showPing", true);
             HovaHud.showCoordinates = getBoolean(json, "showCoordinates", false);
@@ -182,7 +193,7 @@ public final class HovaConfig {
         json.addProperty("armorCardX",armorCardX); json.addProperty("armorCardY",armorCardY);
         json.addProperty("statusCardScale",statusCardScale); json.addProperty("nearbyCardScale",nearbyCardScale); json.addProperty("targetCardScale",targetCardScale); json.addProperty("armorCardScale",armorCardScale);
         json.addProperty("cpsCardX",cpsCardX); json.addProperty("cpsCardY",cpsCardY); json.addProperty("keysCardX",keysCardX); json.addProperty("keysCardY",keysCardY);
-        json.addProperty("cpsCardScale",cpsCardScale); json.addProperty("keysCardScale",keysCardScale); json.addProperty("hudFont",hudFont);
+        json.addProperty("cpsCardScale",cpsCardScale); json.addProperty("keysCardScale",keysCardScale); json.addProperty("hudFont",hudFont); json.addProperty("hudEditorResolution",hudEditorResolution);
         json.addProperty("showFps", HovaHud.showFps);
         json.addProperty("showPing", HovaHud.showPing);
         json.addProperty("showCoordinates", HovaHud.showCoordinates);
@@ -250,6 +261,8 @@ public final class HovaConfig {
             HovaVisualsClient.LOGGER.warn("Could not save Hova Visuals config.", exception);
         }
     }
+
+    private static int scaleOldCoordinate(int value) { return value < 0 ? value : Math.min(1920, value * 2); }
 
     private static float getScale(JsonObject json, String key) { return json.has(key) ? Math.max(0.2f, Math.min(2.0f, json.get(key).getAsFloat())) : 1.0f; }
 
