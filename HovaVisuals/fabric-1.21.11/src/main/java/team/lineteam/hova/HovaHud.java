@@ -157,7 +157,7 @@ public final class HovaHud {
         boolean down = org.lwjgl.glfw.GLFW.glfwGetKey(handle, key) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
         int color = down ? HovaConfig.cardAccentColor : HovaConfig.cardTextColor;
         int width = Math.max(20, client.textRenderer.getWidth(label) + 8);
-        context.fill(x, y, x + width, y + 17, down ? cardBg() : cardBg());
+        context.fill(x, y, x + width, y + 17, cardBg());
         context.drawCenteredTextWithShadow(client.textRenderer, label, x + width / 2, y + 4, color);
     }
 
@@ -354,7 +354,7 @@ public final class HovaHud {
             if (showMiniElytra && chest.isOf(Items.ELYTRA)) { drawItemWidget(drawContext, chest, itemX, itemY); itemX += 22; }
             if (showFlightStatus && (chest.isOf(Items.ELYTRA) && client.player.getVelocity().horizontalLength() > 0.1 && client.player.getVelocity().y > -0.5)) { String flight = "✦ ELYTRA"; drawWidgetText(drawContext, client, flight, itemX, itemY + 4, 0xFF9ED9C0); itemX += client.textRenderer.getWidth(flight) + 8; }
             if (showHeldDurabilityBar && mainHand.isDamageable()) { int pct = (mainHand.getMaxDamage()-mainHand.getDamage())*100/mainHand.getMaxDamage(); int bx=client.getWindow().getScaledWidth()/2-45, by=itemY+18; drawContext.fill(bx,by,bx+90,by+3,(HovaConfig.cardBorderColor & 0x00FFFFFF) | 0x55000000); drawContext.fill(bx,by,bx+pct*90/100,by+3,HovaConfig.cardAccentColor); }
-            if (showArmorDurabilityBars) { int ax=client.getWindow().getScaledWidth()-76, ay=client.getWindow().getScaledHeight()-58; for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}) { ItemStack armor=client.player.getEquippedStack(slot); if(!armor.isEmpty()&&armor.isDamageable()){int pct=(armor.getMaxDamage()-armor.getDamage())*100/armor.getMaxDamage();drawContext.fill(ax,ay,ax+64,ay+3,(HovaConfig.cardBorderColor & 0x00FFFFFF) | 0x55000000);drawContext.fill(ax,ay,ax+pct*64/100,ay+3,pct<20?0xFFFF5555:HovaConfig.cardAccentColor);ay+=5;}}}
+            if (showArmorDurabilityBars) { int ax=client.getWindow().getScaledWidth()-76, ay=client.getWindow().getScaledHeight()-58; for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}) { ItemStack armor=client.player.getEquippedStack(slot); if(!armor.isEmpty()&&armor.isDamageable()){int pct=(armor.getMaxDamage()-armor.getDamage())*100/armor.getMaxDamage();drawContext.fill(ax,ay,ax+64,ay+3,(HovaConfig.cardBorderColor & 0x00FFFFFF) | 0x55000000);drawContext.fill(ax,ay,ax+pct*64/100,ay+3,HovaConfig.cardAccentColor);ay+=5;}}}
             if (showEnchantMarker && !mainHand.isEmpty() && mainHand.hasEnchantments()) drawWidgetText(drawContext, client,"✦",client.getWindow().getScaledWidth()/2+12,itemY+4,0xFFFFD75E);
             if (showHotbarItemName && !mainHand.isEmpty()) drawContext.drawCenteredTextWithShadow(client.textRenderer,mainHand.getName().getString(),client.getWindow().getScaledWidth()/2,client.getWindow().getScaledHeight()-72,HovaConfig.cardTextColor);
             if (showEffectIcons) { int ex=8, ey=client.getWindow().getScaledHeight()/2-40; for (var effect : client.player.getStatusEffects()) { String effectLabel = effect.getEffectType().value().getName().getString(); if (effectLabel.length() > 3) effectLabel = effectLabel.substring(0, 3); drawWidgetText(drawContext, client, effectLabel.toUpperCase(java.util.Locale.ROOT), ex, ey, 0xFFB9D8FF); ey += 12; } }
