@@ -530,6 +530,7 @@ $('installVisuals').onclick=async()=>{
 };
 ['cardBackgroundColor','cardBorderColor','cardTextColor','cardAccentColor'].forEach(id=>$(id).addEventListener('input',applyHudAppearancePreview));
 $('cardBackgroundAlpha').addEventListener('input',e=>{$('cardAlphaValue').textContent=Math.round(Number(e.target.value))+'%';applyHudAppearancePreview();});
+$('cardBackgroundAlpha').addEventListener('change',()=>{if(visualsLoaded)$('saveVisuals').click();});
 $('cardBorderWidth').addEventListener('input',e=>{$('cardBorderWidthValue').textContent=e.target.value+' px';applyHudAppearancePreview();});
 $('cardCornerRadius').addEventListener('input',e=>{$('cardCornerRadiusValue').textContent=e.target.value+' px';applyHudAppearancePreview();});
 $('cardGlow').addEventListener('change',applyHudAppearancePreview);
