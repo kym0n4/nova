@@ -71,7 +71,7 @@ public final class HovaHud {
     public static boolean showOffhandIcon = false;
     private static boolean leftMouseDown, rightMouseDown;
     private static int leftClicks, rightClicks, leftCps, rightCps;
-    private static long cpsWindowStart = System.currentTimeMillis();
+    private static long cpsWindowStart = System.currentTimeMillis();\n    private static final long hudEnterStart = System.currentTimeMillis();\n    private static float hudEnterProgress() { return Math.min(1.0f, Math.max(0.0f, (System.currentTimeMillis() - hudEnterStart) / 240.0f)); }
     private HovaHud() {}
     private static void roundedFill(net.minecraft.client.gui.DrawContext c,int x,int y,int w,int h,int r,int color){
         r=Math.max(1,Math.min(r,Math.min(w,h)/2));
@@ -139,10 +139,15 @@ public final class HovaHud {
                          HovaConfig.cardAccentColor, HovaConfig.cardAccentColor, HovaConfig.cardAccentColor, HovaConfig.cardAccentColor};
         int accent = accents[hash % accents.length];
         int width = Math.max(28, client.textRenderer.getWidth(text) + 12);
+        float progress = hudEnterProgress(), scale = 0.94f + 0.06f * progress;
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(x * (1.0f - scale), y * (1.0f - scale) + (1.0f - progress) * 5.0f);
+        context.getMatrices().scale(scale, scale);
         context.fill(x, y - 2, x + width, y + 11, cardBg());
         context.fill(x, y - 2, x + 2, y + 11, accent);
         context.fill(x + 2, y - 2, x + width, y - 1, (HovaConfig.cardBorderColor & 0x55FFFFFF) | 0x55000000);
         context.drawTextWithShadow(client.textRenderer, hudText(text), x + 6, y, textColor);
+        context.getMatrices().popMatrix();
     }
 
     private static void drawItemWidget(net.minecraft.client.gui.DrawContext context, ItemStack stack, int x, int y) {
