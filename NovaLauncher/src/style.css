@@ -283,3 +283,19 @@ button,a,input,select,textarea,[role="button"]{pointer-events:auto}
 /* Hide the browser's right-edge scrollbar while keeping page scrolling enabled. */
 html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* Live appearance preview: mirror the exact in-game card palette and opacity. */
+#hudLayoutStage .hud-layout-card{
+ background:color-mix(in srgb,var(--preview-bg,#050907) calc(var(--preview-alpha,.94)*100%),transparent)!important;
+ border-color:var(--preview-border,#20f05a)!important;
+ border-left-color:var(--preview-accent,#65f58a)!important;
+ color:var(--preview-text,#eaf5ec)!important;
+}
+#hudLayoutStage .hud-layout-card small{color:var(--preview-text,#eaf5ec)!important;opacity:.82}
+.hud-theme-preview .hud-preview-card{
+ background:color-mix(in srgb,var(--preview-bg,#050907) calc(var(--preview-alpha,.94)*100%),transparent)!important;
+ border-color:var(--preview-border,#20f05a)!important;
+ border-left-color:var(--preview-accent,#65f58a)!important;
+ color:var(--preview-text,#eaf5ec)!important;
+}
+.hud-theme-preview .hud-preview-card b{color:var(--preview-accent,#65f58a)!important}
