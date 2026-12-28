@@ -12,6 +12,7 @@ import java.nio.file.Path;
 public final class HovaConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("hova-visuals.json");
+    private static long lastModified = -1L;
     public static boolean visualsEnabled = true;
     public static int openMenuKey = 295; // F6 default
     public static int fpsStyle = 1;
@@ -47,6 +48,7 @@ public final class HovaConfig {
 
     public static void load() {
         if (!Files.exists(FILE)) return;
+        try { lastModified = Files.getLastModifiedTime(FILE).toMillis(); } catch (IOException ignored) {}
         try (var reader = Files.newBufferedReader(FILE)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
             visualsEnabled = getBoolean(json, "visualsEnabled", true);
@@ -159,6 +161,16 @@ public final class HovaConfig {
         }
     }
 
+    /** Reload launcher-edited settings while Minecraft is running. */
+    public static void reloadIfChanged() {
+        try {
+            if (Files.exists(FILE)) {
+                long modified = Files.getLastModifiedTime(FILE).toMillis();
+                if (modified != lastModified) load();
+            }
+        } catch (IOException ignored) {}
+    }
+
     public static void save() {
         JsonObject json = new JsonObject();
         json.addProperty("visualsEnabled", visualsEnabled);
@@ -257,6 +269,7 @@ public final class HovaConfig {
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json));
+            lastModified = Files.getLastModifiedTime(FILE).toMillis();
         } catch (IOException exception) {
             HovaVisualsClient.LOGGER.warn("Could not save Hova Visuals config.", exception);
         }
