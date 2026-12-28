@@ -223,8 +223,7 @@ $('createServer').onclick=async()=>{
   createdServer=result;$('serverFolder').textContent=result.folder;if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
   $('startServer').disabled=result.needsEula;
   msg('serverMessage',result.label+' подготовлен. '+(result.needsEula?'Прими EULA, чтобы запустить сервер.':'EULA уже принята — сервер готов к запуску.'));
-  $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…
-';
+  $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…\n';
  }catch(error){msg('serverMessage','Ошибка: '+error.message);}
  finally{button.disabled=false;}
 };
@@ -252,8 +251,7 @@ $('serverCommandSend').onclick=async()=>{
 $('serverCommand').addEventListener('keydown',event=>{if(event.key==='Enter')$('serverCommandSend').click();});
 window.nova.onServerLog(chunk=>{
  const consoleEl=$('serverLog');
- if(consoleEl.textContent==='Сервер подготовлен. Ожидает запуска…
-')consoleEl.textContent='';
+ if(consoleEl.textContent==='Сервер подготовлен. Ожидает запуска…\n')consoleEl.textContent='';
  consoleEl.textContent=(consoleEl.textContent+chunk).slice(-30000);consoleEl.scrollTop=consoleEl.scrollHeight;
 });
 window.nova.onServerState(async state=>{
@@ -262,9 +260,7 @@ window.nova.onServerState(async state=>{
  $('startServer').disabled=!createdServer||!$('eula').checked||state.running||state.starting;
  if(state.error)msg('serverMessage','Ошибка: '+state.error);
  if(!state.running){$('serverAddresses').textContent='';if(state.code!==undefined)msg('serverMessage',state.code===0?'Сервер корректно остановлен.':'Сервер завершился (код '+(state.code??'неизвестен')+'). Проверь консоль.');return;}
- try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='На этом ПК: '+info.local+(info.lan.length?'
-В локальной сети: '+info.lan.join('  ·  '):'
-LAN-адрес не найден. Проверь подключение к сети.');}
+ try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='На этом ПК: '+info.local+(info.lan.length?'\nВ локальной сети: '+info.lan.join('  ·  '):'\nLAN-адрес не найден. Проверь подключение к сети.');}
  catch(error){$('serverAddresses').textContent='Не удалось определить адреса: '+error.message;}
 });
 
