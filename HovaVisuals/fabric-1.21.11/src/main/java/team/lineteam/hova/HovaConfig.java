@@ -207,6 +207,7 @@ public final class HovaConfig {
         json.addProperty("statusCardScale",statusCardScale); json.addProperty("nearbyCardScale",nearbyCardScale); json.addProperty("targetCardScale",targetCardScale); json.addProperty("armorCardScale",armorCardScale);
         json.addProperty("cpsCardX",cpsCardX); json.addProperty("cpsCardY",cpsCardY); json.addProperty("keysCardX",keysCardX); json.addProperty("keysCardY",keysCardY);
         json.addProperty("cpsCardScale",cpsCardScale); json.addProperty("keysCardScale",keysCardScale); json.addProperty("hudFont",hudFont); json.addProperty("hudEditorResolution",hudEditorResolution);
+        json.addProperty("effectCardX",effectCardX);json.addProperty("effectCardY",effectCardY);json.addProperty("extrasCardX",extrasCardX);json.addProperty("extrasCardY",extrasCardY);json.addProperty("armorBarsCardX",armorBarsCardX);json.addProperty("armorBarsCardY",armorBarsCardY);json.addProperty("itemDurabilityCardX",itemDurabilityCardX);json.addProperty("itemDurabilityCardY",itemDurabilityCardY);
         json.addProperty("showFps", HovaHud.showFps);
         json.addProperty("showPing", HovaHud.showPing);
         json.addProperty("showCoordinates", HovaHud.showCoordinates);
