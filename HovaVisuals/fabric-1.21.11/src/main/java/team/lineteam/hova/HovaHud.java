@@ -151,10 +151,8 @@ context.fill(x, y - 2, x + width, y + 11, cardBg());
         int[] accents = {HovaConfig.cardAccentColor, HovaConfig.cardAccentColor, HovaConfig.cardAccentColor, HovaConfig.cardAccentColor,
                          HovaConfig.cardAccentColor, HovaConfig.cardAccentColor};
         int accent = accents[Math.abs(key.hashCode()) % accents.length];
-        context.fill(x - 3, y - 3, x + 19, y + 19, cardBg());
-        context.fill(x - 3, y - 3, x + 19, y - 2, accent);
-        context.fill(x - 3, y - 3, x - 2, y + 19, accent);
-        context.fill(x + 18, y - 3, x + 19, y + 19, HovaConfig.cardBorderColor);
+        neonCard(context, x - 3, y - 3, 22, 22);
+        context.fill(x - 3, y - 3, x + 19, y - 3 + Math.max(2,HovaConfig.cardBorderWidth), accent);
         context.drawItem(stack, x, y);
     }
 
