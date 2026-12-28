@@ -283,9 +283,11 @@ public final class HovaHud {
                 beginCardScale(drawContext,nx,ny,HovaConfig.nearbyCardScale);neonCard(drawContext,nx,ny,cw,ch);drawContext.drawTextWithShadow(client.textRenderer,"PLAYERS NEARBY",nx+9,ny+7,0xFF65F58A);int ry=ny+20;
                 if(count==0)drawContext.drawText(client.textRenderer,"Nobody within 64 blocks",nx+9,ry+4,0xFF9AB7A1,false);else for(int i=0;i<count;i++){var player=nearby.get(i);playerCard(drawContext,client,player,nx+5,ry,cw-10,playerDirection(client.player,player));ry+=36;}endCardScale(drawContext);
             }
-            if (showKeystrokes || showCompass || showCps) {
-                int rightX = client.getWindow().getScaledWidth() - 92;
-                int rightY = 28;
+            if (showKeystrokes || showCompass) {
+                int rightX = HovaConfig.keysCardX < 0 ? screenW - 92 : HovaConfig.keysCardX;
+                int rightY = HovaConfig.keysCardY < 0 ? 28 : HovaConfig.keysCardY;
+                beginCardScale(drawContext, rightX, rightY, HovaConfig.keysCardScale);
+                neonCard(drawContext, rightX - 5, rightY - 5, 92, showKeystrokes ? 70 : 28);
                 long handle = client.getWindow().getHandle();
                 if (showKeystrokes) {
                     drawKey(drawContext, client, "W", rightX + 22, rightY, org.lwjgl.glfw.GLFW.GLFW_KEY_W, handle);
@@ -294,26 +296,31 @@ public final class HovaHud {
                     drawKey(drawContext, client, "D", rightX + 44, rightY + 20, org.lwjgl.glfw.GLFW.GLFW_KEY_D, handle);
                     drawKey(drawContext, client, "SPACE", rightX, rightY + 40, org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE, handle);
                     drawKey(drawContext, client, "SHIFT", rightX + 48, rightY + 40, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT, handle);
-                    rightY += 66;
                 }
                 if (showCompass) {
                     String compass = "COMPASS: " + client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT) + " / " + Math.round(client.player.getYaw()) + "°";
-                    drawWidgetText(drawContext, client, compass, rightX - 8, rightY, 0xFF9ED9C0);
-                    rightY += 14;
+                    drawWidgetText(drawContext, client, compass, rightX - 8, rightY + (showKeystrokes ? 66 : 4), HovaConfig.cardAccentColor);
                 }
-                if (showCps) {
-                    boolean leftDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(handle, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
-                    boolean rightDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(handle, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
-                    if (leftDown && !leftMouseDown) leftClicks++;
-                    if (rightDown && !rightMouseDown) rightClicks++;
-                    leftMouseDown = leftDown; rightMouseDown = rightDown;
-                    long now = System.currentTimeMillis();
-                    if (now - cpsWindowStart >= 1000L) {
-                        leftCps = leftClicks; rightCps = rightClicks;
-                        leftClicks = 0; rightClicks = 0; cpsWindowStart = now;
-                    }
-                    drawWidgetText(drawContext, client, "CPS: " + leftCps + " | " + rightCps, rightX - 8, rightY, 0xFFFFD27A);
+                endCardScale(drawContext);
+            }
+            if (showCps) {
+                long handle = client.getWindow().getHandle();
+                boolean leftDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(handle, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+                boolean rightDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(handle, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+                if (leftDown && !leftMouseDown) leftClicks++;
+                if (rightDown && !rightMouseDown) rightClicks++;
+                leftMouseDown = leftDown; rightMouseDown = rightDown;
+                long now = System.currentTimeMillis();
+                if (now - cpsWindowStart >= 1000L) {
+                    leftCps = leftClicks; rightCps = rightClicks;
+                    leftClicks = 0; rightClicks = 0; cpsWindowStart = now;
                 }
+                int cpsX = HovaConfig.cpsCardX < 0 ? screenW - 140 : HovaConfig.cpsCardX;
+                int cpsY = HovaConfig.cpsCardY < 0 ? screenH - 42 : HovaConfig.cpsCardY;
+                beginCardScale(drawContext, cpsX, cpsY, HovaConfig.cpsCardScale);
+                neonCard(drawContext, cpsX, cpsY, 118, 24);
+                drawContext.drawTextWithShadow(client.textRenderer, hudText("CPS  L " + leftCps + "  R " + rightCps), cpsX + 8, cpsY + 8, HovaConfig.cardAccentColor);
+                endCardScale(drawContext);
             }
 
             if (client.world != null) {
