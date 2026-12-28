@@ -419,7 +419,7 @@ function loadHudLayout(cfg){
   const rawY=hasSavedY?cfg[meta.y]:meta.defaultY;
   hudLayoutPositions[key]={x:clampHudLayout(oldResolution&&hasSavedX?rawX*2:rawX,1920),y:clampHudLayout(oldResolution&&hasSavedY?rawY*2:rawY,1080),scale:Math.max(.2,Math.min(2,Number.isFinite(Number(cfg[meta.scale]))?Number(cfg[meta.scale]):1))};
  }
- hudLayoutSelected='status';paintHudLayout();
+ hudLayoutSelected='status';paintHudLayout();updateLayoutCardVisibility();
 }
 function updateHudLayoutAxis(axis,value){
  const pos=hudLayoutPositions[hudLayoutSelected];if(!pos)return;
