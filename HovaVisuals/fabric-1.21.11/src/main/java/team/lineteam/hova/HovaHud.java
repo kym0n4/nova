@@ -234,6 +234,7 @@ if (showWorldClock && client.world != null) {
                     String.format(java.util.Locale.ROOT, "TIME: %02d:%02d", hour, minute), x, y, 0xFFFFD27A);
                 y += 12;
             }
+            int effectX=HovaConfig.effectCardX<0?8:Math.round(HovaConfig.effectCardX*screenW/1920f), effectY=HovaConfig.effectCardY<0?screenH/2-40:Math.round(HovaConfig.effectCardY*screenH/1080f);
             if (showPotionHud) {
                 int shown = 0;
                 for (var effect : client.player.getStatusEffects()) {
@@ -242,8 +243,8 @@ if (showWorldClock && client.world != null) {
                     int totalSeconds = Math.max(0, effect.getDuration()) / 20;
                     String duration = String.format(java.util.Locale.ROOT, "%d:%02d", totalSeconds / 60, totalSeconds % 60);
                     drawWidgetText(drawContext, client,
-                        effectName + " " + duration, x, y, 0xFFB9D8FF);
-                    y += 12;
+                        effectName + " " + duration, effectX, effectY, 0xFFB9D8FF);
+                    effectY += 12;
                     shown++;
                 }
             }
@@ -340,8 +341,8 @@ if (showWorldClock && client.world != null) {
                 if (showBlockBelow) { String below = client.world.getBlockState(playerPos.down()).getBlock().getName().getString(); drawWidgetText(drawContext, client, "UNDERFOOT: " + below, x, y, 0xFF9ED9C0); y += 12; }
             }
 
-            int itemY = client.getWindow().getScaledHeight() - 58;
-            int itemX = client.getWindow().getScaledWidth() / 2 - 90;
+            int itemY = HovaConfig.extrasCardY<0?screenH-58:Math.round(HovaConfig.extrasCardY*screenH/1080f);
+            int itemX = HovaConfig.extrasCardX<0?screenW/2-90:Math.round(HovaConfig.extrasCardX*screenW/1920f);
             ItemStack mainHand = client.player.getMainHandStack();
             ItemStack offHand = client.player.getOffHandStack();
             if (showMiniSword && mainHand.getItem().toString().toLowerCase(java.util.Locale.ROOT).contains("sword")) { drawItemWidget(drawContext, mainHand, itemX, itemY); itemX += 22; }
@@ -362,7 +363,7 @@ if (showWorldClock && client.world != null) {
             if (showArmorDurabilityBars) { int ax=HovaConfig.armorBarsCardX<0?screenW-76:Math.round(HovaConfig.armorBarsCardX*screenW/1920f), ay=HovaConfig.armorBarsCardY<0?screenH-58:Math.round(HovaConfig.armorBarsCardY*screenH/1080f); for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}) { ItemStack armor=client.player.getEquippedStack(slot); if(!armor.isEmpty()&&armor.isDamageable()){int pct=(armor.getMaxDamage()-armor.getDamage())*100/armor.getMaxDamage();drawContext.fill(ax,ay,ax+64,ay+3,(HovaConfig.cardBorderColor & 0x00FFFFFF) | 0x55000000);drawContext.fill(ax,ay,ax+pct*64/100,ay+3,HovaConfig.cardAccentColor);ay+=5;}}}
             if (showEnchantMarker && !mainHand.isEmpty() && mainHand.hasEnchantments()) drawWidgetText(drawContext, client,"✦",client.getWindow().getScaledWidth()/2+12,itemY+4,0xFFFFD75E);
             if (showHotbarItemName && !mainHand.isEmpty()) drawContext.drawCenteredTextWithShadow(client.textRenderer,mainHand.getName().getString(),client.getWindow().getScaledWidth()/2,client.getWindow().getScaledHeight()-72,HovaConfig.cardTextColor);
-            if (showEffectIcons) { int ex=HovaConfig.effectCardX<0?8:Math.round(HovaConfig.effectCardX*screenW/1920f), ey=HovaConfig.effectCardY<0?screenH/2-40:Math.round(HovaConfig.effectCardY*screenH/1080f); for (var effect : client.player.getStatusEffects()) { String effectLabel = effect.getEffectType().value().getName().getString(); if (effectLabel.length() > 3) effectLabel = effectLabel.substring(0, 3); drawWidgetText(drawContext, client, effectLabel.toUpperCase(java.util.Locale.ROOT), ex, ey, 0xFFB9D8FF); ey += 12; } }
+            if (showEffectIcons) { int ex=effectX, ey=effectY+(showPotionHud?4:0); for (var effect : client.player.getStatusEffects()) { String effectLabel = effect.getEffectType().value().getName().getString(); if (effectLabel.length() > 3) effectLabel = effectLabel.substring(0, 3); drawWidgetText(drawContext, client, effectLabel.toUpperCase(java.util.Locale.ROOT), ex, ey, 0xFFB9D8FF); ey += 12; } }
             if (showUseProgress && client.player.isUsingItem()) { int total=Math.max(1,client.player.getItemUseTimeLeft()+client.player.getItemUseTime());int pct=Math.min(100,Math.max(0,client.player.getItemUseTime())*100/total);int ux=client.getWindow().getScaledWidth()/2-50,uy=client.getWindow().getScaledHeight()/2+30;drawContext.fill(ux,uy,ux+100,uy+4,(HovaConfig.cardBorderColor & 0x00FFFFFF) | 0x55000000);drawContext.fill(ux,uy,ux+pct,uy+4,HovaConfig.cardAccentColor);}
             if (showOffhandIcon && !offHand.isEmpty()) drawItemWidget(drawContext, offHand,8,client.getWindow().getScaledHeight()-58);
 
