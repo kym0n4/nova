@@ -50,7 +50,7 @@ public final class HovaConfig {
     public static void load() {
         if (!Files.exists(FILE)) return;
         try { lastModified = Files.getLastModifiedTime(FILE).toMillis();
-            lastSize = Files.size(FILE); lastSize = Files.size(FILE); } catch (IOException ignored) {}
+            lastSize = Files.size(FILE); } catch (IOException ignored) {}
         try (var reader = Files.newBufferedReader(FILE)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
             visualsEnabled = getBoolean(json, "visualsEnabled", true);
@@ -275,6 +275,7 @@ public final class HovaConfig {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json));
             lastModified = Files.getLastModifiedTime(FILE).toMillis();
+            lastSize = Files.size(FILE);
         } catch (IOException exception) {
             HovaVisualsClient.LOGGER.warn("Could not save Hova Visuals config.", exception);
         }
