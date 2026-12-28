@@ -223,7 +223,8 @@ $('createServer').onclick=async()=>{
   createdServer=result;$('serverFolder').textContent=result.folder;if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
   $('startServer').disabled=result.needsEula;
   msg('serverMessage',result.label+' подготовлен. '+(result.needsEula?'Прими EULA, чтобы запустить сервер.':'EULA уже принята — сервер готов к запуску.'));
-  $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…\n';
+  $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…
+';
  }catch(error){msg('serverMessage','Ошибка: '+error.message);}
  finally{button.disabled=false;}
 };
@@ -251,7 +252,8 @@ $('serverCommandSend').onclick=async()=>{
 $('serverCommand').addEventListener('keydown',event=>{if(event.key==='Enter')$('serverCommandSend').click();});
 window.nova.onServerLog(chunk=>{
  const consoleEl=$('serverLog');
- if(consoleEl.textContent==='Сервер подготовлен. Ожидает запуска…\n')consoleEl.textContent='';
+ if(consoleEl.textContent==='Сервер подготовлен. Ожидает запуска…
+')consoleEl.textContent='';
  consoleEl.textContent=(consoleEl.textContent+chunk).slice(-30000);consoleEl.scrollTop=consoleEl.scrollHeight;
 });
 window.nova.onServerState(async state=>{
@@ -260,7 +262,9 @@ window.nova.onServerState(async state=>{
  $('startServer').disabled=!createdServer||!$('eula').checked||state.running||state.starting;
  if(state.error)msg('serverMessage','Ошибка: '+state.error);
  if(!state.running){$('serverAddresses').textContent='';if(state.code!==undefined)msg('serverMessage',state.code===0?'Сервер корректно остановлен.':'Сервер завершился (код '+(state.code??'неизвестен')+'). Проверь консоль.');return;}
- try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='На этом ПК: '+info.local+(info.lan.length?'\nВ локальной сети: '+info.lan.join('  ·  '):'\nLAN-адрес не найден. Проверь подключение к сети.');}
+ try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='На этом ПК: '+info.local+(info.lan.length?'
+В локальной сети: '+info.lan.join('  ·  '):'
+LAN-адрес не найден. Проверь подключение к сети.');}
  catch(error){$('serverAddresses').textContent='Не удалось определить адреса: '+error.message;}
 });
 
@@ -353,6 +357,9 @@ function applyHudAppearancePreview(){
  const transparency=Math.max(0,Math.min(255,Number($('cardBackgroundAlpha')?.value??15)));
  const alpha=(255-transparency)/255;
  const bg=hex('cardBackgroundColor'),border=hex('cardBorderColor'),text=hex('cardTextColor'),accent=hex('cardAccentColor');
+ const borderWidth=Math.max(1,Math.min(5,Number($('cardBorderWidth')?.value??2)));
+ const radius=Math.max(0,Math.min(14,Number($('cardCornerRadius')?.value??7)));
+ const glow=!!$('cardGlow')?.checked;
  const rgb=bg.slice(1);
  const bgRgba='rgba('+parseInt(rgb.slice(0,2),16)+','+parseInt(rgb.slice(2,4),16)+','+parseInt(rgb.slice(4,6),16)+','+alpha+')';
  const apply=el=>{
@@ -362,6 +369,9 @@ function applyHudAppearancePreview(){
   el.style.setProperty('--preview-border',border);
   el.style.setProperty('--preview-text',text);
   el.style.setProperty('--preview-accent',accent);
+  el.style.setProperty('--preview-border-width',borderWidth+'px');
+  el.style.setProperty('--preview-radius',radius+'px');
+  el.style.setProperty('--preview-glow',glow?'0 0 16px '+border+'55':'none');
  };
  apply(stage);
  const preview=document.querySelector('.hud-theme-preview');if(preview)apply(preview);
@@ -484,6 +494,8 @@ async function loadVisuals(){
    });
   });
   $('hudFont').value=String(Number.isInteger(cfg.hudFont)?cfg.hudFont:0);
+  $('cardBorderWidth').value=Number.isInteger(cfg.cardBorderWidth)?cfg.cardBorderWidth:2;$('cardBorderWidthValue').textContent=$('cardBorderWidth').value+' px';
+  $('cardCornerRadius').value=Number.isInteger(cfg.cardCornerRadius)?cfg.cardCornerRadius:7;$('cardCornerRadiusValue').textContent=$('cardCornerRadius').value+' px';$('cardGlow').checked=cfg.cardGlow!==false;
   loadHudLayout(cfg);applyHudAppearancePreview();renderVisualModes();visualsLoaded=true;
   target.querySelectorAll('[data-visual-key]').forEach(input=>input.addEventListener('change',updateLayoutCardVisibility));
   const names=await window.nova.listFiles('mods');const installed=names.some(n=>n.toLowerCase().includes('hova-visuals'));
@@ -494,7 +506,7 @@ $('saveVisuals').onclick=async()=>{
  try{
   const cfg=await window.nova.getVisualsConfig();cfg.visualsEnabled=$('toggleVisuals').dataset.enabled!=='false';document.querySelectorAll('[data-visual-key]').forEach(input=>cfg[input.dataset.visualKey]=input.checked);cfg.openMenuKey=Number($('visualMenuKey').value);cfg.fpsStyle=Number($('fpsStyle').value);cfg.fpsShowLabel=$('fpsShowLabel').checked;cfg.fpsShowIcon=$('fpsShowIcon').checked;cfg.localNight=$('visualLocalTime').value==='true';cfg.timeToggleKey=Number($('visualTimeKey').value);cfg.timeOverrideEnabled=$('visualTimeEnabled').checked;cfg.showTimeWidget=$('visualTimeWidget').checked;
   const parseColor=id=>parseInt($ (id).value.slice(1),16) | 0xFF000000;
-  cfg.cardBackgroundColor=parseColor('cardBackgroundColor');cfg.cardBorderColor=parseColor('cardBorderColor');cfg.cardTextColor=parseColor('cardTextColor');cfg.cardAccentColor=parseColor('cardAccentColor');cfg.cardBackgroundAlpha=255-Number($('cardBackgroundAlpha').value);cfg.hudFont=Number($('hudFont').value);
+  cfg.cardBackgroundColor=parseColor('cardBackgroundColor');cfg.cardBorderColor=parseColor('cardBorderColor');cfg.cardTextColor=parseColor('cardTextColor');cfg.cardAccentColor=parseColor('cardAccentColor');cfg.cardBackgroundAlpha=255-Number($('cardBackgroundAlpha').value);cfg.hudFont=Number($('hudFont').value);cfg.cardBorderWidth=Number($('cardBorderWidth').value);cfg.cardCornerRadius=Number($('cardCornerRadius').value);cfg.cardGlow=$('cardGlow').checked;
   saveHudLayout(cfg);
   const result=await window.nova.saveVisualsConfig(cfg);msg('visualsMessage','Настройки сохранены: '+result.file);msg('visualsProfileMessage','Твои настройки HUD сохранены.');
  }catch(e){msg('visualsMessage','Ошибка сохранения: '+e.message)}
