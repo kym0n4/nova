@@ -68,15 +68,15 @@
   <label>Цвет рамки<input type="color" id="cardBorderColor" value="#20f05a"></label>
   <label>Цвет текста<input type="color" id="cardTextColor" value="#eaf5ec"></label>
   <label>Цвет акцента<input type="color" id="cardAccentColor" value="#65f58a"></label>
-  <label class="fps-check">Прозрачность фона <output id="cardAlphaValue">94%</output><input type="range" id="cardBackgroundAlpha" min="0" max="255" value="240"></label>
-  <label>Шрифт HUD<select id="hudFont"><option value="0">Minecraft Default</option><option value="1">Minecraft Uniform</option></select></label>
+  <label class="fps-check">Прозрачность фона <output id="cardAlphaValue">6%</output><input type="range" id="cardBackgroundAlpha" min="0" max="255" value="15"></label>
+  <label>Шрифт HUD<select id="hudFont"><option value="0">Обычный — стандартный Minecraft</option><option value="1">Ровный — Minecraft Uniform</option></select></label>
  </div>
  <p class="muted">Настройки применяются ко всем карточкам HUD и сохраняются кнопкой «СОХРАНИТЬ» ниже.</p>
 </div>
 <div class="hud-theme-preview"><span class="hud-preview-card">✦ FPS <b>144</b></span><span class="hud-preview-card blue">PING <b>32 ms</b></span><span class="hud-preview-card violet">XYZ <b>120 / 64 / -45</b></span></div>
 </div>
 <div class="hud-layout-setting" id="hudLayoutSettingAnchor">
- <div class="panel-head"><div><h3>Расположение карточек HUD</h3><p class="muted">Перетаскивай карточки мышкой по полю или выбери карточку и укажи координаты X / Y.</p></div><span class="mode-count">HUD LAYOUT</span></div>
+ <div class="panel-head"><div><h3>Расположение карточек HUD</h3><p class="muted">Поле 1920 × 1080. Перетаскивай карточки мышкой или укажи координаты X / Y в пикселях Full HD.</p></div><span class="mode-count">HUD LAYOUT</span></div>
  <div class="hud-layout-stage" id="hudLayoutStage">
   <div class="hud-layout-card selected" data-layout-card="status">✦ FPS 144 · XYZ 120 / 64 / -45</div>
   <div class="hud-layout-card" data-layout-card="nearby">ИГРОКИ РЯДОМ<br><small>Steve · Alex · Nova</small></div>
@@ -87,8 +87,8 @@
  </div>
  <div class="hud-layout-controls">
   <label>Карточка<select id="hudLayoutSelect"><option value="status">Статистика</option><option value="nearby">Игроки рядом</option><option value="target">Цель</option><option value="armor">Броня</option><option value="cps">CPS</option><option value="keys">Клавиши</option></select></label>
-  <label>Позиция X<input id="hudLayoutX" type="number" min="0" max="960" step="1" value="8"></label>
-  <label>Позиция Y<input id="hudLayoutY" type="number" min="0" max="540" step="1" value="8"></label>
+  <label>Позиция X<input id="hudLayoutX" type="number" min="0" max="1920" step="1" value="16"></label>
+  <label>Позиция Y<input id="hudLayoutY" type="number" min="0" max="1080" step="1" value="16"></label>
   <label class="hud-scale-control">Масштаб <output id="hudLayoutScaleValue">100%</output><input id="hudLayoutScale" type="range" min="20" max="200" step="5" value="100"></label>
   <button class="outline" id="hudLayoutReset" type="button">СБРОСИТЬ ПОЗИЦИИ</button>
  </div>
