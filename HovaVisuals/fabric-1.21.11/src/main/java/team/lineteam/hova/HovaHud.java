@@ -130,7 +130,7 @@ public final class HovaHud {
     // stable per feature label, so widgets remain visually distinct while values update.
     private static net.minecraft.text.Text hudText(String value) {
         String font = HovaConfig.hudFont == 1 ? "uniform" : "default";
-        return net.minecraft.text.Text.literal(value).setStyle(net.minecraft.text.Style.EMPTY.withFont(net.minecraft.util.Identifier.of("minecraft", font)));
+        return net.minecraft.text.Text.literal(value).setStyle(net.minecraft.text.Style.EMPTY.withFont(new net.minecraft.text.StyleSpriteSource.Font(net.minecraft.util.Identifier.of("minecraft", font))));
     }
 
     private static void drawWidgetText(net.minecraft.client.gui.DrawContext context, MinecraftClient client,
