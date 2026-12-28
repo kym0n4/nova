@@ -72,9 +72,7 @@ public final class HovaHud {
     private static boolean leftMouseDown, rightMouseDown;
     private static int leftClicks, rightClicks, leftCps, rightCps;
     private static long cpsWindowStart = System.currentTimeMillis();
-    private static final long hudEnterStart = System.currentTimeMillis();
-    private static float hudEnterProgress() { return Math.min(1.0f, Math.max(0.0f, (System.currentTimeMillis() - hudEnterStart) / 240.0f)); }
-    private HovaHud() {}
+private HovaHud() {}
     private static void roundedFill(net.minecraft.client.gui.DrawContext c,int x,int y,int w,int h,int r,int color){
         r=Math.max(1,Math.min(r,Math.min(w,h)/2));
         for(int row=0;row<h;row++){double dy=row<r?r-row-0.5:row>=h-r?row-(h-r)+0.5:0;int inset=(row<r||row>=h-r)?r-(int)Math.floor(Math.sqrt(Math.max(0,r*r-dy*dy))):0;c.fill(x+inset,y+row,x+w-inset,y+row+1,color);}
@@ -141,15 +139,10 @@ public final class HovaHud {
                          HovaConfig.cardAccentColor, HovaConfig.cardAccentColor, HovaConfig.cardAccentColor, HovaConfig.cardAccentColor};
         int accent = accents[hash % accents.length];
         int width = Math.max(28, client.textRenderer.getWidth(text) + 12);
-        float progress = hudEnterProgress(), scale = 0.94f + 0.06f * progress;
-        context.getMatrices().pushMatrix();
-        context.getMatrices().translate(x * (1.0f - scale), y * (1.0f - scale) + (1.0f - progress) * 5.0f);
-        context.getMatrices().scale(scale, scale);
-        context.fill(x, y - 2, x + width, y + 11, cardBg());
+context.fill(x, y - 2, x + width, y + 11, cardBg());
         context.fill(x, y - 2, x + 2, y + 11, accent);
         context.fill(x + 2, y - 2, x + width, y - 1, (HovaConfig.cardBorderColor & 0x55FFFFFF) | 0x55000000);
         context.drawTextWithShadow(client.textRenderer, hudText(text), x + 6, y, textColor);
-        context.getMatrices().popMatrix();
     }
 
     private static void drawItemWidget(net.minecraft.client.gui.DrawContext context, ItemStack stack, int x, int y) {
@@ -286,8 +279,8 @@ if (showWorldClock && client.world != null) {
                 if(count==0)drawContext.drawText(client.textRenderer,"Nobody within 64 blocks",nx+9,ry+4,0xFF9AB7A1,false);else for(int i=0;i<count;i++){var player=nearby.get(i);playerCard(drawContext,client,player,nx+5,ry,cw-10,playerDirection(client.player,player));ry+=36;}endCardScale(drawContext);
             }
             if (showKeystrokes || showCompass) {
-                int rightX = HovaConfig.keysCardX < 0 ? screenW - 92 : HovaConfig.keysCardX;
-                int rightY = HovaConfig.keysCardY < 0 ? 28 : HovaConfig.keysCardY;
+                int rightX = HovaConfig.keysCardX < 0 ? screenW - 92 : Math.round(HovaConfig.keysCardX*screenW/1920f);
+                int rightY = HovaConfig.keysCardY < 0 ? 28 : Math.round(HovaConfig.keysCardY*screenH/1080f);
                 beginCardScale(drawContext, rightX, rightY, HovaConfig.keysCardScale);
                 neonCard(drawContext, rightX - 5, rightY - 5, 92, showCompass ? (showKeystrokes ? 88 : 28) : (showKeystrokes ? 70 : 28));
                 long handle = client.getWindow().getHandle();
@@ -317,8 +310,8 @@ if (showWorldClock && client.world != null) {
                     leftCps = leftClicks; rightCps = rightClicks;
                     leftClicks = 0; rightClicks = 0; cpsWindowStart = now;
                 }
-                int cpsX = HovaConfig.cpsCardX < 0 ? screenW - 140 : HovaConfig.cpsCardX;
-                int cpsY = HovaConfig.cpsCardY < 0 ? screenH - 42 : HovaConfig.cpsCardY;
+                int cpsX = HovaConfig.cpsCardX < 0 ? screenW - 140 : Math.round(HovaConfig.cpsCardX*screenW/1920f);
+                int cpsY = HovaConfig.cpsCardY < 0 ? screenH - 42 : Math.round(HovaConfig.cpsCardY*screenH/1080f);
                 beginCardScale(drawContext, cpsX, cpsY, HovaConfig.cpsCardScale);
                 neonCard(drawContext, cpsX, cpsY, 118, 24);
                 drawContext.drawTextWithShadow(client.textRenderer, hudText("CPS  L " + leftCps + "  R " + rightCps), cpsX + 8, cpsY + 8, HovaConfig.cardAccentColor);
