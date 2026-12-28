@@ -350,7 +350,7 @@ function clampHudLayout(v,max){return Math.max(0,Math.min(max,Number.isFinite(Nu
 function applyHudAppearancePreview(){
  const stage=$('hudLayoutStage');if(!stage)return;
  const hex=id=>$(id)?.value||'#050907';
- const transparency=Math.max(0,Math.min(255,Number($('cardBackgroundAlpha')?.value??15)));
+ const transparency=Math.max(0,Math.min(100,Number($('cardBackgroundAlpha')?.value??6)) * 2.55);
  const alpha=(255-transparency)/255;
  const bg=hex('cardBackgroundColor'),border=hex('cardBorderColor'),text=hex('cardTextColor'),accent=hex('cardAccentColor');
  const borderWidth=Math.max(1,Math.min(5,Number($('cardBorderWidth')?.value??2)));
@@ -466,8 +466,8 @@ async function loadVisuals(){
   $('cardBorderColor').value=toHex(cfg.cardBorderColor??0xFF20F05A);
   $('cardTextColor').value=toHex(cfg.cardTextColor??0xFFEAF5EC);
   $('cardAccentColor').value=toHex(cfg.cardAccentColor??0xFF65F58A);
-  $('cardBackgroundAlpha').value=255-(Number.isInteger(cfg.cardBackgroundAlpha)?cfg.cardBackgroundAlpha:240);
-  $('cardAlphaValue').textContent=Math.round(Number($('cardBackgroundAlpha').value)/255*100)+'%';target.innerHTML='';updateVisualsMasterControl(cfg.visualsEnabled!==false);$('visualMenuKey').value=String(Number.isInteger(cfg.openMenuKey)?cfg.openMenuKey:295);$('fpsStyle').value=String(Number.isInteger(cfg.fpsStyle)?cfg.fpsStyle:1);$('fpsShowLabel').checked=cfg.fpsShowLabel!==false;$('fpsShowIcon').checked=cfg.fpsShowIcon!==false;$('visualLocalTime').value=String(!!cfg.localNight);$('visualTimeKey').value=String(Number.isInteger(cfg.timeToggleKey)?cfg.timeToggleKey:298);$('visualTimeEnabled').checked=!!cfg.timeOverrideEnabled;$('visualTimeWidget').checked=cfg.showTimeWidget!==false;
+  $('cardBackgroundAlpha').value=Math.round((255-(Number.isInteger(cfg.cardBackgroundAlpha)?cfg.cardBackgroundAlpha:240))*100/255);
+  $('cardAlphaValue').textContent=Math.round(Number($('cardBackgroundAlpha').value))+'%';target.innerHTML='';updateVisualsMasterControl(cfg.visualsEnabled!==false);$('visualMenuKey').value=String(Number.isInteger(cfg.openMenuKey)?cfg.openMenuKey:295);$('fpsStyle').value=String(Number.isInteger(cfg.fpsStyle)?cfg.fpsStyle:1);$('fpsShowLabel').checked=cfg.fpsShowLabel!==false;$('fpsShowIcon').checked=cfg.fpsShowIcon!==false;$('visualLocalTime').value=String(!!cfg.localNight);$('visualTimeKey').value=String(Number.isInteger(cfg.timeToggleKey)?cfg.timeToggleKey:298);$('visualTimeEnabled').checked=!!cfg.timeOverrideEnabled;$('visualTimeWidget').checked=cfg.showTimeWidget!==false;
   VISUAL_GROUPS.forEach(([group,items])=>{
    const heading=document.createElement('div');heading.className='visual-group';heading.textContent=group;target.appendChild(heading);
    items.forEach(([key,label])=>{
@@ -502,7 +502,7 @@ $('saveVisuals').onclick=async()=>{
  try{
   const cfg=await window.nova.getVisualsConfig();cfg.visualsEnabled=$('toggleVisuals').dataset.enabled!=='false';document.querySelectorAll('[data-visual-key]').forEach(input=>cfg[input.dataset.visualKey]=input.checked);cfg.openMenuKey=Number($('visualMenuKey').value);cfg.fpsStyle=Number($('fpsStyle').value);cfg.fpsShowLabel=$('fpsShowLabel').checked;cfg.fpsShowIcon=$('fpsShowIcon').checked;cfg.localNight=$('visualLocalTime').value==='true';cfg.timeToggleKey=Number($('visualTimeKey').value);cfg.timeOverrideEnabled=$('visualTimeEnabled').checked;cfg.showTimeWidget=$('visualTimeWidget').checked;
   const parseColor=id=>parseInt($ (id).value.slice(1),16) | 0xFF000000;
-  cfg.cardBackgroundColor=parseColor('cardBackgroundColor');cfg.cardBorderColor=parseColor('cardBorderColor');cfg.cardTextColor=parseColor('cardTextColor');cfg.cardAccentColor=parseColor('cardAccentColor');cfg.cardBackgroundAlpha=255-Number($('cardBackgroundAlpha').value);cfg.hudFont=Number($('hudFont').value);cfg.cardBorderWidth=Number($('cardBorderWidth').value);cfg.cardCornerRadius=Number($('cardCornerRadius').value);cfg.cardGlow=$('cardGlow').checked;
+  cfg.cardBackgroundColor=parseColor('cardBackgroundColor');cfg.cardBorderColor=parseColor('cardBorderColor');cfg.cardTextColor=parseColor('cardTextColor');cfg.cardAccentColor=parseColor('cardAccentColor');cfg.cardBackgroundAlpha=255-Math.round(Number($('cardBackgroundAlpha').value)*255/100);cfg.hudFont=Number($('hudFont').value);cfg.cardBorderWidth=Number($('cardBorderWidth').value);cfg.cardCornerRadius=Number($('cardCornerRadius').value);cfg.cardGlow=$('cardGlow').checked;
   saveHudLayout(cfg);
   const result=await window.nova.saveVisualsConfig(cfg);msg('visualsMessage','Настройки сохранены: '+result.file);msg('visualsProfileMessage','Твои настройки HUD сохранены.');
  }catch(e){msg('visualsMessage','Ошибка сохранения: '+e.message)}
@@ -528,7 +528,7 @@ $('installVisuals').onclick=async()=>{
  finally{button.disabled=false;updateVisualsLoaderInfo()}
 };
 ['cardBackgroundColor','cardBorderColor','cardTextColor','cardAccentColor'].forEach(id=>$(id).addEventListener('input',applyHudAppearancePreview));
-$('cardBackgroundAlpha').addEventListener('input',e=>{$('cardAlphaValue').textContent=Math.round(Number(e.target.value)/255*100)+'%';applyHudAppearancePreview();});
+$('cardBackgroundAlpha').addEventListener('input',e=>{$('cardAlphaValue').textContent=Math.round(Number(e.target.value))+'%';applyHudAppearancePreview();});
 $('cardBorderWidth').addEventListener('input',e=>{$('cardBorderWidthValue').textContent=e.target.value+' px';applyHudAppearancePreview();});
 $('cardCornerRadius').addEventListener('input',e=>{$('cardCornerRadiusValue').textContent=e.target.value+' px';applyHudAppearancePreview();});
 $('cardGlow').addEventListener('change',applyHudAppearancePreview);
