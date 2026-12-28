@@ -137,6 +137,35 @@
   <div class="actions"><button class="primary" id="createServer">СОЗДАТЬ И СКАЧАТЬ</button><span id="serverMessage" class="hint">Выбери параметры и создай сервер.</span></div>
   <div class="hint" id="serverFolder"></div>
  </div>
+
+ <div class="panel paper-plugin-panel" id="paperPluginPanel">
+  <div class="panel-head"><div><h3>3. Плагины Paper</h3><p class="muted">Каталог Modrinth, установленные JAR-файлы и редактор конфигураций.</p></div><span class="mode-count">PAPER ONLY</span></div>
+  <div class="form-grid">
+   <label>Paper-сервер<select id="paperServerSelect"><option value="">Загружаем серверы…</option></select></label>
+   <label>Версия Minecraft<input id="paperPluginVersion" value="" readonly placeholder="Выбери Paper-сервер"></label>
+  </div>
+  <div class="visuals-tabs paper-plugin-tabs">
+   <button class="visual-tab active" data-plugin-tab="catalog">＋ Каталог плагинов</button>
+   <button class="visual-tab" data-plugin-tab="installed">▣ Установленные плагины</button>
+   <button class="visual-tab" data-plugin-tab="files">⚙ Файлы и конфиги</button>
+  </div>
+  <div id="paperPluginCatalogPanel" class="paper-plugin-pane">
+   <div class="catalog-search"><input id="paperPluginQuery" placeholder="Поиск плагинов на Modrinth…"><button class="outline" id="searchPaperPlugins">НАЙТИ</button></div>
+   <div id="paperPluginCatalog" class="catalog-list"></div>
+  </div>
+  <div id="paperPluginInstalledPanel" class="paper-plugin-pane" hidden>
+   <div class="panel-head"><h4>Установленные плагины</h4><div class="actions"><button class="outline" id="refreshPaperPlugins">ОБНОВИТЬ</button><button class="primary" id="addPaperPluginJar">＋ ДОБАВИТЬ JAR</button></div></div>
+   <div id="paperPluginInstalledList" class="file-list"></div>
+   <p class="muted">Новые плагины и изменения конфигов обычно применяются после перезапуска Paper-сервера.</p>
+  </div>
+  <div id="paperPluginFilesPanel" class="paper-plugin-pane" hidden>
+   <div class="plugin-file-editor">
+    <div class="plugin-file-list-wrap"><div class="panel-head"><h4>Файлы конфигурации</h4><button class="outline" id="refreshPaperPluginFiles">↻</button></div><div id="paperPluginFilesList" class="plugin-config-list"></div></div>
+    <div class="plugin-file-content"><div class="panel-head"><b id="paperPluginFileName">Выбери файл слева</b><button class="primary" id="savePaperPluginFile" disabled>СОХРАНИТЬ ФАЙЛ</button></div><textarea id="paperPluginFileEditor" spellcheck="false" placeholder="Содержимое .yml / .json / .toml / .properties…" disabled></textarea><div class="hint" id="paperPluginFileMessage">Можно редактировать текстовые конфиги до 1 МБ. JAR-файлы редактировать как текст нельзя.</div></div>
+   </div>
+  </div>
+  <div class="hint" id="paperPluginMessage">Создай Paper-сервер или выбери существующий — после этого появятся плагины.</div>
+ </div>
  <div class="panel">
   <div class="panel-head"><h3>2. Запуск и управление</h3><span class="hint">Сначала прими лицензионное соглашение</span></div>
   <div class="actions"><label class="check"><input type="checkbox" id="eula"> Я принимаю <a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noreferrer">Minecraft EULA</a></label><button class="primary" id="startServer" disabled>▶ ЗАПУСТИТЬ</button><button class="outline" id="stopServer" disabled>■ ОСТАНОВИТЬ</button></div>
