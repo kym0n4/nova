@@ -299,3 +299,30 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
  color:var(--preview-text,#eaf5ec)!important;
 }
 .hud-theme-preview .hud-preview-card b{color:var(--preview-accent,#65f58a)!important}
+
+/* Exact-alpha HUD preview and game-coordinate sizing. */
+#hudLayoutStage .hud-layout-card{
+ box-sizing:border-box;max-width:none;min-width:0;overflow:hidden;
+ background:var(--preview-bg-rgba,rgba(5,9,7,.94))!important;
+ border-color:var(--preview-border,#20f05a)!important;
+ border-left-color:var(--preview-accent,#65f58a)!important;
+ color:var(--preview-text,#eaf5ec)!important;
+ line-height:1.25;white-space:normal;display:block;
+ transition:opacity .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease;
+}
+#hudLayoutStage .hud-layout-card[hidden]{display:none!important}
+#hudLayoutStage .hud-layout-card small{color:var(--preview-text,#eaf5ec)!important;opacity:.8}
+.hud-theme-preview .hud-preview-card{
+ background:var(--preview-bg-rgba,rgba(5,9,7,.94))!important;
+ border-color:var(--preview-border,#20f05a)!important;
+ border-left-color:var(--preview-accent,#65f58a)!important;
+ color:var(--preview-text,#eaf5ec)!important;
+}
+.hud-theme-preview .hud-preview-card b{color:var(--preview-accent,#65f58a)!important}
+.visual-toggle{position:relative;animation:nova-card-in .22s ease both}
+.visual-toggle .visual-config-trigger{margin-left:auto;flex:0 0 auto;padding:5px 7px;font-size:9px;border:1px solid #385641;border-radius:5px;background:#0b160e;color:#9ee8ae;cursor:pointer}
+.visual-inline-settings{grid-column:1/-1;display:none;padding:11px;border:1px solid #31513a;border-radius:7px;background:#0b140e;animation:nova-card-in .18s ease both}
+.visual-inline-settings.open{display:block}
+.visual-inline-settings p{margin:0;color:#9eb8a4;font-size:10px;line-height:1.6}
+.hud-layout-card[hidden]{display:none}
+@keyframes nova-card-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
