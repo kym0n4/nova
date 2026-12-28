@@ -263,6 +263,92 @@ ipcMain.handle('server:create',async(_e,cfg={})=>{
  await fsp.writeFile(metaFile,JSON.stringify({name,type,version,port,createdAt:new Date().toISOString()},null,2),'utf8');
  serverPort=port;return{folder,jar,label,version,type,port,needsEula:!/^\\s*eula=true\\s*$/mi.test(await fsp.readFile(eulaFile,'utf8'))};
 });
+
+function assertPaperServer(folder){
+ const resolved=path.resolve(String(folder||''));
+ if(!isInsideServerRoot(resolved))throw new Error('Папка сервера находится вне каталога NovaLauncher.');
+ const metaPath=path.join(resolved,'nova-server.json');
+ let meta;
+ try{meta=JSON.parse(fs.readFileSync(metaPath,'utf8'));}catch{throw new Error('Не удалось прочитать данные сервера. Сначала создай сервер в NovaLauncher.');}
+ if(meta.type!=='paper')throw new Error('Плагины доступны только для серверов Paper.');
+ return {folder:resolved,meta};
+}
+function safePluginFile(folder,relative){
+ const {folder:root}=assertPaperServer(folder);
+ const rel=String(relative||'').replace(/\\/g,'/');
+ if(!rel||rel.startsWith('/')||rel.split('/').some(part=>!part||part==='.'||part==='..'))throw new Error('Недопустимый путь к файлу плагина.');
+ const full=path.resolve(root,'plugins',...rel.split('/'));
+ const base=path.resolve(root,'plugins');
+ const inside=path.relative(base,full);
+ if(!inside||inside==='..'||inside.startsWith('..'+path.sep)||path.isAbsolute(inside))throw new Error('Недопустимый путь к файлу плагина.');
+ const ext=path.extname(full).toLowerCase();
+ if(!['.yml','.yaml','.json','.toml','.properties','.txt','.conf','.cfg'].includes(ext))throw new Error('Можно редактировать только текстовые конфиги плагинов.');
+ return full;
+}
+ipcMain.handle('server:listLocal',async()=>{
+ const root=serverRoot();await fsp.mkdir(root,{recursive:true});
+ const entries=await fsp.readdir(root,{withFileTypes:true}),items=[];
+ for(const entry of entries){if(!entry.isDirectory())continue;const folder=path.join(root,entry.name);try{const meta=JSON.parse(await fsp.readFile(path.join(folder,'nova-server.json'),'utf8'));items.push({folder,name:meta.name||entry.name,type:meta.type||'vanilla',version:meta.version||'',port:meta.port||25565});}catch{}}
+ return items;
+});
+ipcMain.handle('server:plugins:search',async(_e,cfg={})=>{
+ const version=String(cfg.version||'').trim();
+ if(!/^\\d+\\.\\d+(?:\\.\\d+)?$/.test(version))throw new Error('Выбери корректную версию Minecraft.');
+ const params=new URLSearchParams({query:String(cfg.query||'').slice(0,80),limit:'20',index:'relevance',facets:JSON.stringify([['project_type:plugin'],['versions:'+version],['categories:paper']])});
+ const data=await getJson('https://api.modrinth.com/v2/search?'+params.toString());
+ return(data.hits||[]).map(x=>({id:x.project_id,title:x.title,description:x.description,downloads:x.downloads,icon:x.icon_url,slug:x.slug}));
+});
+ipcMain.handle('server:plugins:install',async(_e,cfg={})=>{
+ const {folder}=assertPaperServer(cfg.folder);
+ const id=String(cfg.projectId||'');if(!/^[A-Za-z0-9_-]{3,80}$/.test(id))throw new Error('Некорректный ID плагина.');
+ const versions=await getJson('https://api.modrinth.com/v2/project/'+id+'/version');
+ const match=versions.find(v=>(!cfg.version||v.game_versions.includes(cfg.version))&&Array.isArray(v.loaders)&&v.loaders.some(x=>['paper','bukkit','spigot'].includes(String(x).toLowerCase())));
+ if(!match||!match.files?.length)throw new Error('Для этой версии Minecraft нет совместимого Paper-плагина.');
+ const file=match.files.find(x=>x.primary)||match.files[0],filename=path.basename(file.filename).replace(/[^A-Za-z0-9._-]/g,'_');
+ if(path.extname(filename).toLowerCase()!=='.jar')throw new Error('Modrinth вернул файл, который не является JAR-плагином.');
+ const dir=path.join(folder,'plugins');await fsp.mkdir(dir,{recursive:true});
+ const dest=path.join(dir,filename),temp=dest+'.download';await fsp.rm(temp,{force:true});
+ try{await download(file.url,temp);const stat=await fsp.stat(temp);if(stat.size<1024)throw new Error('Файл плагина скачался неполностью.');const fd=await fsp.open(temp,'r');try{const head=Buffer.alloc(4);await fd.read(head,0,4,0);if(head[0]!==0x50||head[1]!==0x4b)throw new Error('Скачанный файл не является JAR-архивом.');}finally{await fd.close();}await fsp.rm(dest,{force:true});await fsp.rename(temp,dest);}catch(error){await fsp.rm(temp,{force:true});throw error;}
+ return{filename,folder:dir,version:match.version_number};
+});
+ipcMain.handle('server:plugins:addLocal',async(_e,folder)=>{
+ const {folder:root}=assertPaperServer(folder);
+ const result=await dialog.showOpenDialog({properties:['openFile','multiSelections'],filters:[{name:'Paper plugins',extensions:['jar']}]});
+ if(result.canceled)return{cancelled:true,files:[]};
+ const dir=path.join(root,'plugins');await fsp.mkdir(dir,{recursive:true});const files=[];
+ for(const source of result.filePaths){const filename=path.basename(source);const dest=path.join(dir,filename);await fsp.copyFile(source,dest);files.push(filename);}
+ return{cancelled:false,files};
+});
+ipcMain.handle('server:plugins:list',async(_e,folder)=>{
+ const {folder:root}=assertPaperServer(folder),dir=path.join(root,'plugins');await fsp.mkdir(dir,{recursive:true});
+ const entries=await fsp.readdir(dir,{withFileTypes:true}),items=[];
+ for(const entry of entries){if(!entry.isFile()||path.extname(entry.name).toLowerCase()!=='.jar')continue;const stat=await fsp.stat(path.join(dir,entry.name));items.push({name:entry.name,size:stat.size});}
+ return items;
+});
+ipcMain.handle('server:plugins:delete',async(_e,cfg={})=>{
+ const {folder}=assertPaperServer(cfg.folder),name=path.basename(String(cfg.filename||''));
+ if(!name||name!==cfg.filename||path.extname(name).toLowerCase()!=='.jar')throw new Error('Недопустимое имя JAR-файла.');
+ const target=path.join(folder,'plugins',name);const stat=await fsp.lstat(target);
+ if(!stat.isFile()||stat.isSymbolicLink())throw new Error('Файл плагина не найден.');
+ await fsp.unlink(target);return{deleted:true};
+});
+ipcMain.handle('server:plugins:files',async(_e,folder)=>{
+ const {folder:root}=assertPaperServer(folder),base=path.join(root,'plugins');await fsp.mkdir(base,{recursive:true});
+ const output=[];async function walk(dir,depth){if(depth>4||output.length>=300)return;for(const entry of await fsp.readdir(dir,{withFileTypes:true})){const full=path.join(dir,entry.name),rel=path.relative(base,full).split(path.sep).join('/');if(entry.isSymbolicLink())continue;if(entry.isDirectory())await walk(full,depth+1);else if(entry.isFile()){try{const safe=safePluginFile(root,rel),stat=await fsp.stat(safe);if(stat.size<=1024*1024)output.push({path:rel,size:stat.size});}catch{}}}}
+ await walk(base,0);return output.sort((a,b)=>a.path.localeCompare(b.path));
+});
+ipcMain.handle('server:plugins:readFile',async(_e,cfg={})=>{
+ const full=safePluginFile(cfg.folder,cfg.relative),stat=await fsp.lstat(full);
+ if(!stat.isFile()||stat.isSymbolicLink()||stat.size>1024*1024)throw new Error('Файл отсутствует, небезопасен или превышает 1 МБ.');
+ return{path:String(cfg.relative),content:await fsp.readFile(full,'utf8')};
+});
+ipcMain.handle('server:plugins:writeFile',async(_e,cfg={})=>{
+ const full=safePluginFile(cfg.folder,cfg.relative),content=String(cfg.content??'');
+ if(Buffer.byteLength(content,'utf8')>1024*1024)throw new Error('Размер конфига не должен превышать 1 МБ.');
+ const stat=await fsp.lstat(full);if(!stat.isFile()||stat.isSymbolicLink())throw new Error('Файл конфигурации не найден.');
+ await fsp.writeFile(full,content,'utf8');return{saved:true,path:String(cfg.relative)};
+});
+
 ipcMain.handle('server:getConnectionInfo',async()=>{
  const lan=[];for(const entries of Object.values(os.networkInterfaces()))for(const entry of entries||[]){const ipv4=entry.family==='IPv4'||entry.family===4;if(ipv4&&!entry.internal&&!entry.address.startsWith('169.254.'))lan.push(entry.address);}
  return{local:'127.0.0.1:'+serverPort,lan:[...new Set(lan)].map(address=>address+':'+serverPort),port:serverPort};
