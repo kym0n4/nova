@@ -378,7 +378,7 @@ if (showWorldClock && client.world != null) {
                 int baseY=cardY(HovaConfig.armorCardY<0?-1:Math.round(HovaConfig.armorCardY*screenH/1080f),anchorY(HovaConfig.armorCardPosition,cardH,screenH),cardH,screenH);
                 beginCardScale(drawContext,baseX,baseY,HovaConfig.armorCardScale);
                 EquipmentSlot[] slots={EquipmentSlot.FEET,EquipmentSlot.LEGS,EquipmentSlot.CHEST,EquipmentSlot.HEAD};
-                String[] labels={"БОТИНКИ","ПОНOЖИ","НАГРУДНИК","ШЛЕМ"};
+                String[] labels={"БОТИНКИ","ПОНОЖИ","НАГРУДНИК","ШЛЕМ"};
                 for(int i=0;i<slots.length;i++){
                     int px=baseX+i*(cardW+gap);
                     ItemStack piece=client.player.getEquippedStack(slots[i]);
