@@ -293,7 +293,7 @@ ipcMain.handle('server:listLocal',async()=>{
 });
 ipcMain.handle('server:plugins:search',async(_e,cfg={})=>{
  const version=String(cfg.version||'').trim();
- if(!/^\\d+\\.\\d+(?:\\.\\d+)?$/.test(version))throw new Error('Выбери корректную версию Minecraft.');
+ if(!/^\d+\.\d+(?:\.\d+)?$/.test(version))throw new Error('Выбери корректную версию Minecraft.');
  const params=new URLSearchParams({query:String(cfg.query||'').slice(0,80),limit:'20',index:'relevance',facets:JSON.stringify([['project_type:plugin'],['versions:'+version],['categories:paper']])});
  const data=await getJson('https://api.modrinth.com/v2/search?'+params.toString());
  return(data.hits||[]).map(x=>({id:x.project_id,title:x.title,description:x.description,downloads:x.downloads,icon:x.icon_url,slug:x.slug}));
