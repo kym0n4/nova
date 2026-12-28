@@ -352,16 +352,18 @@ function applyHudAppearancePreview(){
  const hex=id=>$(id)?.value||'#050907';
  const alpha=Math.max(0,Math.min(255,Number($('cardBackgroundAlpha')?.value??240)))/255;
  const bg=hex('cardBackgroundColor'),border=hex('cardBorderColor'),text=hex('cardTextColor'),accent=hex('cardAccentColor');
- stage.style.setProperty('--preview-bg',bg);
- stage.style.setProperty('--preview-alpha',String(alpha));
- stage.style.setProperty('--preview-border',border);
- stage.style.setProperty('--preview-text',text);
- stage.style.setProperty('--preview-accent',accent);
- const preview=document.querySelector('.hud-theme-preview');
- if(preview){
-  preview.style.setProperty('--preview-bg-rgba',bgRgba);preview.style.setProperty('--preview-bg',bg);preview.style.setProperty('--preview-alpha',String(alpha));
-  preview.style.setProperty('--preview-border',border);preview.style.setProperty('--preview-text',text);preview.style.setProperty('--preview-accent',accent);
- }
+ const rgb=bg.slice(1);
+ const bgRgba='rgba('+parseInt(rgb.slice(0,2),16)+','+parseInt(rgb.slice(2,4),16)+','+parseInt(rgb.slice(4,6),16)+','+alpha+')';
+ const apply=el=>{
+  el.style.setProperty('--preview-bg',bg);
+  el.style.setProperty('--preview-bg-rgba',bgRgba);
+  el.style.setProperty('--preview-alpha',String(alpha));
+  el.style.setProperty('--preview-border',border);
+  el.style.setProperty('--preview-text',text);
+  el.style.setProperty('--preview-accent',accent);
+ };
+ apply(stage);
+ const preview=document.querySelector('.hud-theme-preview');if(preview)apply(preview);
 }
 function paintHudLayout(){
  const stage=$('hudLayoutStage');if(!stage)return;
