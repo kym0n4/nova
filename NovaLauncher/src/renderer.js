@@ -342,7 +342,7 @@ const HUD_LAYOUT_META={
  target:{x:'targetCardX',y:'targetCardY',scale:'targetCardScale',defaultX:382,defaultY:448,w:196,h:44},
  armor:{x:'armorCardX',y:'armorCardY',scale:'armorCardScale',defaultX:732,defaultY:490,w:292,h:58},
  cps:{x:'cpsCardX',y:'cpsCardY',scale:'cpsCardScale',defaultX:760,defaultY:410,w:118,h:24},
- keys:{x:'keysCardX',y:'keysCardY',scale:'keysCardScale',defaultX:850,defaultY:28,w:92,h:70}
+ keys:{x:'keysCardX',y:'keysCardY',scale:'keysCardScale',defaultX:850,defaultY:28,w:92,h:88}
 };
 let hudLayoutPositions={};
 let hudLayoutSelected='status';
@@ -394,7 +394,7 @@ function paintHudLayout(){
 }
 function updateLayoutCardVisibility(){
  const on=id=>!!document.querySelector('[data-visual-key="'+id+'"]')?.checked;
- const flags={status:on('showFps')||on('showPing')||on('showCoordinates'),nearby:on('showNear'),target:on('showTargetHud'),armor:on('showArmorHud'),cps:on('showCps'),keys:on('showKeystrokes')};
+ const flags={status:on('showFps')||on('showPing')||on('showCoordinates'),nearby:on('showNear'),target:on('showTargetHud'),armor:on('showArmorHud'),cps:on('showCps'),keys:on('showKeystrokes')||on('showCompass')};
  for(const [key,visible] of Object.entries(flags)){const el=$('hudLayoutStage')?.querySelector('[data-layout-card="'+key+'"]');if(el)el.hidden=!visible;}
 }
 function chooseHudLayout(key){if(!HUD_LAYOUT_META[key])return;hudLayoutSelected=key;paintHudLayout();}
