@@ -345,8 +345,25 @@ const HUD_LAYOUT_META={
 let hudLayoutPositions={};
 let hudLayoutSelected='status';
 function clampHudLayout(v,max){return Math.max(0,Math.min(max,Number.isFinite(Number(v))?Math.round(Number(v)):0));}
+function applyHudAppearancePreview(){
+ const stage=$('hudLayoutStage');if(!stage)return;
+ const hex=id=>$(id)?.value||'#050907';
+ const alpha=Math.max(0,Math.min(255,Number($('cardBackgroundAlpha')?.value??240)))/255;
+ const bg=hex('cardBackgroundColor'),border=hex('cardBorderColor'),text=hex('cardTextColor'),accent=hex('cardAccentColor');
+ stage.style.setProperty('--preview-bg',bg);
+ stage.style.setProperty('--preview-alpha',String(alpha));
+ stage.style.setProperty('--preview-border',border);
+ stage.style.setProperty('--preview-text',text);
+ stage.style.setProperty('--preview-accent',accent);
+ const preview=document.querySelector('.hud-theme-preview');
+ if(preview){
+  preview.style.setProperty('--preview-bg',bg);preview.style.setProperty('--preview-alpha',String(alpha));
+  preview.style.setProperty('--preview-border',border);preview.style.setProperty('--preview-text',text);preview.style.setProperty('--preview-accent',accent);
+ }
+}
 function paintHudLayout(){
  const stage=$('hudLayoutStage');if(!stage)return;
+ applyHudAppearancePreview();
  for(const [key,pos] of Object.entries(hudLayoutPositions)){
   const el=stage.querySelector('[data-layout-card="'+key+'"]');if(!el)continue;
   el.style.left=(pos.x/960*100)+'%';el.style.top=(pos.y/540*100)+'%';el.style.transform='scale('+(pos.scale||1)+')';el.style.transformOrigin='top left';
@@ -418,7 +435,7 @@ async function loadVisuals(){
     const text=document.createElement('span');text.textContent=label;row.append(input,text);target.appendChild(row);
    });
   });
-  loadHudLayout(cfg);renderVisualModes();visualsLoaded=true;
+  loadHudLayout(cfg);applyHudAppearancePreview();renderVisualModes();visualsLoaded=true;
   const names=await window.nova.listFiles('mods');const installed=names.some(n=>n.toLowerCase().includes('hova-visuals'));
   $('visualsInstallState').textContent=installed?'Hova Visuals найден в mods':'Мод ещё не установлен';
  }catch(e){$('visualsInstallState').textContent='Не удалось проверить';msg('visualsMessage',e.message)}
@@ -452,7 +469,8 @@ $('installVisuals').onclick=async()=>{
  }catch(e){msg('visualsMessage','Не удалось установить: '+e.message)}
  finally{button.disabled=false;updateVisualsLoaderInfo()}
 };
-$('cardBackgroundAlpha').addEventListener('input',e=>{$('cardAlphaValue').textContent=Math.round(Number(e.target.value)/255*100)+'%';});
+['cardBackgroundColor','cardBorderColor','cardTextColor','cardAccentColor'].forEach(id=>$(id).addEventListener('input',applyHudAppearancePreview));
+$('cardBackgroundAlpha').addEventListener('input',e=>{$('cardAlphaValue').textContent=Math.round(Number(e.target.value)/255*100)+'%';applyHudAppearancePreview();});
 function updateVisualsMasterControl(enabled){
  const button=$('toggleVisuals');if(!button)return;
  button.dataset.enabled=String(!!enabled);
