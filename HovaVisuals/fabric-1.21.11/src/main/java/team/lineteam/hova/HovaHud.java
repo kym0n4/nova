@@ -207,7 +207,7 @@ public final class HovaHud {
             int screenW=client.getWindow().getScaledWidth(),screenH=client.getWindow().getScaledHeight();
             int x=8,y=8;
             if(showFps||(showPing&&client.getNetworkHandler()!=null)||showCoordinates){
-                int cw=286,ch=34,cx=cardX(HovaConfig.statusCardX,anchorX(HovaConfig.statusCardPosition,cw,screenW),cw,screenW),cy=cardY(HovaConfig.statusCardY,anchorY(HovaConfig.statusCardPosition,ch,screenH),ch,screenH);beginCardScale(drawContext,cx,cy,HovaConfig.statusCardScale);neonCard(drawContext,cx,cy,cw,ch);int col=cx+10;
+                int cw=286,ch=34,cx=cardX(HovaConfig.statusCardX<0?-1:Math.round(HovaConfig.statusCardX*screenW/1920f),anchorX(HovaConfig.statusCardPosition,cw,screenW),cw,screenW),cy=cardY(HovaConfig.statusCardY<0?-1:Math.round(HovaConfig.statusCardY*screenH/1080f),anchorY(HovaConfig.statusCardPosition,ch,screenH),ch,screenH);beginCardScale(drawContext,cx,cy,HovaConfig.statusCardScale);neonCard(drawContext,cx,cy,cw,ch);int col=cx+10;
                 if(showFps){int fps=client.getCurrentFps();metric(drawContext,client,"FPS",Integer.toString(fps),col,cy+5,fps>=120?HovaConfig.cardAccentColor:fps>=60?HovaConfig.cardAccentColor:HovaConfig.cardAccentColor);}col+=91;
                 if(showPing&&client.getNetworkHandler()!=null){PlayerListEntry e=client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());if(e!=null)metric(drawContext,client,"PING",e.getLatency()+" ms",col,cy+5,0xFF65F58A);}col+=91;
                 if(showCoordinates){BlockPos p=client.player.getBlockPos();metric(drawContext,client,"XYZ",p.getX()+" "+p.getY()+" "+p.getZ(),col,cy+5,HovaConfig.cardTextColor);}y=cy+ch+8;endCardScale(drawContext);
@@ -235,12 +235,7 @@ public final class HovaHud {
                     String.format(java.util.Locale.ROOT, "SPEED: %.2f m/s", speed), x, y, HovaConfig.cardAccentColor);
                 y += 12;
             }
-            if (showDirection) {
-                String direction = client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT);
-                drawWidgetText(drawContext, client, "FACING: " + direction, x, y, HovaConfig.cardTextColor);
-                y += 12;
-            }
-            if (showWorldClock && client.world != null) {
+if (showWorldClock && client.world != null) {
                 long dayTicks = Math.floorMod(client.world.getTimeOfDay(), 24000L);
                 int hour = (int) ((dayTicks / 1000L + 6L) % 24L);
                 int minute = (int) ((dayTicks % 1000L) * 60L / 1000L);
@@ -286,7 +281,7 @@ public final class HovaHud {
             if(showNear&&client.world!=null){
                 java.util.List<net.minecraft.entity.player.PlayerEntity> nearby=new java.util.ArrayList<>();
                 for(var other:client.world.getPlayers())if(other!=client.player&&!other.isSpectator()&&client.player.distanceTo(other)<=64.0f)nearby.add(other);
-                int count=Math.min(5,nearby.size()),cw=286,ch=24+Math.max(1,count)*36,nx=cardX(HovaConfig.nearbyCardX,anchorX(HovaConfig.nearbyCardPosition,cw,screenW),cw,screenW),ny=cardY(HovaConfig.nearbyCardY,anchorY(HovaConfig.nearbyCardPosition,ch,screenH),ch,screenH);
+                int count=Math.min(5,nearby.size()),cw=286,ch=24+Math.max(1,count)*36,nx=cardX(HovaConfig.nearbyCardX<0?-1:Math.round(HovaConfig.nearbyCardX*screenW/1920f),anchorX(HovaConfig.nearbyCardPosition,cw,screenW),cw,screenW),ny=cardY(HovaConfig.nearbyCardY<0?-1:Math.round(HovaConfig.nearbyCardY*screenH/1080f),anchorY(HovaConfig.nearbyCardPosition,ch,screenH),ch,screenH);
                 beginCardScale(drawContext,nx,ny,HovaConfig.nearbyCardScale);neonCard(drawContext,nx,ny,cw,ch);drawContext.drawTextWithShadow(client.textRenderer,hudText("PLAYERS NEARBY"),nx+9,ny+7,HovaConfig.cardAccentColor);int ry=ny+20;
                 if(count==0)drawContext.drawText(client.textRenderer,"Nobody within 64 blocks",nx+9,ry+4,0xFF9AB7A1,false);else for(int i=0;i<count;i++){var player=nearby.get(i);playerCard(drawContext,client,player,nx+5,ry,cw-10,playerDirection(client.player,player));ry+=36;}endCardScale(drawContext);
             }
@@ -387,7 +382,7 @@ public final class HovaHud {
                 drawWidgetText(drawContext, client, totemLine, tx, 8, 0xFFFFD27A);
             }
             if (showArmorHud) {
-                int aw=292,ah=58,ax=cardX(HovaConfig.armorCardX,anchorX(HovaConfig.armorCardPosition,aw,screenW),aw,screenW),ay=cardY(HovaConfig.armorCardY,anchorY(HovaConfig.armorCardPosition,ah,screenH),ah,screenH);
+                int aw=292,ah=58,ax=cardX(HovaConfig.armorCardX<0?-1:Math.round(HovaConfig.armorCardX*screenW/1920f),anchorX(HovaConfig.armorCardPosition,aw,screenW),aw,screenW),ay=cardY(HovaConfig.armorCardY<0?-1:Math.round(HovaConfig.armorCardY*screenH/1080f),anchorY(HovaConfig.armorCardPosition,ah,screenH),ah,screenH);
                 beginCardScale(drawContext,ax,ay,HovaConfig.armorCardScale);neonCard(drawContext,ax,ay,aw,ah);
                 EquipmentSlot[] slots={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
                 String[] labels={"HELM","CHEST","LEGS","BOOTS"};
@@ -406,7 +401,7 @@ public final class HovaHud {
                 endCardScale(drawContext);
             }
             if (showTargetHud && client.crosshairTarget instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity target) {
-                int tw=196,th=44,tx=cardX(HovaConfig.targetCardX,anchorX(HovaConfig.targetCardPosition,tw,screenW),tw,screenW),ty=cardY(HovaConfig.targetCardY,anchorY(HovaConfig.targetCardPosition,th,screenH),th,screenH);
+                int tw=196,th=44,tx=cardX(HovaConfig.targetCardX<0?-1:Math.round(HovaConfig.targetCardX*screenW/1920f),anchorX(HovaConfig.targetCardPosition,tw,screenW),tw,screenW),ty=cardY(HovaConfig.targetCardY<0?-1:Math.round(HovaConfig.targetCardY*screenH/1080f),anchorY(HovaConfig.targetCardPosition,th,screenH),th,screenH);
                 beginCardScale(drawContext,tx,ty,HovaConfig.targetCardScale);neonCard(drawContext,tx,ty,tw,th);
                 float hp=target.getHealth(),mx=target.getMaxHealth();
                 drawContext.drawTextWithShadow(client.textRenderer,hudText(target.getName().getString()),tx+9,ty+6,HovaConfig.cardTextColor);
