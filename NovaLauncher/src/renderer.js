@@ -337,10 +337,10 @@ async function applyVisualMode(mode){
  }catch(e){msg('visualsProfileMessage','Не удалось применить режим: '+e.message)}
 }
 const HUD_LAYOUT_META={
- status:{x:'statusCardX',y:'statusCardY',scale:'statusCardScale',defaultX:8,defaultY:8},
- nearby:{x:'nearbyCardX',y:'nearbyCardY',scale:'nearbyCardScale',defaultX:8,defaultY:348},
- target:{x:'targetCardX',y:'targetCardY',scale:'targetCardScale',defaultX:382,defaultY:448},
- armor:{x:'armorCardX',y:'armorCardY',scale:'armorCardScale',defaultX:732,defaultY:490}
+ status:{x:'statusCardX',y:'statusCardY',scale:'statusCardScale',defaultX:8,defaultY:8,w:286,h:34},
+ nearby:{x:'nearbyCardX',y:'nearbyCardY',scale:'nearbyCardScale',defaultX:8,defaultY:348,w:286,h:132},
+ target:{x:'targetCardX',y:'targetCardY',scale:'targetCardScale',defaultX:382,defaultY:448,w:196,h:44},
+ armor:{x:'armorCardX',y:'armorCardY',scale:'armorCardScale',defaultX:732,defaultY:490,w:292,h:58},\n cps:{x:'cpsCardX',y:'cpsCardY',scale:'cpsCardScale',defaultX:760,defaultY:410,w:118,h:24},\n keys:{x:'keysCardX',y:'keysCardY',scale:'keysCardScale',defaultX:850,defaultY:28,w:92,h:70}
 };
 let hudLayoutPositions={};
 let hudLayoutSelected='status';
@@ -357,7 +357,7 @@ function applyHudAppearancePreview(){
  stage.style.setProperty('--preview-accent',accent);
  const preview=document.querySelector('.hud-theme-preview');
  if(preview){
-  preview.style.setProperty('--preview-bg',bg);preview.style.setProperty('--preview-alpha',String(alpha));
+  preview.style.setProperty('--preview-bg-rgba',bgRgba);preview.style.setProperty('--preview-bg',bg);preview.style.setProperty('--preview-alpha',String(alpha));
   preview.style.setProperty('--preview-border',border);preview.style.setProperty('--preview-text',text);preview.style.setProperty('--preview-accent',accent);
  }
 }
@@ -372,6 +372,11 @@ function paintHudLayout(){
  const pos=hudLayoutPositions[hudLayoutSelected]||{x:0,y:0};
  $('hudLayoutSelect').value=hudLayoutSelected;$('hudLayoutX').value=pos.x;$('hudLayoutY').value=pos.y;
  const meta=HUD_LAYOUT_META[hudLayoutSelected],scale=meta&&hudLayoutPositions[hudLayoutSelected].scale||1;$('hudLayoutScale').value=Math.round(scale*100);$('hudLayoutScaleValue').textContent=Math.round(scale*100)+'%';
+}
+function updateLayoutCardVisibility(){
+ const on=id=>!!document.querySelector('[data-visual-key="'+id+'"]')?.checked;
+ const flags={status:on('showFps')||on('showPing')||on('showCoordinates'),nearby:on('showNear'),target:on('showTargetHud'),armor:on('showArmorHud'),cps:on('showCps'),keys:on('showKeystrokes')};
+ for(const [key,visible] of Object.entries(flags)){const el=$('hudLayoutStage')?.querySelector('[data-layout-card="'+key+'"]');if(el)el.hidden=!visible;}
 }
 function chooseHudLayout(key){if(!HUD_LAYOUT_META[key])return;hudLayoutSelected=key;paintHudLayout();}
 function loadHudLayout(cfg){
@@ -435,7 +440,7 @@ async function loadVisuals(){
     const text=document.createElement('span');text.textContent=label;row.append(input,text);target.appendChild(row);
    });
   });
-  loadHudLayout(cfg);applyHudAppearancePreview();renderVisualModes();visualsLoaded=true;
+  $('hudFont').value=String(Number.isInteger(cfg.hudFont)?cfg.hudFont:0);\n  loadHudLayout(cfg);applyHudAppearancePreview();renderVisualModes();visualsLoaded=true;\n  target.querySelectorAll('[data-visual-key]').forEach(input=>input.addEventListener('change',updateLayoutCardVisibility));
   const names=await window.nova.listFiles('mods');const installed=names.some(n=>n.toLowerCase().includes('hova-visuals'));
   $('visualsInstallState').textContent=installed?'Hova Visuals найден в mods':'Мод ещё не установлен';
  }catch(e){$('visualsInstallState').textContent='Не удалось проверить';msg('visualsMessage',e.message)}
@@ -444,7 +449,7 @@ $('saveVisuals').onclick=async()=>{
  try{
   const cfg=await window.nova.getVisualsConfig();cfg.visualsEnabled=$('toggleVisuals').dataset.enabled!=='false';document.querySelectorAll('[data-visual-key]').forEach(input=>cfg[input.dataset.visualKey]=input.checked);cfg.openMenuKey=Number($('visualMenuKey').value);cfg.fpsStyle=Number($('fpsStyle').value);cfg.fpsShowLabel=$('fpsShowLabel').checked;cfg.fpsShowIcon=$('fpsShowIcon').checked;cfg.localNight=$('visualLocalTime').value==='true';cfg.timeToggleKey=Number($('visualTimeKey').value);cfg.timeOverrideEnabled=$('visualTimeEnabled').checked;cfg.showTimeWidget=$('visualTimeWidget').checked;
   const parseColor=id=>parseInt($ (id).value.slice(1),16) | 0xFF000000;
-  cfg.cardBackgroundColor=parseColor('cardBackgroundColor');cfg.cardBorderColor=parseColor('cardBorderColor');cfg.cardTextColor=parseColor('cardTextColor');cfg.cardAccentColor=parseColor('cardAccentColor');cfg.cardBackgroundAlpha=Number($('cardBackgroundAlpha').value);
+  cfg.cardBackgroundColor=parseColor('cardBackgroundColor');cfg.cardBorderColor=parseColor('cardBorderColor');cfg.cardTextColor=parseColor('cardTextColor');cfg.cardAccentColor=parseColor('cardAccentColor');cfg.cardBackgroundAlpha=Number($('cardBackgroundAlpha').value);cfg.hudFont=Number($('hudFont').value);
   saveHudLayout(cfg);
   const result=await window.nova.saveVisualsConfig(cfg);msg('visualsMessage','Настройки сохранены: '+result.file);msg('visualsProfileMessage','Твои настройки HUD сохранены.');
  }catch(e){msg('visualsMessage','Ошибка сохранения: '+e.message)}
