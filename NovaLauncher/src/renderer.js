@@ -382,7 +382,7 @@ function chooseHudLayout(key){if(!HUD_LAYOUT_META[key])return;hudLayoutSelected=
 function loadHudLayout(cfg){
  hudLayoutPositions={};
  for(const [key,meta] of Object.entries(HUD_LAYOUT_META)){
-  hudLayoutPositions[key]={x:clampHudLayout(Number.isInteger(cfg[meta.x])?cfg[meta.x]:meta.defaultX,960),y:clampHudLayout(Number.isInteger(cfg[meta.y])?cfg[meta.y]:meta.defaultY,540),scale:Math.max(.2,Math.min(2,Number.isFinite(Number(cfg[meta.scale]))?Number(cfg[meta.scale]):1))};
+  hudLayoutPositions[key]={x:clampHudLayout(Number.isInteger(cfg[meta.x])&&cfg[meta.x]>=0?cfg[meta.x]:meta.defaultX,960),y:clampHudLayout(Number.isInteger(cfg[meta.y])&&cfg[meta.y]>=0?cfg[meta.y]:meta.defaultY,540),scale:Math.max(.2,Math.min(2,Number.isFinite(Number(cfg[meta.scale]))?Number(cfg[meta.scale]):1))};
  }
  hudLayoutSelected='status';paintHudLayout();
 }
