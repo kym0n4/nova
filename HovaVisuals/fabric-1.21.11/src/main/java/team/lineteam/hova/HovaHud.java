@@ -372,20 +372,25 @@ if (showWorldClock && client.world != null) {
                 drawWidgetText(drawContext, client, totemLine, tx, 8, 0xFFFFD27A);
             }
             if (showArmorHud) {
-                int aw=292,ah=58,ax=cardX(HovaConfig.armorCardX<0?-1:Math.round(HovaConfig.armorCardX*screenW/1920f),anchorX(HovaConfig.armorCardPosition,aw,screenW),aw,screenW),ay=cardY(HovaConfig.armorCardY<0?-1:Math.round(HovaConfig.armorCardY*screenH/1080f),anchorY(HovaConfig.armorCardPosition,ah,screenH),ah,screenH);
-                beginCardScale(drawContext,ax,ay,HovaConfig.armorCardScale);neonCard(drawContext,ax,ay,aw,ah);
-                EquipmentSlot[] slots={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
-                String[] labels={"HELM","CHEST","LEGS","BOOTS"};
+                int cardW=70,cardH=48,gap=3,totalW=cardW*4+gap*3;
+                int baseX=cardX(HovaConfig.armorCardX<0?-1:Math.round(HovaConfig.armorCardX*screenW/1920f),anchorX(HovaConfig.armorCardPosition,totalW,screenW),totalW,screenW);
+                int baseY=cardY(HovaConfig.armorCardY<0?-1:Math.round(HovaConfig.armorCardY*screenH/1080f),anchorY(HovaConfig.armorCardPosition,cardH,screenH),cardH,screenH);
+                beginCardScale(drawContext,baseX,baseY,HovaConfig.armorCardScale);
+                EquipmentSlot[] slots={EquipmentSlot.FEET,EquipmentSlot.LEGS,EquipmentSlot.CHEST,EquipmentSlot.HEAD};
+                String[] labels={"БОТИНКИ","ПОНOЖИ","НАГРУДНИК","ШЛЕМ"};
                 for(int i=0;i<slots.length;i++){
-                    ItemStack piece=client.player.getEquippedStack(slots[i]);int px=ax+10+i*70;
-                    drawContext.drawTextWithShadow(client.textRenderer,hudText(labels[i]),px,ay+6,HovaConfig.cardTextColor);
+                    int px=baseX+i*(cardW+gap);
+                    ItemStack piece=client.player.getEquippedStack(slots[i]);
+                    neonCard(drawContext,px,baseY,cardW,cardH);
+                    drawContext.drawTextWithShadow(client.textRenderer,hudText(labels[i]),px+4,baseY+5,HovaConfig.cardTextColor);
                     if(!piece.isEmpty()){
-                        drawContext.drawItem(piece,px,ay+19);
+                        drawContext.drawItem(piece,px+5,baseY+20);
                         int pct=piece.isDamageable()?(piece.getMaxDamage()-piece.getDamage())*100/piece.getMaxDamage():100;
-                        String value=pct+"%";drawContext.drawTextWithShadow(client.textRenderer,hudText(value),px+22,ay+25,pct<25?0xFFFF7777:HovaConfig.cardAccentColor);
+                        String value=pct+"%";
+                        drawContext.drawTextWithShadow(client.textRenderer,hudText(value),px+27,baseY+25,pct<25?0xFFFF7777:HovaConfig.cardAccentColor);
                     }else{
-                        drawContext.drawText(client.textRenderer,"—",px+5,ay+27,0xFF718078,false);
-                        drawContext.drawText(client.textRenderer,"0%",px+22,ay+27,0xFF718078,false);
+                        drawContext.drawText(client.textRenderer,"—",px+8,baseY+25,0xFF718078,false);
+                        drawContext.drawText(client.textRenderer,"—%",px+29,baseY+25,0xFF718078,false);
                     }
                 }
                 endCardScale(drawContext);
