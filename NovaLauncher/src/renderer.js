@@ -435,9 +435,22 @@ async function loadVisuals(){
   VISUAL_GROUPS.forEach(([group,items])=>{
    const heading=document.createElement('div');heading.className='visual-group';heading.textContent=group;target.appendChild(heading);
    items.forEach(([key,label])=>{
-    const row=document.createElement('label');row.className='visual-toggle';
+    const row=document.createElement('div');row.className='visual-toggle';
+    const activation=document.createElement('label');activation.className='visual-activation';
     const input=document.createElement('input');input.type='checkbox';input.dataset.visualKey=key;input.checked=!!cfg[key];
-    const text=document.createElement('span');text.textContent=label;row.append(input,text);target.appendChild(row);
+    const text=document.createElement('span');text.textContent=label;activation.append(input,text);
+    const configure=document.createElement('button');configure.type='button';configure.className='visual-config-trigger';configure.textContent='Настроить';
+    const details=document.createElement('div');details.className='visual-inline-settings';
+    const note=document.createElement('p');note.textContent='Элемент появляется в игровом HUD после активации. Для позиционирования выбери соответствующую карточку в редакторе ниже; цвета, прозрачность и шрифт задаются в общем дизайне HUD.';
+    const position=document.createElement('select');position.className='visual-widget-layout-select';
+    [['status','Статистика'],['nearby','Игроки рядом'],['target','Цель'],['armor','Броня'],['cps','CPS'],['keys','Клавиши']].forEach(([value,title])=>{const option=document.createElement('option');option.value=value;option.textContent=title;position.appendChild(option);});
+    const mapped=key==='showNear'?'nearby':key==='showTargetHud'?'target':key==='showArmorHud'?'armor':key==='showCps'?'cps':key==='showKeystrokes'?'keys':'status';
+    position.value=mapped;
+    configure.addEventListener('click',()=>{details.classList.toggle('open');if(details.classList.contains('open')){chooseHudLayout(position.value);$('hudLayoutSettingAnchor')?.scrollIntoView({behavior:'smooth',block:'center'});}});
+    position.addEventListener('change',()=>{chooseHudLayout(position.value);});
+    details.append(note,position);row.append(activation,configure);target.append(row,details);
+    input.addEventListener('change',updateLayoutCardVisibility);
+
    });
   });
   $('hudFont').value=String(Number.isInteger(cfg.hudFont)?cfg.hudFont:0);\n  loadHudLayout(cfg);applyHudAppearancePreview();renderVisualModes();visualsLoaded=true;\n  target.querySelectorAll('[data-visual-key]').forEach(input=>input.addEventListener('change',updateLayoutCardVisibility));
