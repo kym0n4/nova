@@ -2,6 +2,7 @@ package team.lineteam.hova;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.EquipmentSlot;
@@ -73,9 +74,10 @@ public final class HovaHud {
     private static int leftClicks, rightClicks, leftCps, rightCps;
     private static long cpsWindowStart = System.currentTimeMillis();
 private HovaHud() {}
+    private static void fillGui(net.minecraft.client.gui.DrawContext c,int x1,int y1,int x2,int y2,int color){ c.fill(RenderPipelines.GUI,x1,y1,x2,y2,color); }
     private static void roundedFill(net.minecraft.client.gui.DrawContext c,int x,int y,int w,int h,int r,int color){
         r=Math.max(1,Math.min(r,Math.min(w,h)/2));
-        for(int row=0;row<h;row++){double dy=row<r?r-row-0.5:row>=h-r?row-(h-r)+0.5:0;int inset=(row<r||row>=h-r)?r-(int)Math.floor(Math.sqrt(Math.max(0,r*r-dy*dy))):0;c.fill(x+inset,y+row,x+w-inset,y+row+1,color);}
+        for(int row=0;row<h;row++){double dy=row<r?r-row-0.5:row>=h-r?row-(h-r)+0.5:0;int inset=(row<r||row>=h-r)?r-(int)Math.floor(Math.sqrt(Math.max(0,r*r-dy*dy))):0;fillGui(c,x+inset,y+row,x+w-inset,y+row+1,color);}
     }
     private static int cardBg() { return (Math.max(0,Math.min(255,HovaConfig.cardBackgroundAlpha)) << 24) | (HovaConfig.cardBackgroundColor & 0x00FFFFFF); }
     private static void neonCard(net.minecraft.client.gui.DrawContext c,int x,int y,int w,int h){
@@ -140,7 +142,7 @@ private HovaHud() {}
         int accent = accents[hash % accents.length];
         int width = Math.max(28, client.textRenderer.getWidth(text) + 12);
 neonCard(context, x, y - 2, width, 13);
-        context.fill(x, y - 2, x + Math.max(2,HovaConfig.cardBorderWidth), y + 11, accent);
+        fillGui(context,x, y - 2, x + Math.max(2,HovaConfig.cardBorderWidth), y + 11, accent);
         context.drawTextWithShadow(client.textRenderer, hudText(text), x + 6, y, textColor);
     }
 
@@ -206,7 +208,7 @@ neonCard(context, x, y - 2, width, 13);
             if (HovaConfig.showTimeWidget && HovaConfig.timeOverrideEnabled) {
                 String timeLabel = HovaConfig.localNight ? "NIGHT" : "DAY";
                 int width = client.textRenderer.getWidth(timeLabel) + 28;
-                drawContext.fill(x, y, x + width, y + 20, cardBg());
+                fillGui(drawContext,x, y, x + width, y + 20, cardBg());
                 drawContext.fill(x, y, x + width, y + 1, HovaConfig.cardAccentColor);
                 drawContext.fill(x, y + 19, x + width, y + 20, HovaConfig.cardBorderColor);
                 drawContext.fill(x, y, x + 1, y + 20, HovaConfig.cardAccentColor);
