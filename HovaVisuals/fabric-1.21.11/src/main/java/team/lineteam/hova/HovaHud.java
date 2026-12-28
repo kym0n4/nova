@@ -71,7 +71,9 @@ public final class HovaHud {
     public static boolean showOffhandIcon = false;
     private static boolean leftMouseDown, rightMouseDown;
     private static int leftClicks, rightClicks, leftCps, rightCps;
-    private static long cpsWindowStart = System.currentTimeMillis();\n    private static final long hudEnterStart = System.currentTimeMillis();\n    private static float hudEnterProgress() { return Math.min(1.0f, Math.max(0.0f, (System.currentTimeMillis() - hudEnterStart) / 240.0f)); }
+    private static long cpsWindowStart = System.currentTimeMillis();
+    private static final long hudEnterStart = System.currentTimeMillis();
+    private static float hudEnterProgress() { return Math.min(1.0f, Math.max(0.0f, (System.currentTimeMillis() - hudEnterStart) / 240.0f)); }
     private HovaHud() {}
     private static void roundedFill(net.minecraft.client.gui.DrawContext c,int x,int y,int w,int h,int r,int color){
         r=Math.max(1,Math.min(r,Math.min(w,h)/2));
