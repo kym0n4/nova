@@ -407,9 +407,11 @@ function loadHudLayout(cfg){
  hudLayoutPositions={};
  for(const [key,meta] of Object.entries(HUD_LAYOUT_META)){
   const oldResolution=Number(cfg.hudEditorResolution)!==1920;
-  const rawX=Number.isInteger(cfg[meta.x])&&cfg[meta.x]>=0?cfg[meta.x]:meta.defaultX;
-  const rawY=Number.isInteger(cfg[meta.y])&&cfg[meta.y]>=0?cfg[meta.y]:meta.defaultY;
-  hudLayoutPositions[key]={x:clampHudLayout(oldResolution?rawX*2:rawX,1920),y:clampHudLayout(oldResolution?rawY*2:rawY,1080),scale:Math.max(.2,Math.min(2,Number.isFinite(Number(cfg[meta.scale]))?Number(cfg[meta.scale]):1))};
+  const hasSavedX=Number.isInteger(cfg[meta.x])&&cfg[meta.x]>=0;
+  const hasSavedY=Number.isInteger(cfg[meta.y])&&cfg[meta.y]>=0;
+  const rawX=hasSavedX?cfg[meta.x]:meta.defaultX;
+  const rawY=hasSavedY?cfg[meta.y]:meta.defaultY;
+  hudLayoutPositions[key]={x:clampHudLayout(oldResolution&&hasSavedX?rawX*2:rawX,1920),y:clampHudLayout(oldResolution&&hasSavedY?rawY*2:rawY,1080),scale:Math.max(.2,Math.min(2,Number.isFinite(Number(cfg[meta.scale]))?Number(cfg[meta.scale]):1))};
  }
  hudLayoutSelected='status';paintHudLayout();
 }
