@@ -340,7 +340,8 @@ const HUD_LAYOUT_META={
  status:{x:'statusCardX',y:'statusCardY',scale:'statusCardScale',defaultX:8,defaultY:8,w:286,h:34},
  nearby:{x:'nearbyCardX',y:'nearbyCardY',scale:'nearbyCardScale',defaultX:8,defaultY:348,w:286,h:132},
  target:{x:'targetCardX',y:'targetCardY',scale:'targetCardScale',defaultX:382,defaultY:448,w:196,h:44},
- armor:{x:'armorCardX',y:'armorCardY',scale:'armorCardScale',defaultX:732,defaultY:490,w:292,h:58},\n cps:{x:'cpsCardX',y:'cpsCardY',scale:'cpsCardScale',defaultX:760,defaultY:410,w:118,h:24},\n keys:{x:'keysCardX',y:'keysCardY',scale:'keysCardScale',defaultX:850,defaultY:28,w:92,h:70}
+ armor:{x:'armorCardX',y:'armorCardY',scale:'armorCardScale',defaultX:732,defaultY:490,w:292,h:58},
+ cps:{x:'cpsCardX',y:'cpsCardY',scale:'cpsCardScale',defaultX:760,defaultY:410,w:118,h:24},\n keys:{x:'keysCardX',y:'keysCardY',scale:'keysCardScale',defaultX:850,defaultY:28,w:92,h:70}
 };
 let hudLayoutPositions={};
 let hudLayoutSelected='status';
@@ -453,7 +454,9 @@ async function loadVisuals(){
 
    });
   });
-  $('hudFont').value=String(Number.isInteger(cfg.hudFont)?cfg.hudFont:0);\n  loadHudLayout(cfg);applyHudAppearancePreview();renderVisualModes();visualsLoaded=true;\n  target.querySelectorAll('[data-visual-key]').forEach(input=>input.addEventListener('change',updateLayoutCardVisibility));
+  $('hudFont').value=String(Number.isInteger(cfg.hudFont)?cfg.hudFont:0);
+  loadHudLayout(cfg);applyHudAppearancePreview();renderVisualModes();visualsLoaded=true;
+  target.querySelectorAll('[data-visual-key]').forEach(input=>input.addEventListener('change',updateLayoutCardVisibility));
   const names=await window.nova.listFiles('mods');const installed=names.some(n=>n.toLowerCase().includes('hova-visuals'));
   $('visualsInstallState').textContent=installed?'Hova Visuals найден в mods':'Мод ещё не установлен';
  }catch(e){$('visualsInstallState').textContent='Не удалось проверить';msg('visualsMessage',e.message)}
