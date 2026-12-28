@@ -365,6 +365,21 @@ function applyHudAppearancePreview(){
  apply(stage);
  const preview=document.querySelector('.hud-theme-preview');if(preview)apply(preview);
 }
+function renderFeaturePreviews(stage){
+ stage.querySelectorAll('.hud-feature-preview').forEach(el=>el.remove());
+ const special=new Set(['showFps','showPing','showCoordinates','showNear','showTargetHud','showArmorHud','showCps','showKeystrokes','showCompass']);
+ let row=0;
+ VISUAL_GROUPS.forEach(([group,items])=>items.forEach(([key,label])=>{
+  if(special.has(key)||!key.startsWith('show'))return;
+  const input=document.querySelector('[data-visual-key="'+key+'"]');if(!input?.checked)return;
+  const el=document.createElement('div');el.className='hud-feature-preview';el.textContent=label.toUpperCase();
+  const width=Math.min(300,Math.max(58,label.length*5.7+16));
+  el.style.left=(8/960*100)+'%';el.style.top=((58+row*16)/540*100)+'%';
+  el.style.width=(width/960*100)+'%';el.style.height=(13/540*100)+'%';
+  const sw=stage.getBoundingClientRect().width;el.style.fontSize=(8*sw/960)+'px';
+  stage.appendChild(el);row++;
+ }));
+}
 function paintHudLayout(){
  const stage=$('hudLayoutStage');if(!stage)return;
  applyHudAppearancePreview();
