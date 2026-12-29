@@ -37,14 +37,14 @@ public final class HovaVisualsClient implements ClientModInitializer {
             if (down && !menuKeyWasDown) {
                 if (client.currentScreen instanceof HovaClickGuiScreen) {
                     client.setScreen(null);
-                    LOGGER.info("Hova Visuals menu closed.");
+                    LOGGER.info("Nova Visuals menu closed.");
                 } else {
                     client.setScreen(new HovaClickGuiScreen());
-                    LOGGER.info("Hova Visuals menu opened.");
+                    LOGGER.info("Nova Visuals menu opened.");
                 }
             }
             menuKeyWasDown = down;
         });
-        LOGGER.info("Hova Visuals loaded. Default menu key F6; local day/night toggle F7.");
+        LOGGER.info("Nova Visuals loaded. Default menu key Right Shift; local day/night toggle F7.");
     }
 }
