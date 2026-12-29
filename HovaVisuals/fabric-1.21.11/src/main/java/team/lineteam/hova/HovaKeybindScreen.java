@@ -1,6 +1,7 @@
 package team.lineteam.hova;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
@@ -19,13 +20,13 @@ public final class HovaKeybindScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("СБРОСИТЬ БИНДЫ"),b->{HovaKeybinds.set("menu",344);HovaKeybinds.set("toggle",299);HovaKeybinds.set("markers",295);HovaKeybinds.set("editor",297);HovaKeybinds.set("time",298);waiting=-1;clearAndInit();}).dimensions(x,y+168,150,22).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("НАЗАД"),b->{if(client!=null)client.setScreen(new HovaClickGuiScreen());}).dimensions(x+160,y+168,150,22).build());
     }
-    @Override public boolean keyPressed(int keyCode,int scanCode,int modifiers){
+    @Override public boolean keyPressed(KeyInput input){
         if(waiting>=0){
             String id=IDS[waiting];
-            HovaKeybinds.set(id,keyCode==256?-1:keyCode);
+            HovaKeybinds.set(id,input.key()==256?-1:input.key());
             waiting=-1;clearAndInit();return true;
         }
-        return super.keyPressed(keyCode,scanCode,modifiers);
+        return super.keyPressed(input);
     }
     @Override public void render(DrawContext c,int mx,int my,float delta){
         renderBackground(c,mx,my,delta);
