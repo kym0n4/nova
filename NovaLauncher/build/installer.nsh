@@ -28,9 +28,7 @@
 
 ; Offer Nova Visuals as a separate, opt-in download after launcher installation.
 !macro customInstall
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Скачать и установить отдельное приложение Nova Visuals?$$
-$$
-Nova Visuals не входит в состав лаунчера и будет загружено только если ты нажмёшь «Да»." IDNO nova_visuals_done
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Скачать и установить отдельное приложение Nova Visuals?$\r$\n$\r$\nNova Visuals не входит в состав лаунчера и будет загружено только если ты нажмёшь «Да»." IDNO nova_visuals_done
   DetailPrint "Downloading the optional Nova Visuals installer..."
   nsExec::ExecToLog 'cmd /c curl.exe -fL "https://github.com/kym0n4/nova/releases/download/nova-visuals-latest/Nova-Visuals-Setup-0.1.0.exe" -o "$TEMP\Nova-Visuals-Setup-0.1.0.exe"'
   Pop $0
