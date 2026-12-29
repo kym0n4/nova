@@ -37,6 +37,9 @@ contextBridge.exposeInMainWorld('nova', {
   getServerConnectionInfo: () => ipcRenderer.invoke('server:getConnectionInfo'),
   stopServer: () => ipcRenderer.invoke('server:stop'),
   serverCommand: command => ipcRenderer.invoke('server:command'),
+  getServerPlayers: folder => ipcRenderer.invoke('server:players', folder),
+  getServerPlayerDetails: cfg => ipcRenderer.invoke('server:player:details', cfg),
+  serverPlayerAction: cfg => ipcRenderer.invoke('server:player:action', cfg),
   onServerLog: cb => ipcRenderer.on('server:log',(_e,line)=>cb(line)),
   onServerState: cb => ipcRenderer.on('server:state',(_e,state)=>cb(state))
 });
