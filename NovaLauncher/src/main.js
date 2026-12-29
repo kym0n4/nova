@@ -260,7 +260,7 @@ ipcMain.handle('server:create',async(_e,cfg={})=>{
  }
  const eulaFile=path.join(folder,'eula.txt');if(!fs.existsSync(eulaFile))await fsp.writeFile(eulaFile,'eula=false\r\n','utf8');
  const properties=path.join(folder,'server.properties');
- if(!fs.existsSync(properties))await fsp.writeFile(properties,'server-ip=\r\nserver-port='+port+'\r\nmotd='+name+'\r\nonline-mode=true\r\n','utf8');
+ if(!fs.existsSync(properties))await fsp.writeFile(properties,'server-ip=\r\nserver-port='+port+'\r\nmotd='+name+'\r\nonline-mode=false\r\n','utf8');
  else{let text=await fsp.readFile(properties,'utf8');if(/^server-port=/m.test(text))text=text.replace(/^server-port=.*$/m,'server-port='+port);else text+='\r\nserver-port='+port+'\r\n';await fsp.writeFile(properties,text,'utf8');}
  await fsp.writeFile(path.join(folder,'server-version.txt'),version+'\r\n','utf8');
  await fsp.writeFile(metaFile,JSON.stringify({name,type,version,port,createdAt:new Date().toISOString()},null,2),'utf8');
