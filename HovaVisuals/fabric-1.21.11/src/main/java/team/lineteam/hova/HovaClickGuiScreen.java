@@ -118,9 +118,10 @@ public final class HovaClickGuiScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal((page+1)+" / "+pages),b->{}).dimensions(x+50,navY,w-100,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("→"),b->{page=Math.min(pages-1,page+1);refresh();}).dimensions(x+w-45,navY,45,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"),b->close()).dimensions(x,panelY+navY-panelY+31,w,20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("HUD EDITOR"),b->{ if(client!=null) client.setScreen(new HovaHudEditorScreen()); }).dimensions(panelX+PANEL_WIDTH-112,panelY+10,98,20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("МЕТКИ"),b->{ if(client!=null) client.setScreen(new WaypointScreen()); }).dimensions(panelX+PANEL_WIDTH-218,panelY+10,98,20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("BINDS"),b->{ if(client!=null) client.setScreen(new HovaKeybindScreen()); }).dimensions(panelX+PANEL_WIDTH-324,panelY+10,98,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("СТИЛЬ"),b->{ if(client!=null) client.setScreen(new HovaHudStyleScreen()); }).dimensions(panelX+14,panelY+10,82,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("BINDS"),b->{ if(client!=null) client.setScreen(new HovaKeybindScreen()); }).dimensions(panelX+102,panelY+10,82,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("МЕТКИ"),b->{ if(client!=null) client.setScreen(new WaypointScreen()); }).dimensions(panelX+190,panelY+10,82,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("РЕДАКТОР"),b->{ if(client!=null) client.setScreen(new HovaHudEditorScreen()); }).dimensions(panelX+278,panelY+10,98,20).build());
         if (combatTab) {
             addDrawableChild(ButtonWidget.builder(Text.literal("FPS: Сбалансированный"),b->apply(FpsBoostController.Preset.BALANCED)).dimensions(x,panelY+navY-panelY+58,w,20).build());
         }
