@@ -241,6 +241,22 @@
   <div class="notice" id="serverAddresses">После запуска здесь появятся адреса подключения.</div>
   <div class="console" id="serverLog">Лог сервера появится здесь…</div>
   <div class="actions"><input id="serverCommand" placeholder="Команда сервера, например: help" maxlength="200" style="flex:1;min-width:180px"><button class="outline" id="serverCommandSend">ОТПРАВИТЬ</button></div>
+  <div class="visuals-tabs server-tools-tabs" role="tablist">
+   <button class="visual-tab active" type="button" data-server-tool-tab="console">Консоль</button>
+   <button class="visual-tab" type="button" data-server-tool-tab="announcement">📢 Объявление на экран</button>
+  </div>
+  <section class="server-tool-panel active" data-server-tool-panel="console"><p class="muted">Команды выполняются от имени консоли сервера. Можно вводить с / или без него.</p></section>
+  <section class="server-tool-panel" data-server-tool-panel="announcement" hidden>
+   <h3>Объявление игрокам</h3>
+   <p class="muted">Текст появится крупно по центру экрана у всех игроков, которые сейчас находятся на сервере.</p>
+   <label>Главный текст<input id="serverTitleText" maxlength="180" placeholder="Например: ИВЕНТ НАЧАЛСЯ!"></label>
+   <label>Подзаголовок <small class="muted">(необязательно)</small><input id="serverSubtitleText" maxlength="180" placeholder="Собираемся на спавне"></label>
+   <div class="form-grid">
+    <label>Цвет<select id="serverTitleColor"><option value="gold">Золотой</option><option value="white">Белый</option><option value="green">Зелёный</option><option value="red">Красный</option><option value="aqua">Бирюзовый</option><option value="light_purple">Фиолетовый</option></select></label>
+    <label>Время показа<select id="serverTitleTime"><option value="5">5 секунд</option><option value="3">3 секунды</option><option value="8">8 секунд</option><option value="10">10 секунд</option></select></label>
+   </div>
+   <div class="actions"><button class="primary" id="serverTitleSend">ПОКАЗАТЬ ВСЕМ ИГРОКАМ</button><span class="hint" id="serverTitleMessage"></span></div>
+  </section>
  </div>
  <div class="notice warning">Для подключения друзей через интернет может понадобиться настройка роутера или защищённый туннель. NovaLauncher не открывает порты автоматически. Не публикуй свой внешний IP незнакомым людям.</div>
 </section>
