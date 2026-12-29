@@ -8,6 +8,7 @@ import net.minecraft.text.Text;
 /** In-game drag editor. Disabled HUD elements are intentionally omitted. */
 public final class HovaHudEditorScreen extends Screen {
     private int selected=-1, dragX, dragY;
+    private boolean dragging;
     private final int[] widths={286,286,196,286,92,92,110,220,82,100};
     private final int[] heights={34,184,44,48,70,88,84,150,60,24};
     private final String[] labels={"FPS / PING / XYZ","PLAYERS NEARBY","TARGET / HP","ARMOR","CPS","KEYSTROKES","EFFECTS","EXTRA HUD","ARMOR BARS","ITEM DURABILITY"};
@@ -57,8 +58,11 @@ public final class HovaHudEditorScreen extends Screen {
         }
         super.render(c,mx,my,delta);
     }
-    @Override public boolean mouseClicked(Click click,boolean doubleClick){double mx=click.x(),my=click.y();if(click.button()==0){for(int i=9;i>=0;i--){if(!enabled(i))continue;int x=getX(i),y=getY(i);if(mx>=x&&mx<=x+widths[i]&&my>=y&&my<=y+heights[i]){selected=i;dragX=(int)mx-x;dragY=(int)my-y;return true;}}}return super.mouseClicked(click,doubleClick);}
-    @Override public boolean mouseDragged(Click click,double dx,double dy){double mx=click.x(),my=click.y();if(click.button()==0&&selected>=0){setPos(selected,Math.max(0,Math.min(width-widths[selected],(int)mx-dragX)),Math.max(0,Math.min(height-heights[selected],(int)my-dragY)));return true;}return super.mouseDragged(click,dx,dy);}
-    @Override public boolean mouseReleased(Click click){if(click.button()==0&&selected>=0){selected=-1;HovaConfig.save();return true;}return super.mouseReleased(click);}
+    @Override public boolean mouseClicked(Click click,boolean doubleClick){double mx=click.x(),my=click.y();if(click.button()==0){for(int i=9;i>=0;i--){if(!enabled(i))continue;int x=getX(i),y=getY(i);if(mx>=x&&mx<=x+widths[i]&&my>=y&&my<=y+heights[i]){selected=i;dragging=true;dragX=(int)mx-x;dragY=(int)my-y;return true;}}}return super.mouseClicked(click,doubleClick);}
+    @Override public boolean mouseDragged(Click click,double dx,double dy){double mx=click.x(),my=click.y();if(click.button()==0&&dragging&&selected>=0){setPos(selected,Math.max(0,Math.min(width-widths[selected],(int)mx-dragX)),Math.max(0,Math.min(height-heights[selected],(int)my-dragY)));return true;}return super.mouseDragged(click,dx,dy);}
+    @Override public boolean mouseReleased(Click click){if(click.button()==0&&dragging){dragging=false;HovaConfig.save();return true;}return super.mouseReleased(click);}
+    private float getScale(int i){return switch(i){case 0->HovaConfig.statusCardScale;case 1->HovaConfig.nearbyCardScale;case 2->HovaConfig.targetCardScale;case 3->HovaConfig.armorCardScale;case 4->HovaConfig.cpsCardScale;case 5->HovaConfig.keysCardScale;default->1.0f;};}
+    private void setScale(int i,float v){float scale=Math.max(0.5f,Math.min(2.0f,v));switch(i){case 0->HovaConfig.statusCardScale=scale;case 1->HovaConfig.nearbyCardScale=scale;case 2->HovaConfig.targetCardScale=scale;case 3->HovaConfig.armorCardScale=scale;case 4->HovaConfig.cpsCardScale=scale;case 5->HovaConfig.keysCardScale=scale;default->{return;}}HovaConfig.save();}
+    @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){if(selected>=0&&selected<6){setScale(selected,getScale(selected)+(verticalAmount>0?0.05f:-0.05f));return true;}return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);}
     @Override public boolean shouldPause(){return false;}
 }
