@@ -1,0 +1,63 @@
+const { app, BrowserWindow, ipcMain, screen } = require('electron');
+const http = require('node:http');
+const path = require('node:path');
+
+let overlay = null;
+let visible = false;
+
+function createOverlay() {
+  if (overlay && !overlay.isDestroyed()) return overlay;
+  const display = screen.getPrimaryDisplay();
+  overlay = new BrowserWindow({
+    x: display.bounds.x, y: display.bounds.y,
+    width: display.bounds.width, height: display.bounds.height,
+    frame: false, transparent: true, backgroundColor: '#00000000',
+    resizable: false, movable: false, fullscreen: false,
+    alwaysOnTop: true, skipTaskbar: true, hasShadow: false,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true, nodeIntegration: false, sandbox: true
+    }
+  });
+  overlay.setAlwaysOnTop(true, 'screen-saver');
+  overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  overlay.loadFile(path.join(__dirname, 'index.html'));
+  overlay.on('closed', () => { overlay = null; visible = false; });
+  return overlay;
+}
+
+function showOverlay() {
+  const win = createOverlay();
+  const display = screen.getPrimaryDisplay();
+  win.setBounds(display.bounds);
+  win.show();
+  win.focus();
+  visible = true;
+}
+function hideOverlay() {
+  if (overlay && !overlay.isDestroyed()) overlay.hide();
+  visible = false;
+}
+function toggleOverlay() { visible ? hideOverlay() : showOverlay(); }
+
+ipcMain.on('overlay:close', hideOverlay);
+ipcMain.handle('overlay:status', () => ({ running: true, visible }));
+
+const server = http.createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', 'http://localhost');
+  if (req.method !== 'POST' || !['/toggle', '/close', '/open'].includes(req.url)) {
+    res.writeHead(404); return res.end();
+  }
+  if (req.url === '/toggle') toggleOverlay();
+  if (req.url === '/close') hideOverlay();
+  if (req.url === '/open') showOverlay();
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ ok: true, visible }));
+});
+server.on('error', err => console.error('[NovaVisuals] bridge error:', err));
+server.listen(47831, '127.0.0.1');
+
+app.whenReady().then(() => { createOverlay(); });
+app.on('window-all-closed', () => {});
+app.on('before-quit', () => server.close());
