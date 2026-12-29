@@ -19,6 +19,9 @@ public final class HovaConfig {
     public static int fpsStyle = 1;
     public static boolean fpsShowLabel = true;
     public static boolean fpsShowIcon = true;
+    public static boolean standaloneFpsEnabled = true;
+    public static int standaloneFpsX = -1, standaloneFpsY = -1;
+    public static float standaloneFpsScale = 1.0f;
     public static int timeToggleKey = 298; // F7 default
     public static boolean timeOverrideEnabled = false;
     public static boolean localNight = false;
@@ -58,6 +61,10 @@ public final class HovaConfig {
             fpsStyle = json.has("fpsStyle") ? Math.max(0, Math.min(3, json.get("fpsStyle").getAsInt())) : 1;
             fpsShowLabel = getBoolean(json, "fpsShowLabel", true);
             fpsShowIcon = getBoolean(json, "fpsShowIcon", true);
+            standaloneFpsEnabled = getBoolean(json, "standaloneFpsEnabled", true);
+            standaloneFpsX = getPos(json, "standaloneFpsX");
+            standaloneFpsY = getPos(json, "standaloneFpsY");
+            standaloneFpsScale = json.has("standaloneFpsScale") ? Math.max(0.5f, Math.min(2.0f, json.get("standaloneFpsScale").getAsFloat())) : 1.0f;
             timeToggleKey = json.has("timeToggleKey") ? json.get("timeToggleKey").getAsInt() : 298;
             timeOverrideEnabled = getBoolean(json, "timeOverrideEnabled", false);
             localNight = getBoolean(json, "localNight", false);
@@ -182,6 +189,10 @@ public final class HovaConfig {
         json.addProperty("fpsStyle", fpsStyle);
         json.addProperty("fpsShowLabel", fpsShowLabel);
         json.addProperty("fpsShowIcon", fpsShowIcon);
+        json.addProperty("standaloneFpsEnabled", standaloneFpsEnabled);
+        json.addProperty("standaloneFpsX", standaloneFpsX);
+        json.addProperty("standaloneFpsY", standaloneFpsY);
+        json.addProperty("standaloneFpsScale", standaloneFpsScale);
         json.addProperty("timeToggleKey", timeToggleKey);
         json.addProperty("timeOverrideEnabled", timeOverrideEnabled);
         json.addProperty("localNight", localNight);
