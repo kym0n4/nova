@@ -199,6 +199,17 @@ neonCard(context, x, y - 2, width, 13);
             if (!HovaConfig.visualsEnabled || client.player == null || client.options.hudHidden) return;
             WaypointManager.renderHud(drawContext);
             int screenW=client.getWindow().getScaledWidth(),screenH=client.getWindow().getScaledHeight();
+            if (HovaConfig.standaloneFpsEnabled) {
+                int fpsWidth = client.textRenderer.getWidth((HovaConfig.fpsShowIcon ? "✦ " : "") +
+                    (HovaConfig.fpsShowLabel ? "FPS " : "") + Integer.toString(client.getCurrentFps())) + 18;
+                int fpsX = HovaConfig.standaloneFpsX < 0 ? Math.max(4, screenW - fpsWidth - 12) :
+                    Math.max(0, Math.min(screenW - fpsWidth, Math.round(HovaConfig.standaloneFpsX * screenW / 1920f)));
+                int fpsY = HovaConfig.standaloneFpsY < 0 ? 12 :
+                    Math.max(0, Math.min(screenH - 24, Math.round(HovaConfig.standaloneFpsY * screenH / 1080f)));
+                beginCardScale(drawContext, fpsX, fpsY, HovaConfig.standaloneFpsScale);
+                drawFpsWidget(drawContext, client, fpsX, fpsY);
+                endCardScale(drawContext);
+            }
             int x=HovaConfig.extrasCardX<0?8:Math.round(HovaConfig.extrasCardX*screenW/1920f),y=HovaConfig.extrasCardY<0?8:Math.round(HovaConfig.extrasCardY*screenH/1080f);
             if(showFps||(showPing&&client.getNetworkHandler()!=null)||showCoordinates){
                 int cw=286,ch=34,cx=cardX(HovaConfig.statusCardX<0?-1:Math.round(HovaConfig.statusCardX*screenW/1920f),anchorX(HovaConfig.statusCardPosition,cw,screenW),cw,screenW),cy=cardY(HovaConfig.statusCardY<0?-1:Math.round(HovaConfig.statusCardY*screenH/1080f),anchorY(HovaConfig.statusCardPosition,ch,screenH),ch,screenH);beginCardScale(drawContext,cx,cy,HovaConfig.statusCardScale);neonCard(drawContext,cx,cy,cw,ch);int col=cx+10;
