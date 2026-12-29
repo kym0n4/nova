@@ -219,7 +219,7 @@ checkJava();
 $('createServer').onclick=async()=>{
  const button=$('createServer');button.disabled=true;msg('serverMessage','Проверяем параметры и загружаем серверный файл…');
  try{
-  const result=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value,port:25565});
+  const result=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value,port:25565,maxPlayers:Number($('serverMaxPlayers').value)});
   createdServer=result;$('serverFolder').textContent=result.folder;if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
   $('startServer').disabled=result.needsEula;
   msg('serverMessage',result.label+' подготовлен. '+(result.needsEula?'Прими EULA, чтобы запустить сервер.':'EULA уже принята — сервер готов к запуску.'));
