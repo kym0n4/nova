@@ -777,3 +777,94 @@ $('savePaperPluginFile').onclick=async()=>{
  if($('nvThemeReset'))$('nvThemeReset').addEventListener('click',()=>{localStorage.removeItem('nova-visual-theme');apply(defaults);if($('nvThemeMessage'))$('nvThemeMessage').textContent='Стандартная тема восстановлена.'});
  apply({...defaults,...read()});
 })();
+
+/* Nova Visuals client navigation and local profile manager. */
+(()=>{
+ const panels=[...document.querySelectorAll('[data-nv-panel]')];
+ const tabs=[...document.querySelectorAll('[data-nv-tab]')];
+ const names={overview:'Обзор',modules:'Модули',hud:'HUD Studio',markers:'Метки',party:'PARTY',cosmetics:'Косметика',schematics:'Схематики',configs:'Конфигурации',studio:'Visual Studio'};
+ function showTab(key){
+  panels.forEach(p=>{const active=p.dataset.nvPanel===key;p.hidden=!active;p.classList.toggle('active',active)});
+  tabs.forEach(t=>t.classList.toggle('active',t.dataset.nvTab===key));
+  if($('nvCurrentSection'))$('nvCurrentSection').textContent=names[key]||'Nova Visuals';
+  if(key==='modules')updateModuleStats();
+  if(key==='configs')renderNvConfigs();
+ }
+ tabs.forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.nvTab)));
+ document.querySelectorAll('[data-nv-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.nvGo)));
+ // Reuse the existing real HUD and module controls; no duplicate or fake toggles.
+ const oldSettings=$('visualSettingsPanel'),oldOptions=$('visualsOptions'),oldTheme=$('novaVisualTheme');
+ if(oldOptions)$('nvModuleList').appendChild(oldOptions);
+ if(oldSettings)$('nvHudMount').appendChild(oldSettings);
+ if(oldTheme)$('nvThemeMount').appendChild(oldTheme);
+ const legacy=$('nvLegacyWorkspace');if(legacy)legacy.hidden=true;
+ const oldInstall=document.querySelector('#page-visuals > .panel:not(.visuals-workspace)');
+ if(oldInstall){oldInstall.classList.add('nv-install-panel');}
+ // The old mode cards are actual launcher presets, shown as quick shortcuts.
+ const quick=$('nvQuickModes');
+ if(quick && $('visualModesGrid')){
+  const observer=new MutationObserver(()=>{quick.innerHTML='';[...$('visualModesGrid').children].slice(0,4).forEach(card=>{const clone=card.cloneNode(true);clone.classList.add('nv-quick-mode');quick.appendChild(clone)})});
+  observer.observe($('visualModesGrid'),{childList:true});
+ }
+ let moduleFilter='all';
+ function updateModuleStats(){
+  const inputs=[...document.querySelectorAll('#nvModuleList input[data-visual-key]')];
+  const active=inputs.filter(x=>x.checked).length;
+  if($('nvEnabledCount'))$('nvEnabledCount').textContent=active;
+  if($('nvOverviewEnabled'))$('nvOverviewEnabled').textContent=active;
+  if($('nvModuleCounter'))$('nvModuleCounter').textContent=active+' ACTIVE';
+ }
+ document.addEventListener('change',e=>{if(e.target.matches('#nvModuleList input[data-visual-key]'))updateModuleStats()});
+ function filterModules(){
+  const q=($('nvModuleSearch')?.value||'').toLowerCase();
+  document.querySelectorAll('#nvModuleList .visual-toggle').forEach(row=>{
+   const text=row.textContent.toLowerCase();
+   const group=row.previousElementSibling?.classList.contains('visual-group')?row.previousElementSibling.textContent.toLowerCase():'';
+   const matchQ=!q||text.includes(q);
+   const matchF=moduleFilter==='all'||(moduleFilter==='visual'&&/визуал|esp|glow|fullbright|свет|эффект/i.test(group+' '+text))||(moduleFilter==='hud'&&/hud|интерфейс|fps|ping|координат|клавиш/i.test(group+' '+text))||(moduleFilter==='utility'&&/утилит|мир|время|инвентарь/i.test(group+' '+text))||(moduleFilter==='pvp'&&/pvp|бой|цель|броня|cps/i.test(group+' '+text));
+   row.hidden=!(matchQ&&matchF);
+  });
+  document.querySelectorAll('#nvModuleList .visual-group').forEach(g=>{let next=g.nextElementSibling,visible=false;while(next&&!next.classList.contains('visual-group')){if(!next.hidden)visible=true;next=next.nextElementSibling}g.hidden=!visible});
+ }
+ $('nvModuleSearch')?.addEventListener('input',filterModules);
+ document.querySelectorAll('[data-nv-filter]').forEach(b=>b.addEventListener('click',()=>{moduleFilter=b.dataset.nvFilter;document.querySelectorAll('[data-nv-filter]').forEach(x=>x.classList.toggle('active',x===b));filterModules()}));
+ // Config snapshots call the existing Fabric config bridge when saved or restored.
+ const configKey='nova-visual-config-profiles';
+ const getProfiles=()=>{try{return JSON.parse(localStorage.getItem(configKey)||'[]')}catch{return []}};
+ const setProfiles=v=>localStorage.setItem(configKey,JSON.stringify(v));
+ async function captureConfig(){return await window.nova.getVisualsConfig()}
+ async function applyConfig(cfg){const result=await window.nova.saveVisualsConfig(cfg);await loadVisuals();updateModuleStats();return result}
+ function renderNvConfigs(){
+  const list=$('nvConfigList');if(!list)return;list.innerHTML='';
+  const profiles=getProfiles();
+  if(!profiles.length){list.innerHTML='<div class="nv-empty-config">Пока нет сохранённых профилей.</div>';return}
+  profiles.forEach((profile,index)=>{
+   const row=document.createElement('div');row.className='nv-config-row';
+   const meta=document.createElement('div');const title=document.createElement('b');title.textContent=profile.name;const date=document.createElement('small');date.textContent=new Date(profile.createdAt).toLocaleString();meta.append(title,date);
+   const actions=document.createElement('div');actions.className='nv-config-row-actions';
+   const load=document.createElement('button');load.className='nv-secondary-button';load.textContent='ЗАГРУЗИТЬ';load.onclick=async()=>{try{await applyConfig(profile.config);$('nvConfigMessage').textContent='Профиль «'+profile.name+'» применён.'}catch(e){$('nvConfigMessage').textContent='Ошибка: '+e.message}};
+   const del=document.createElement('button');del.className='nv-secondary-button';del.textContent='УДАЛИТЬ';del.onclick=()=>{const next=getProfiles();next.splice(index,1);setProfiles(next);renderNvConfigs()};
+   actions.append(load,del);row.append(meta,actions);list.append(row);
+  });
+ }
+ $('nvSaveConfig')?.addEventListener('click',async()=>{
+  const name=$('nvConfigName').value.trim()||'Мой профиль';
+  try{const config=await captureConfig(),profiles=getProfiles();profiles.unshift({name,createdAt:Date.now(),config});setProfiles(profiles.slice(0,30));$('nvConfigName').value='';$('nvConfigMessage').textContent='Профиль сохранён.';renderNvConfigs()}
+  catch(e){$('nvConfigMessage').textContent='Не удалось сохранить: '+e.message}
+ });
+ $('nvExportConfig')?.addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(getProfiles(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='nova-visuals-profiles.json';a.click();URL.revokeObjectURL(url);
+ });
+ $('nvImportConfig')?.addEventListener('click',()=>$('nvImportConfigFile').click());
+ $('nvImportConfigFile')?.addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{const parsed=JSON.parse(await file.text());if(!Array.isArray(parsed))throw new Error('Ожидается массив профилей');const valid=parsed.filter(x=>x&&typeof x.name==='string'&&x.config&&typeof x.config==='object');setProfiles([...valid,...getProfiles()].slice(0,30));renderNvConfigs();$('nvConfigMessage').textContent='Импортировано профилей: '+valid.length}
+  catch(err){$('nvConfigMessage').textContent='Ошибка импорта: '+err.message}
+  e.target.value='';
+ });
+ $('nvQuickConfig')?.addEventListener('click',()=>showTab('configs'));
+ $('nvOpenHudSettings')?.addEventListener('click',()=>{const panel=$('visualSettingsPanel');if(panel){panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'start'})}});
+ // A mode quick card uses the same apply action as the full mode grid.
+ if(quick)quick.addEventListener('click',e=>{const button=e.target.closest('.mode-apply');if(!button)return;const cards=[...quick.children],index=cards.indexOf(button.closest('.visual-mode-card'));const source=$('visualModesGrid')?.children[index];source?.querySelector('.mode-apply')?.click()});
+ updateModuleStats();showTab('overview');
+})();
