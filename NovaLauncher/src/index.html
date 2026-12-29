@@ -42,8 +42,56 @@
 
 <section class="page" id="page-visuals">
  <div class="page-head"><div><small>NOVA VISUALS · MINECRAFT 1.21.11</small><h1>Nova Visuals</h1><p>Визуальные модули, PvP-инструменты, HUD Studio и игровые утилиты в едином интерфейсе Nova.</p></div><div class="visuals-master-control"><button class="primary" id="toggleVisuals" type="button">ЗАГРУЗКА…</button><small id="visualsMasterState" class="hint">Состояние визуалов</small></div></div>
- <div class="panel"><div class="panel-head"><h3>Установка Nova Visuals</h3><span class="hint" id="visualsInstallState">Проверка установки…</span></div><div class="form-grid"><label>Версия Minecraft<select id="visualsGameVersion"><option value="1.21.11" selected>1.21.11</option></select></label><label>Тип загрузчика<select id="visualsLoader"><option value="fabric">Fabric — Nova Visuals</option><option value="optifine">OptiFine — шейдеры и графика</option></select></label></div><p class="muted" id="visualsLoaderInfo">Fabric установит Hova Visuals и Fabric API в папку mods. Для OptiFine откроется официальная страница загрузки версии 1.21.11 HD U J9.</p><div class="actions"><button class="primary" id="installVisuals">УСТАНОВИТЬ NOVA VISUALS</button><button class="outline" id="refreshVisuals">ПРОВЕРИТЬ</button></div><div class="hint" id="visualsMessage"></div></div>
- <div class="panel visuals-workspace">
+ <div class="panel"><div class="panel-head"><h3>Установка Nova Visuals</h3><span class="hint" id="visualsInstallState">Проверка установки…</span></div><div class="form-grid"><label>Версия Minecraft<select id="visualsGameVersion"><option value="1.21.11" selected>1.21.11</option></select></label><label>Тип загрузчика<select id="visualsLoader"><option value="fabric">Fabric — Nova Visuals</option><option value="optifine">OptiFine — шейдеры и графика</option></select></label></div><p class="muted" id="visualsLoaderInfo">Fabric установит Nova Visuals и Fabric API в папку mods. Для OptiFine откроется официальная страница загрузки версии 1.21.11 HD U J9.</p><div class="actions"><button class="primary" id="installVisuals">УСТАНОВИТЬ NOVA VISUALS</button><button class="outline" id="refreshVisuals">ПРОВЕРИТЬ</button></div><div class="hint" id="visualsMessage"></div></div>
+ <div class="nv-client-shell">
+  <aside class="nv-client-rail">
+   <div class="nv-client-brand"><span class="nv-brand-mark">N</span><span><b>NOVA</b><small>VISUAL CLIENT</small></span></div>
+   <div class="nv-rail-label">WORKSPACE</div>
+   <button class="nv-side-tab active" data-nv-tab="overview"><i>⌂</i> Обзор</button>
+   <button class="nv-side-tab" data-nv-tab="modules"><i>✧</i> Модули <span id="nvEnabledCount">0</span></button>
+   <button class="nv-side-tab" data-nv-tab="hud"><i>▦</i> HUD Studio</button>
+   <button class="nv-side-tab" data-nv-tab="markers"><i>⌖</i> Метки</button>
+   <button class="nv-side-tab" data-nv-tab="party"><i>♧</i> PARTY</button>
+   <div class="nv-rail-label">CUSTOMIZE</div>
+   <button class="nv-side-tab" data-nv-tab="cosmetics"><i>✦</i> Косметика</button>
+   <button class="nv-side-tab" data-nv-tab="schematics"><i>▧</i> Схематики</button>
+   <button class="nv-side-tab" data-nv-tab="configs"><i>☷</i> Конфиги</button>
+   <button class="nv-side-tab" data-nv-tab="studio"><i>◈</i> Visual Studio</button>
+   <div class="nv-rail-bottom"><span class="nv-status-dot"></span> NOVA CORE <small>1.0</small></div>
+  </aside>
+  <div class="nv-client-main">
+   <div class="nv-client-top"><div><small>CLIENT / VISUALS</small><b id="nvCurrentSection">Обзор</b></div><div class="nv-top-right"><span class="nv-live-dot"></span> LOCAL PROFILE <button id="nvQuickConfig" type="button">⚙</button></div></div>
+   <section class="nv-tab-panel active" data-nv-panel="overview">
+    <div class="nv-welcome"><div><small>WELCOME TO YOUR WORLD</small><h2>Nova Visuals<span>.</span></h2><p>Настрой игру под себя. Все визуальные инструменты — в одном пространстве.</p></div><div class="nv-welcome-orb">N</div></div>
+    <div class="nv-overview-stats"><div><small>АКТИВНЫЕ МОДУЛИ</small><b id="nvOverviewEnabled">—</b></div><div><small>ПРОФИЛЬ</small><b>Default</b></div><div><small>ВЕРСИЯ</small><b>1.21.11</b></div></div>
+    <div class="nv-overview-grid">
+     <button class="nv-feature-card" data-nv-go="modules"><span>✧</span><b>Визуальные модули</b><small>ESP, Glow, Fullbright и другие доступные эффекты</small><em>ОТКРЫТЬ →</em></button>
+     <button class="nv-feature-card" data-nv-go="hud"><span>▦</span><b>HUD Studio</b><small>Расположение, размер и внешний вид игрового HUD</small><em>НАСТРОИТЬ →</em></button>
+     <button class="nv-feature-card" data-nv-go="configs"><span>☷</span><b>Конфигурации</b><small>Сохраняй и переключай наборы настроек</small><em>ОТКРЫТЬ →</em></button>
+     <button class="nv-feature-card" data-nv-go="markers"><span>⌖</span><b>Система меток</b><small>Точки интереса и навигация по миру</small><em>ОТКРЫТЬ →</em></button>
+    </div>
+    <div class="nv-section-heading"><div><small>QUICK ACCESS</small><h3>Игровые режимы</h3></div><button class="nv-text-button" data-nv-go="modules">Все модули →</button></div>
+    <div id="nvQuickModes" class="nv-quick-modes"></div>
+   </section>
+   <section class="nv-tab-panel" data-nv-panel="modules" hidden>
+    <div class="nv-section-heading"><div><small>MODULE LIBRARY</small><h2>Модули</h2><p>Переключай доступные функции и открывай их параметры.</p></div><span class="nv-module-counter" id="nvModuleCounter">0 ACTIVE</span></div>
+    <div class="nv-module-toolbar"><label class="nv-search">⌕ <input id="nvModuleSearch" placeholder="Поиск модулей..."></label><div id="nvModuleFilters" class="nv-module-filters"><button class="active" data-nv-filter="all">Все</button><button data-nv-filter="visual">Визуалы</button><button data-nv-filter="hud">Интерфейс</button><button data-nv-filter="utility">Утилиты</button><button data-nv-filter="pvp">PvP</button></div></div>
+    <div id="nvModuleList"></div>
+   </section>
+   <section class="nv-tab-panel" data-nv-panel="hud" hidden>
+    <div class="nv-section-heading"><div><small>HUD CUSTOMIZATION</small><h2>HUD Studio</h2><p>Настрой каждый элемент игрового интерфейса.</p></div></div>
+    <div class="nv-hud-intro"><span>▦</span><div><b>Редактор HUD</b><small>Перетаскивание и масштабирование элементов на игровом экране.</small></div><button class="nv-text-button" id="nvOpenHudSettings">НАСТРОИТЬ ↓</button></div>
+    <div id="nvHudMount"></div>
+   </section>
+   <section class="nv-tab-panel" data-nv-panel="markers" hidden><div class="nv-section-heading"><div><small>WORLD NAVIGATION</small><h2>Метки</h2><p>Система точек интереса — локальные маркеры и навигация.</p></div></div><div class="nv-coming-card"><span>⌖</span><b>Система меток Nova</b><p>Для полноценной работы нужны игровые координаты, сохранение мировых точек и отображение меток в самом Fabric-моде. Этот раздел не будет выдавать макет за готовую функцию.</p></div></section>
+   <section class="nv-tab-panel" data-nv-panel="party" hidden><div class="nv-section-heading"><div><small>PLAY TOGETHER</small><h2>PARTY</h2><p>Группы игроков и совместные метки.</p></div></div><div class="nv-coming-card"><span>♧</span><b>Nova PARTY</b><p>Для синхронизации между игроками потребуется сетевой сервис и серверная часть. Интерфейс появится вместе с рабочей синхронизацией.</p></div></section>
+   <section class="nv-tab-panel" data-nv-panel="cosmetics" hidden><div class="nv-section-heading"><div><small>PERSONAL STYLE</small><h2>Косметика и эмоции</h2><p>Внешний вид персонажа и игровые эмоции.</p></div></div><div class="nv-coming-card"><span>✦</span><b>Cosmetics</b><p>Косметические предметы и эмоции требуют отдельной системы моделей, анимаций и синхронизации.</p></div></section>
+   <section class="nv-tab-panel" data-nv-panel="schematics" hidden><div class="nv-section-heading"><div><small>BUILDING TOOLS</small><h2>Схематики</h2><p>Работа со схемами построек.</p></div></div><div class="nv-coming-card"><span>▧</span><b>Schematic Studio</b><p>Импорт, предпросмотр, размещение и управление схемами будут связаны с файловой системой лаунчера и игровым модулем.</p></div></section>
+   <section class="nv-tab-panel" data-nv-panel="configs" hidden><div class="nv-section-heading"><div><small>PRESETS</small><h2>Конфигурации</h2><p>Сохраняй разные наборы настроек Nova Visuals.</p></div></div><div class="nv-config-workspace"><div class="nv-config-create"><b>Текущий профиль</b><small>Создай снимок активных настроек и вернись к нему позже.</small><div class="nv-config-actions"><input id="nvConfigName" maxlength="32" placeholder="Название профиля"><button id="nvSaveConfig" class="nv-primary-button">СОХРАНИТЬ ПРОФИЛЬ</button></div></div><div id="nvConfigList" class="nv-config-list"></div><div class="nv-config-actions"><button id="nvExportConfig" class="nv-secondary-button">ЭКСПОРТ JSON</button><button id="nvImportConfig" class="nv-secondary-button">ИМПОРТ JSON</button><input id="nvImportConfigFile" type="file" accept="application/json,.json" hidden></div><p class="nv-inline-message" id="nvConfigMessage">Профили сохраняются локально на этом компьютере.</p></div></section>
+   <section class="nv-tab-panel" data-nv-panel="studio" hidden><div class="nv-section-heading"><div><small>VISUAL CREATION</small><h2>Visual Studio</h2><p>Творческая студия оформления интерфейса Nova.</p></div></div><div id="nvThemeMount"></div></section>
+  </div>
+ </div>
+<div class="panel visuals-workspace" id="nvLegacyWorkspace" hidden>
   <div class="panel-head"><div><h3>Центр игровых режимов</h3><p class="muted">20 готовых профилей под разные стили игры. Выбери режим — Nova настроит доступные переключатели HUD.</p></div><span class="mode-count">20 MODES</span></div>
   <div class="visuals-tabs" role="tablist">
    <button class="visual-tab active" data-visual-tab="modes">✦ Режимы <span>20</span></button>
@@ -60,7 +108,7 @@
   <div id="visualModesGrid" class="visual-modes-grid"></div>
   <div id="visualSettingsPanel" hidden>
    <div class="panel-head settings-panel-head"><div><h3>Тонкая настройка</h3><p class="muted">Включай и отключай отдельные элементы интерфейса.</p></div><button class="outline" id="saveVisuals">СОХРАНИТЬ</button></div>
-   <div class="fps-style-setting"><h4>Дизайн счётчика FPS</h4><p class="muted">Выбери оформление виджета в игровом HUD.</p><div class="form-grid"><label>Стиль<select id="fpsStyle"><option value="0">Минимализм</option><option value="1">Nova Outline — зелёная окантовка</option><option value="2">Nova Pulse — плотная карточка</option><option value="3">Compact — компактный бейдж</option></select></label><label class="fps-check"><input type="checkbox" id="fpsShowLabel" checked> Показывать надпись FPS</label><label class="fps-check"><input type="checkbox" id="fpsShowIcon" checked> Показывать значок ✦</label></div><div class="fps-preview"><span>✦ FPS</span><b>144</b><small>PREVIEW</small></div></div><div class="visual-key-setting"><label for="visualMenuKey">Кнопка открытия меню Hova</label><select id="visualMenuKey"><option value="295">F6 (по умолчанию)</option><option value="340">Левый Shift</option><option value="344">Правый Shift</option><option value="341">Левый Ctrl</option><option value="345">Правый Ctrl</option><option value="342">Левый Alt</option><option value="346">Правый Alt</option><option value="32">Пробел</option><option value="86">V</option><option value="71">G</option><option value="72">H</option><option value="82">R</option><option value="66">B</option></select><small>Изменение применяется после перезапуска Minecraft.</small></div><div class="hud-theme-setting">
+   <div class="fps-style-setting"><h4>Дизайн счётчика FPS</h4><p class="muted">Выбери оформление виджета в игровом HUD.</p><div class="form-grid"><label>Стиль<select id="fpsStyle"><option value="0">Минимализм</option><option value="1">Nova Outline — зелёная окантовка</option><option value="2">Nova Pulse — плотная карточка</option><option value="3">Compact — компактный бейдж</option></select></label><label class="fps-check"><input type="checkbox" id="fpsShowLabel" checked> Показывать надпись FPS</label><label class="fps-check"><input type="checkbox" id="fpsShowIcon" checked> Показывать значок ✦</label></div><div class="fps-preview"><span>✦ FPS</span><b>144</b><small>PREVIEW</small></div></div><div class="visual-key-setting"><label for="visualMenuKey">Кнопка открытия меню Nova</label><select id="visualMenuKey"><option value="295">F6 (по умолчанию)</option><option value="340">Левый Shift</option><option value="344">Правый Shift</option><option value="341">Левый Ctrl</option><option value="345">Правый Ctrl</option><option value="342">Левый Alt</option><option value="346">Правый Alt</option><option value="32">Пробел</option><option value="86">V</option><option value="71">G</option><option value="72">H</option><option value="82">R</option><option value="66">B</option></select><small>Изменение применяется после перезапуска Minecraft.</small></div><div class="hud-theme-setting">
  <div class="panel-head"><div><h3>Единый дизайн игрового HUD</h3><p class="muted">Все текстовые показатели и предметные индикаторы оформляются отдельными карточками с фоном, рамкой и цветовым акцентом.</p></div><span class="mode-count">NOVA CARDS</span></div>
  <div class="card-appearance-controls">
  <div class="form-grid">
@@ -126,7 +174,7 @@
    <div class="nv-theme-preview"><div class="nv-preview-sidebar"><b>NOVA</b><span>◈ Обзор</span><strong>✦ Visuals</strong><span>⚙ Настройки</span></div><div class="nv-preview-main"><small>NOVA VISUALS / THEME PREVIEW</small><h4>Твоя игровая панель</h4><p>Панели, акценты и плотность — настраиваются.</p><button type="button" class="nv-preview-button">АКТИВНЫЙ МОДУЛЬ</button></div></div>
    <div class="actions"><button class="outline" id="nvThemeReset" type="button">СБРОСИТЬ ТЕМУ</button><span class="hint" id="nvThemeMessage">Изменения применяются сразу.</span></div>
   </div>
-  <div class="hint" id="visualsProfileMessage">Профиль можно дополнительно изменить во вкладке «Настройки HUD».</div>
+  <div class="hint" id="visualsProfileMessage">Настройки профиля Nova Visuals.</div>
  </div>
 </section>
 
