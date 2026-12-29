@@ -193,8 +193,15 @@
    <label>Версия Minecraft<select id="serverVersion"></select></label>
    <label>Лимит игроков<input id="serverMaxPlayers" type="number" min="1" max="1000" step="1" value="20"></label>
    <label>IP / адрес для подключения<input id="serverAddress" maxlength="253" placeholder="play.example.com:25565"></label>
-   <label>Описание сервера<textarea id="serverDescription" maxlength="240" rows="2" placeholder="Выживание с друзьями, экономика и ивенты"></textarea></label>
-   <label>Аватар сервера<input id="serverAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">PNG, JPG, WEBP или GIF · до 512 КБ</small></label>
+   <label>Описание сервера<input id="serverDescription" type="text" maxlength="240" placeholder="Выживание с друзьями, экономика и ивенты"></label>
+   <label>Аватар сервера
+    <span class="server-avatar-picker" id="serverAvatarPicker">
+     <span class="server-avatar-placeholder" id="serverAvatarPlaceholder" aria-hidden="true">▧</span>
+     <img id="serverAvatarPreview" alt="Предпросмотр аватара сервера" hidden>
+     <span class="server-avatar-picker-copy"><b id="serverAvatarFileName">Выбрать фотографию</b><small>PNG, JPG, WEBP или GIF · до 512 КБ</small></span>
+     <input id="serverAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+    </span>
+   </label>
    <label>Память RAM<select id="serverRam"><option value="2">2 GB</option><option value="3">3 GB</option><option value="4" selected>4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="10">10 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></label>
   </div>
   <div class="actions"><button class="primary" id="createServer">СОЗДАТЬ И СКАЧАТЬ</button><span id="serverMessage" class="hint">Выбери параметры и создай сервер.</span></div>
