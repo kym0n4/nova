@@ -110,6 +110,22 @@
 </div>
 <div id="visualsOptions" class="visuals-options"></div>
   </div>
+  <div class="panel nova-visual-theme" id="novaVisualTheme">
+   <div class="panel-head"><div><h3>Внешний вид Nova Visuals</h3><p class="muted">Настрой интерфейс под себя. Тема сохраняется на этом компьютере.</p></div><span class="mode-count">THEME STUDIO</span></div>
+   <div class="form-grid">
+    <label>Цвет акцента<input type="color" id="nvAccent" value="#8b5cf6"></label>
+    <label>Цвет фона<input type="color" id="nvBackground" value="#090a12"></label>
+    <label>Цвет панелей<input type="color" id="nvPanel" value="#111321"></label>
+    <label>Цвет текста<input type="color" id="nvText" value="#f2f1fa"></label>
+    <label>Скругление панелей <output id="nvRadiusValue">12 px</output><input type="range" id="nvRadius" min="0" max="24" value="12"></label>
+    <label>Плотность интерфейса<select id="nvDensity"><option value="compact">Компактная</option><option value="comfortable" selected>Обычная</option><option value="spacious">Свободная</option></select></label>
+    <label>Масштаб интерфейса <output id="nvScaleValue">100%</output><input type="range" id="nvScale" min="85" max="120" value="100" step="5"></label>
+    <label class="fps-check"><input type="checkbox" id="nvGlow" checked> Мягкое свечение акцентов</label>
+    <label class="fps-check"><input type="checkbox" id="nvMotion" checked> Плавные анимации</label>
+   </div>
+   <div class="nv-theme-preview"><div class="nv-preview-sidebar"><b>NOVA</b><span>◈ Обзор</span><strong>✦ Visuals</strong><span>⚙ Настройки</span></div><div class="nv-preview-main"><small>NOVA VISUALS / THEME PREVIEW</small><h4>Твоя игровая панель</h4><p>Панели, акценты и плотность — настраиваются.</p><button type="button" class="nv-preview-button">АКТИВНЫЙ МОДУЛЬ</button></div></div>
+   <div class="actions"><button class="outline" id="nvThemeReset" type="button">СБРОСИТЬ ТЕМУ</button><span class="hint" id="nvThemeMessage">Изменения применяются сразу.</span></div>
+  </div>
   <div class="hint" id="visualsProfileMessage">Профиль можно дополнительно изменить во вкладке «Настройки HUD».</div>
  </div>
 </section>
