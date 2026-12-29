@@ -185,18 +185,6 @@
 
 <section class="page" id="page-servers">
  <div class="page-head"><div><small>ЛОКАЛЬНЫЙ ХОСТИНГ</small><h1>Твой Minecraft-сервер</h1><p>Сервер работает на этом компьютере. Друзья в одной сети смогут подключиться по LAN-адресу.</p></div><div class="server-pill" id="serverState">● ОСТАНОВЛЕН</div></div>
- <div class="panel server-connect-panel">
-  <div class="panel-head"><h3>Подключение к серверу</h3><span class="hint">Добавь адрес и запускай Minecraft сразу на сервере</span></div>
-  <div class="form-grid">
-   <label>Название сервера<input id="savedServerName" maxlength="32" placeholder="Nova"></label>
-   <label>IP / адрес сервера<input id="savedServerAddress" maxlength="253" placeholder="nova.mc или play.example.com:25565"></label>
-   <label>Описание сервера<textarea id="savedServerDescription" maxlength="240" rows="2" placeholder="Например: выживание с друзьями, экономика и ивенты"></textarea></label>
-   <label>Аватарка сервера<input id="savedServerAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">PNG, JPG, WEBP или GIF · до 512 КБ</small></label>
-  </div>
-  <div class="actions"><button class="primary" id="addSavedServer">＋ ДОБАВИТЬ СЕРВЕР</button><span class="hint" id="savedServerMessage">Например: название Nova, адрес nova.mc</span></div>
-  <div id="savedServerList" class="saved-server-list"></div>
-  <p class="muted">Кнопка «Подключиться» запустит выбранную версию Minecraft и передаст ей адрес сервера.</p>
- </div>
  <div class="panel">
   <div class="panel-head"><h3>1. Создание сервера</h3><span class="hint">Vanilla / Paper</span></div>
   <div class="form-grid">
@@ -204,12 +192,21 @@
    <label>Движок<select id="serverType"><option value="vanilla">Vanilla — официальный</option><option value="paper">Paper — плагины</option></select></label>
    <label>Версия Minecraft<select id="serverVersion"></select></label>
    <label>Лимит игроков<input id="serverMaxPlayers" type="number" min="1" max="1000" step="1" value="20"></label>
+   <label>IP / адрес для подключения<input id="serverAddress" maxlength="253" placeholder="play.example.com:25565"></label>
+   <label>Описание сервера<textarea id="serverDescription" maxlength="240" rows="2" placeholder="Выживание с друзьями, экономика и ивенты"></textarea></label>
+   <label>Аватар сервера<input id="serverAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">PNG, JPG, WEBP или GIF · до 512 КБ</small></label>
    <label>Память RAM<select id="serverRam"><option value="2">2 GB</option><option value="3">3 GB</option><option value="4" selected>4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="10">10 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></label>
   </div>
   <div class="actions"><button class="primary" id="createServer">СОЗДАТЬ И СКАЧАТЬ</button><span id="serverMessage" class="hint">Выбери параметры и создай сервер.</span></div>
   <div class="hint" id="serverFolder"></div>
  </div>
 
+ <div class="panel server-players-panel">
+  <div class="panel-head"><h3>Игроки</h3><span class="hint" id="serverPlayersSummary">Создай и запусти сервер, чтобы увидеть игроков</span></div>
+  <div class="visuals-tabs server-player-tabs"><button class="visual-tab active" type="button" data-player-tab="online">Сейчас играют</button><button class="visual-tab" type="button" data-player-tab="history">Заходили раньше</button></div>
+  <div class="server-player-layout"><div id="serverPlayersList" class="server-players-list"><div class="hint">Сначала создай и запусти сервер.</div></div><div id="serverPlayerDetails" class="server-player-details"><div class="hint">Выбери игрока, чтобы посмотреть его данные и управление.</div></div></div>
+  <div class="actions"><button class="outline" type="button" id="refreshServerPlayers">↻ ОБНОВИТЬ СПИСОК</button><span class="hint" id="serverPlayersMessage">Управление доступно владельцу локального сервера.</span></div>
+ </div>
  <div class="panel paper-plugin-panel" id="paperPluginPanel">
   <div class="panel-head"><div><h3>3. Плагины Paper</h3><p class="muted">Каталог Modrinth, установленные JAR-файлы и редактор конфигураций.</p></div><span class="mode-count">PAPER ONLY</span></div>
   <div class="form-grid">
