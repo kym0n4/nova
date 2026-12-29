@@ -58,6 +58,30 @@ const server = http.createServer((req, res) => {
 server.on('error', err => console.error('[NovaVisuals] bridge error:', err));
 server.listen(47831, '127.0.0.1');
 
-app.whenReady().then(() => { createOverlay(); });
+async function installBundledMod() {
+  if (!app.isPackaged) return;
+  const source = path.join(process.resourcesPath, 'hova-visuals-1.21.11.jar');
+  const targetDir = path.join(app.getPath('appData'), '.minecraft', 'mods');
+  const target = path.join(targetDir, 'hova-visuals-1.21.11.jar');
+  try {
+    const fs = require('node:fs/promises');
+    await fs.access(source);
+    await fs.mkdir(targetDir, { recursive: true });
+    let same = false;
+    try {
+      const [a, b] = await Promise.all([fs.readFile(source), fs.readFile(target)]);
+      same = a.equals(b);
+    } catch {}
+    if (!same) await fs.copyFile(source, target);
+    console.log('[NovaVisuals] Fabric mod installed at', target);
+  } catch (error) {
+    console.error('[NovaVisuals] Could not install bundled Fabric mod:', error);
+  }
+}
+
+app.whenReady().then(async () => {
+  await installBundledMod();
+  createOverlay();
+});
 app.on('window-all-closed', () => {});
 app.on('before-quit', () => server.close());
