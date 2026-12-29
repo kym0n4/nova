@@ -262,7 +262,7 @@ window.nova.onServerState(async state=>{
  $('startServer').disabled=!createdServer||!$('eula').checked||state.running||state.starting;
  if(state.error)msg('serverMessage','Ошибка: '+state.error);
  if(!state.running){$('serverAddresses').textContent='';if(createdServer)renderServerPlayers();if(state.code!==undefined)msg('serverMessage',state.code===0?'Сервер корректно остановлен.':'Сервер завершился (код '+(state.code??'неизвестен')+'). Проверь консоль.');return;}
- try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='На этом ПК: '+info.local+(info.lan.length?'\nВ локальной сети: '+info.lan.join('  ·  '):'\nLAN-адрес не найден. Проверь подключение к сети.');}
+ try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='Адрес сервера: '+(createdServer?.address||info.local)+'\nНа этом ПК: '+info.local+(info.lan.length?'\nВ локальной сети: '+info.lan.join('  ·  '):'\nLAN-адрес не найден. Проверь подключение к сети.');}
  catch(error){$('serverAddresses').textContent='Не удалось определить адреса: '+error.message;}
  if(createdServer)renderServerPlayers();
 });
