@@ -73,7 +73,7 @@ function render(page){const p=pages[page]||pages.overview;document.getElementByI
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.page)));
 function close(){window.novaOverlay.close()}
 document.getElementById('close').addEventListener('click',close);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.code==='ShiftRight'){e.preventDefault();close();}});
 render('overview');
 </script>
 </body></html>
