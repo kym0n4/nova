@@ -45,7 +45,7 @@ public final class HovaHudEditorScreen extends Screen {
     @Override public void render(DrawContext c,int mx,int my,float delta){
         renderBackground(c,mx,my,delta);c.fill(0,0,width,height,0x99000000);
         c.drawCenteredTextWithShadow(textRenderer,"NOVA HUD EDITOR",width/2,18,0xFF72F58D);
-        c.drawCenteredTextWithShadow(textRenderer,"Перетаскивай включённые карточки. ESC — выход.",width/2,34,0xFFE0EAE2);
+        c.drawCenteredTextWithShadow(textRenderer,"ЛКМ — выбрать и двигать · колесо / ↑↓ — размер · R — сброс позиции · ESC — выход",width/2,34,0xFFE0EAE2);
         for(int i=0;i<10;i++){if(!enabled(i))continue;int x=getX(i),y=getY(i),w=widths[i],h=heights[i];
             c.fill(x,y,x+w,y+h,0xEE07110B);c.fill(x,y,x+w,y+2,0xFF31F45B);c.fill(x,y+h-2,x+w,y+h,0xFF31F45B);
             c.fill(x,y,x+2,y+h,0xFF31F45B);c.fill(x+w-2,y,x+w,y+h,0xFF31F45B);
@@ -64,5 +64,25 @@ public final class HovaHudEditorScreen extends Screen {
     private float getScale(int i){return switch(i){case 0->HovaConfig.statusCardScale;case 1->HovaConfig.nearbyCardScale;case 2->HovaConfig.targetCardScale;case 3->HovaConfig.armorCardScale;case 4->HovaConfig.cpsCardScale;case 5->HovaConfig.keysCardScale;default->1.0f;};}
     private void setScale(int i,float v){float scale=Math.max(0.5f,Math.min(2.0f,v));switch(i){case 0->HovaConfig.statusCardScale=scale;case 1->HovaConfig.nearbyCardScale=scale;case 2->HovaConfig.targetCardScale=scale;case 3->HovaConfig.armorCardScale=scale;case 4->HovaConfig.cpsCardScale=scale;case 5->HovaConfig.keysCardScale=scale;default->{return;}}HovaConfig.save();}
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){if(selected>=0&&selected<6){setScale(selected,getScale(selected)+(verticalAmount>0?0.05f:-0.05f));return true;}return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);}
+    @Override public boolean keyPressed(int keyCode,int scanCode,int modifiers){
+        if(keyCode==82 && selected>=0){
+            switch(selected){
+                case 0->{HovaConfig.statusCardX=-1;HovaConfig.statusCardY=-1;}
+                case 1->{HovaConfig.nearbyCardX=-1;HovaConfig.nearbyCardY=-1;}
+                case 2->{HovaConfig.targetCardX=-1;HovaConfig.targetCardY=-1;}
+                case 3->{HovaConfig.armorCardX=-1;HovaConfig.armorCardY=-1;}
+                case 4->{HovaConfig.cpsCardX=-1;HovaConfig.cpsCardY=-1;}
+                case 5->{HovaConfig.keysCardX=-1;HovaConfig.keysCardY=-1;}
+                case 6->{HovaConfig.effectCardX=-1;HovaConfig.effectCardY=-1;}
+                case 7->{HovaConfig.extrasCardX=-1;HovaConfig.extrasCardY=-1;}
+                case 8->{HovaConfig.armorBarsCardX=-1;HovaConfig.armorBarsCardY=-1;}
+                case 9->{HovaConfig.itemDurabilityCardX=-1;HovaConfig.itemDurabilityCardY=-1;}
+            }
+            HovaConfig.save();return true;
+        }
+        if(keyCode==265 && selected>=0 && selected<6){setScale(selected,getScale(selected)+0.05f);return true;}
+        if(keyCode==264 && selected>=0 && selected<6){setScale(selected,getScale(selected)-0.05f);return true;}
+        return super.keyPressed(keyCode,scanCode,modifiers);
+    }
     @Override public boolean shouldPause(){return false;}
 }
