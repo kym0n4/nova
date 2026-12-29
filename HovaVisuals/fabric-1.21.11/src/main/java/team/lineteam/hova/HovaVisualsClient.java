@@ -17,6 +17,7 @@ public final class HovaVisualsClient implements ClientModInitializer {
         HovaConfig.load();
         HovaHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            HovaConfig.reloadIfChanged();
             if (HovaConfig.visualsEnabled && client.player != null && HovaConfig.fpsBoost && !FpsBoostController.isActive()) FpsBoostController.apply(FpsBoostController.Preset.BALANCED);
             else if ((!HovaConfig.visualsEnabled || !HovaConfig.fpsBoost) && FpsBoostController.isActive()) FpsBoostController.disableAndRestore();
 
