@@ -71,13 +71,14 @@ const visualsConfigPaths = async () => {
 ipcMain.handle('visuals:getConfig', async () => {
  const files=await visualsConfigPaths();let saved={};
  for(const file of files){try{saved=JSON.parse(await fsp.readFile(file,'utf8'));break;}catch{}}
- return {...VISUAL_DEFAULTS,...saved,openMenuKey:Number.isInteger(saved.openMenuKey)?saved.openMenuKey:344};
+ return {...VISUAL_DEFAULTS,...saved,openMenuKey:Number.isInteger(saved.openMenuKey)&&saved.openMenuKey!==295?saved.openMenuKey:344};
 });
 ipcMain.handle('visuals:saveConfig', async (_e,cfg) => {
  const files=await visualsConfigPaths();
  let previous={};
  for(const file of files){try{previous=JSON.parse(await fsp.readFile(file,'utf8'));break;}catch{}}
- const keyValue=Number.isInteger(cfg?.openMenuKey)?cfg.openMenuKey:previous.openMenuKey;
+ const requestedKey=Number.isInteger(cfg?.openMenuKey)?cfg.openMenuKey:previous.openMenuKey;
+ const keyValue=requestedKey===295?344:requestedKey;
  const safe={...previous,...(cfg&&typeof cfg==='object'?cfg:{}),openMenuKey:Number.isInteger(keyValue)?Math.max(0,Math.min(400,keyValue)):344};
  for(const key of Object.keys(VISUAL_DEFAULTS)){
   if(['fpsStyle','timeToggleKey'].includes(key))safe[key]=Number.isInteger(cfg?.[key])?Math.max(0,Math.min(key==='fpsStyle'?3:400,cfg[key])):VISUAL_DEFAULTS[key];
@@ -531,7 +532,7 @@ ipcMain.handle('game:launch', async (_e, cfg) => {
   });
   send('game:state', { running: true });
   // Оставляем NovaLauncher открытым во время игры. Minecraft получает фокус при запуске,
-  // поэтому F6 обрабатывает Fabric-мод внутри игрового окна, а не лаунчер.
+  // Клавиша меню обрабатывается Fabric-модом внутри игрового окна.
   return { started: true };
 });
 ipcMain.handle('game:stop', async () => {
