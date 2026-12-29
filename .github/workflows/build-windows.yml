@@ -1,11 +1,12 @@
 name: Build NovaLauncher Windows installer
-# Package the launcher together with the compiled Hova Visuals mod, including FPS Boost controls and the neon HUD layout editor.
+# Build Nova Visuals as a separate app and offer it as an optional install from the launcher setup.
 
 on:
   workflow_dispatch:
   push:
     paths:
       - "NovaLauncher/**"
+      - "NovaVisualsApp/**"
       - "HovaVisuals/**"
       - ".github/workflows/build-windows.yml"
 
@@ -37,35 +38,58 @@ jobs:
         with:
           gradle-version: '9.2.0'
 
-      - name: Build Hova Visuals mod
+      - name: Build Nova Visuals Fabric mod
         working-directory: HovaVisuals/fabric-1.21.11
         run: gradle clean build --no-daemon
 
-      - name: Bundle Hova Visuals into launcher
+      - name: Bundle mod into standalone Nova Visuals app
         working-directory: .
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force NovaLauncher/resources | Out-Null
-          Copy-Item HovaVisuals/fabric-1.21.11/build/libs/hova-visuals-1.21.11-0.3.0.jar NovaLauncher/resources/hova-visuals-1.21.11.jar
+          New-Item -ItemType Directory -Force NovaVisualsApp | Out-Null
+          Copy-Item HovaVisuals/fabric-1.21.11/build/libs/hova-visuals-1.21.11-0.3.0.jar NovaVisualsApp/hova-visuals-1.21.11.jar
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install dependencies
+      - name: Build standalone Nova Visuals installer
+        working-directory: NovaVisualsApp
+        run: |
+          npm install
+          npm run dist:win
+
+      - name: Add optional Nova Visuals installer to launcher setup
+        working-directory: .
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force NovaLauncher/resources | Out-Null
+          $visualsInstaller = "NovaVisualsApp/release/Nova-Visuals-Setup-0.1.0.exe"
+          if (!(Test-Path $visualsInstaller)) { throw "Nova Visuals installer was not produced: $visualsInstaller" }
+          Copy-Item $visualsInstaller "NovaLauncher/resources/Nova-Visuals-Setup-0.1.0.exe"
+
+      - name: Install launcher dependencies
         run: npm install
 
       - name: Generate neon Nova icon
         run: node build/generate-icon.cjs
 
-      - name: Build NSIS installer
+      - name: Build NovaLauncher NSIS installer
         run: npm run dist:win
 
-      - name: Upload installer
+      - name: Upload launcher installer
         uses: actions/upload-artifact@v4
         with:
           name: NovaLauncher-Windows-Installer
           path: NovaLauncher/release/*.exe
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload standalone Nova Visuals installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nova-Visuals-Windows
+          path: NovaVisualsApp/release/*.exe
+          if-no-files-found: error
+          retention-days: 30
