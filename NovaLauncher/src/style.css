@@ -476,3 +476,13 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .server-tool-panel>label{display:block;margin:12px 0;color:var(--text);font-size:10px}
 .server-tool-panel input,.server-tool-panel select{display:block;width:100%;margin-top:6px;padding:10px;background:#142018;border:1px solid #2a3d30;border-radius:6px;color:#e2eee4;font:11px Inter}
 .server-tool-panel .form-grid{margin-top:10px}
+
+/* Server avatar picker with empty-state icon and selected image preview */
+#serverDescription{width:100%;margin-top:7px;background:#142018;border:1px solid #2a3d30;color:#e2eee4;padding:10px;border-radius:6px;font:11px Inter;box-sizing:border-box}
+.server-avatar-picker{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-top:7px;padding:8px 11px;box-sizing:border-box;border:1px dashed #38513f;border-radius:7px;background:#101b14;cursor:pointer;transition:border-color .15s,background .15s}
+.server-avatar-picker:hover{border-color:var(--accent);background:#142319}
+.server-avatar-placeholder,.server-avatar-picker img{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;box-sizing:border-box;border-radius:8px;border:1px solid #38513f;background:#19291e;color:#9ac7a4;font-size:23px;object-fit:cover}
+.server-avatar-picker-copy{display:grid;gap:5px;min-width:0}
+.server-avatar-picker-copy b{font-size:10px;color:#e2eee4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.server-avatar-picker-copy small{font-size:8px;color:#879b8c}
+#serverAvatar{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
