@@ -305,7 +305,7 @@ function safePluginFile(folder,relative){
 ipcMain.handle('server:listLocal',async()=>{
  const root=serverRoot();await fsp.mkdir(root,{recursive:true});
  const entries=await fsp.readdir(root,{withFileTypes:true}),items=[];
- for(const entry of entries){if(!entry.isDirectory())continue;const folder=path.join(root,entry.name);try{const meta=JSON.parse(await fsp.readFile(path.join(folder,'nova-server.json'),'utf8'));items.push({folder,name:meta.name||entry.name,type:meta.type||'vanilla',version:meta.version||'',port:meta.port||25565,address:meta.address||('127.0.0.1:'+(meta.port||25565)),description:meta.description||'',avatar:meta.avatar||''});}catch{}}
+ for(const entry of entries){if(!entry.isDirectory())continue;const folder=path.join(root,entry.name);try{const meta=JSON.parse(await fsp.readFile(path.join(folder,'nova-server.json'),'utf8'));const eula=await fsp.readFile(path.join(folder,'eula.txt'),'utf8').catch(()=> '');items.push({folder,name:meta.name||entry.name,type:meta.type||'vanilla',version:meta.version||'',port:meta.port||25565,address:meta.address||('127.0.0.1:'+(meta.port||25565)),description:meta.description||'',avatar:meta.avatar||'',needsEula:!/^[ \\t]*eula=true[ \\t]*$/mi.test(eula)});}catch{}}
  return items;
 });
 ipcMain.handle('server:plugins:search',async(_e,cfg={})=>{
