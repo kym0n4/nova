@@ -26,13 +26,19 @@
 !macroend
 
 
-; Offer Nova Visuals as a separate, optional application after installing the launcher.
+; Offer Nova Visuals as a separate, opt-in download after launcher installation.
 !macro customInstall
-  IfFileExists "$INSTDIR\resources\Nova-Visuals-Setup-0.1.0.exe" 0 nova_visuals_missing
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Установить отдельное приложение Nova Visuals?\r\n\r\nОно будет установлено отдельно от NovaLauncher. Нажми «Нет», чтобы пропустить установку." IDNO nova_visuals_done
-  ExecWait '"$INSTDIR\resources\Nova-Visuals-Setup-0.1.0.exe"'
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Скачать и установить отдельное приложение Nova Visuals?$$
+$$
+Nova Visuals не входит в состав лаунчера и будет загружено только если ты нажмёшь «Да»." IDNO nova_visuals_done
+  DetailPrint "Downloading the optional Nova Visuals installer..."
+  nsExec::ExecToLog 'cmd /c curl.exe -fL "https://github.com/kym0n4/nova/releases/download/nova-visuals-latest/Nova-Visuals-Setup-0.1.0.exe" -o "$TEMP\Nova-Visuals-Setup-0.1.0.exe"'
+  Pop $0
+  IfFileExists "$TEMP\Nova-Visuals-Setup-0.1.0.exe" 0 nova_visuals_download_failed
+  ExecWait '"$TEMP\Nova-Visuals-Setup-0.1.0.exe"'
+  Delete "$TEMP\Nova-Visuals-Setup-0.1.0.exe"
   Goto nova_visuals_done
-  nova_visuals_missing:
-  DetailPrint "Nova Visuals installer was not bundled. Skipping optional installation."
+  nova_visuals_download_failed:
+  MessageBox MB_ICONEXCLAMATION "Не удалось скачать Nova Visuals. Попробуй позже или скачай приложение отдельно со страницы релизов GitHub."
   nova_visuals_done:
 !macroend
