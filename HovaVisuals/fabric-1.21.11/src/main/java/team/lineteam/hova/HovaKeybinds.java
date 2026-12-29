@@ -41,7 +41,12 @@ public final class HovaKeybinds {
                     case "toggle" -> { HovaConfig.visualsEnabled=!HovaConfig.visualsEnabled; HovaConfig.save(); }
                     case "markers" -> client.setScreen(new WaypointScreen());
                     case "editor" -> client.setScreen(new HovaHudEditorScreen());
-                    case "time" -> {\n                        if (!HovaConfig.timeOverrideEnabled) { HovaConfig.timeOverrideEnabled=true; HovaConfig.localNight=false; }\n                        else if (!HovaConfig.localNight) HovaConfig.localNight=true;\n                        else HovaConfig.timeOverrideEnabled=false;\n                        HovaConfig.save();\n                    }
+                    case "time" -> {
+                        if (!HovaConfig.timeOverrideEnabled) { HovaConfig.timeOverrideEnabled=true; HovaConfig.localNight=false; }
+                        else if (!HovaConfig.localNight) HovaConfig.localNight=true;
+                        else HovaConfig.timeOverrideEnabled=false;
+                        HovaConfig.save();
+                    }
                 }
             }
         }
