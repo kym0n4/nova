@@ -203,6 +203,7 @@
    <label>Название<input id="serverName" value="NovaWorld" maxlength="32"></label>
    <label>Движок<select id="serverType"><option value="vanilla">Vanilla — официальный</option><option value="paper">Paper — плагины</option></select></label>
    <label>Версия Minecraft<select id="serverVersion"></select></label>
+   <label>Лимит игроков<input id="serverMaxPlayers" type="number" min="1" max="1000" step="1" value="20"></label>
    <label>Память RAM<select id="serverRam"><option value="2">2 GB</option><option value="3">3 GB</option><option value="4" selected>4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="10">10 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></label>
   </div>
   <div class="actions"><button class="primary" id="createServer">СОЗДАТЬ И СКАЧАТЬ</button><span id="serverMessage" class="hint">Выбери параметры и создай сервер.</span></div>
