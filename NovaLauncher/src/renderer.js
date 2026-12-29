@@ -472,11 +472,20 @@ async function loadVisuals(){
   VISUAL_GROUPS.forEach(([group,items])=>{
    const heading=document.createElement('div');heading.className='visual-group';heading.textContent=group;target.appendChild(heading);
    items.forEach(([key,label])=>{
-    const row=document.createElement('div');row.className='visual-toggle';
-    const activation=document.createElement('label');activation.className='visual-activation';
+    const row=document.createElement('article');row.className='visual-toggle nv-module-card';
+    const info=document.createElement('div');info.className='nv-module-card-info';
+    const icon=document.createElement('span');icon.className='nv-module-icon';icon.textContent=({showFps:'◷',showPing:'⌁',showCoordinates:'⌖',showArmorHud:'⬡',showTargetHud:'◎',showPotionHud:'⚗',showKeystrokes:'⌨',showCompass:'✥',showCps:'⚡',showHealth:'♥',showHunger:'◇',showWorldClock:'☼',showSpeed:'➤',showBiome:'♧',showDimension:'▦'})[key]||'✧';
+    const copy=document.createElement('div');copy.className='nv-module-copy';
+    const title=document.createElement('b');title.textContent=label;
+    const descriptions={showFps:'Отображает текущую частоту кадров.',showPing:'Показывает задержку соединения с сервером.',showCoordinates:'Координаты игрока в реальном времени.',showArmorHud:'Показывает надетую броню и её состояние.',showTargetHud:'Информация о существе или игроке под прицелом.',showPotionHud:'Активные эффекты и оставшееся время.',showKeystrokes:'Показывает нажатия клавиш движения.',showCompass:'Направление взгляда и стороны света.',showCps:'Счётчик кликов мышью.',showHealth:'Текущее здоровье игрока.',showHunger:'Уровень сытости.',showWorldClock:'Время в игровом мире.',showSpeed:'Скорость передвижения.',showBiome:'Название текущего биома.',showDimension:'Текущее измерение.'};
+    const desc=document.createElement('small');desc.textContent=descriptions[key]||'Игровой HUD-модуль Nova Visuals.';
+    copy.append(title,desc);info.append(icon,copy);
+    const controls=document.createElement('div');controls.className='nv-module-card-controls';
+    const activation=document.createElement('label');activation.className='visual-activation nv-module-switch';
     const input=document.createElement('input');input.type='checkbox';input.dataset.visualKey=key;input.checked=!!cfg[key];
-    const text=document.createElement('span');text.textContent=label;activation.append(input,text);
-    const configure=document.createElement('button');configure.type='button';configure.className='visual-config-trigger';configure.textContent='Настроить';
+    const switchUi=document.createElement('span');switchUi.className='nv-switch-ui';activation.append(input,switchUi);
+    const configure=document.createElement('button');configure.type='button';configure.className='visual-config-trigger';configure.textContent='⚙';
+    controls.append(configure,activation);
     const details=document.createElement('div');details.className='visual-inline-settings';
     const note=document.createElement('p');note.textContent='Элемент появляется в игровом HUD после активации. Для позиционирования выбери соответствующую карточку в редакторе ниже; цвета, прозрачность и шрифт задаются в общем дизайне HUD.';
     const position=document.createElement('select');position.className='visual-widget-layout-select';
@@ -485,7 +494,7 @@ async function loadVisuals(){
     position.value=mapped;
     configure.addEventListener('click',()=>{details.classList.toggle('open');if(details.classList.contains('open')){chooseHudLayout(position.value);$('hudLayoutSettingAnchor')?.scrollIntoView({behavior:'smooth',block:'center'});}});
     position.addEventListener('change',()=>{chooseHudLayout(position.value);});
-    details.append(note,position);row.append(activation,configure);target.append(row,details);
+    details.append(note,position);row.append(info,controls);target.append(row,details);
     input.addEventListener('change',updateLayoutCardVisibility);
 
    });
