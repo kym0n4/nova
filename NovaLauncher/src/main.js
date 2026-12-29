@@ -505,6 +505,21 @@ ipcMain.handle('server:player:action',async(_e,cfg={})=>{
  return{result:await rconCommand(meta,commands[action])};
 });
 
+ipcMain.handle('server:broadcastTitle',async(_e,cfg={})=>{
+ const {meta}=assertManagedServer(cfg.folder);
+ const title=String(cfg.title||'').trim().slice(0,180);
+ const subtitle=String(cfg.subtitle||'').trim().slice(0,180);
+ const color=String(cfg.color||'gold');
+ const seconds=Math.max(1,Math.min(10,Number(cfg.seconds)||5));
+ if(!title)throw new Error('Введи текст объявления.');
+ if(!['gold','white','green','red','aqua','light_purple'].includes(color))throw new Error('Недопустимый цвет объявления.');
+ const component=value=>JSON.stringify({text:value,color});
+ await rconCommand(meta,'title @a times 10 '+(seconds*20)+' 10');
+ if(subtitle)await rconCommand(meta,'title @a subtitle '+component(subtitle));
+ await rconCommand(meta,'title @a title '+component(title));
+ return{sent:true};
+});
+
 ipcMain.handle('server:command',async(_e,command)=>{
  const child=serverProcess;
  if(!child||child.exitCode!==null||!child.stdin?.writable)throw new Error('Сервер ещё не готов принимать команды или уже остановлен.');
