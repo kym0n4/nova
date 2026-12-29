@@ -21,7 +21,7 @@ h1{font-size:24px;margin:0 0 5px}.hint{color:#8f879c;font-size:12px}
 .card{background:#191624;border:1px solid #30283e;border-radius:12px;padding:16px;min-height:104px}
 .card strong{display:block;font-size:14px;margin-bottom:6px}.card p{margin:0;color:#92899f;font-size:12px;line-height:1.5}
 .pill{display:inline-block;margin-top:12px;font-size:10px;color:#c7b1ee;background:#35264a;border-radius:20px;padding:5px 9px}
-.note{margin-top:18px;color:#847b90;font-size:11px;line-height:1.6}
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.setting{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#191624;border:1px solid #30283e;border-radius:10px;padding:12px 14px;color:#e9e1f2;font-size:12px}.setting input{width:17px;height:17px;accent-color:#a78bfa;cursor:pointer}.action{margin-top:16px;background:#7650a8;color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:700;cursor:pointer}.action:disabled{opacity:.5}.feedback{color:#a99db7;font-size:12px;line-height:1.5;margin-top:12px}.note{margin-top:18px;color:#847b90;font-size:11px;line-height:1.6}
 @media(max-width:700px){#panel{grid-template-columns:150px 1fr}aside{padding:16px 8px}main{padding:18px}.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -41,39 +41,81 @@ h1{font-size:24px;margin:0 0 5px}.hint{color:#8f879c;font-size:12px}
 <main><div class="top"><div><h1 id="heading">Nova Visuals</h1><div class="hint" id="subtitle">Отдельное меню поверх Minecraft</div></div><button class="close" id="close" title="Закрыть">×</button></div>
 <div class="status"><span class="dot"></span> Соединение с Minecraft через Fabric Bridge</div>
 <div id="content" style="margin-top:22px"></div>
-<div class="note">Right Shift — открыть или скрыть меню. Escape — закрыть. Для работы оверлея оставь Nova Visuals запущенным.</div>
+<div class="note">Right Shift — открыть или скрыть меню. Escape — закрыть. Изменения применяются через конфиг Fabric-мода.</div>
 </main></section>
 <script>
-const pages={
- overview:['Nova Visuals','Отдельное меню поверх Minecraft',[
- ['Отдельное приложение','Меню работает в прозрачном окне поверх игры.'],
- ['Быстрый доступ','Right Shift открывает и закрывает интерфейс.'],
- ['Игровой мод','Fabric-мод связывает игру с приложением через локальный канал.'],
- ['Статус','Это базовая оболочка приложения; игровые модули подключаются отдельно.']]],
- modules:['Модули','Управление игровыми функциями',[
- ['Визуальные модули','Настройки визуальных эффектов будут подключаться к конфигу мода.'],
- ['HUD','Настройка отображения игровых показателей.'],
- ['Анимации','Анимации интерфейса и контейнеров.'],
- ['Производительность','Локальные параметры оптимизации.']]],
- hud:['HUD Studio','Настройка элементов интерфейса',[
- ['HUD Layout','Редактор расположения элементов HUD.'],
- ['Статистика','FPS, Ping, координаты и состояние игрока.']]],
- markers:['Метки','Точки интереса в игровом мире',[
- ['Waypoints','Существующие метки Nova Visuals доступны в игровом моде.']]],
- party:['Party','Совместные функции',[
- ['Party system','Для синхронизации игроков потребуется серверная часть.']]],
- cosmetics:['Косметика','Внешний вид персонажа',[
- ['Cosmetics','Раздел интерфейса подготовлен; игровые эффекты ещё не подключены.']]],
- schematics:['Схематика','Работа со схемами построек',[
- ['Schematic viewer','Раздел интерфейса подготовлен; просмотр и размещение схем ещё не подключены.']]],
- configs:['Конфиги','Профили настроек',[
- ['Profiles','Сохранение и переключение профилей будет подключено к игровому конфигу.']]]
+const settingGroups = {
+  modules: ['Модули','Включай реальные HUD-функции, которые уже поддерживает Fabric-мод.',[
+    ['showFps','FPS'],['standaloneFpsEnabled','Отдельный FPS-оверлей'],['showPing','Ping'],['showCoordinates','Координаты'],
+    ['showArmorHud','Armor HUD'],['showTargetHud','Target HUD'],['showPotionHud','Potion HUD'],['showTotemCounter','Счётчик тотемов'],
+    ['showHealth','Здоровье'],['showHunger','Голод'],['showSpeed','Скорость'],['showDirection','Направление'],
+    ['showNear','Near HUD'],['showBiome','Биом'],['showDimension','Измерение'],['showExperience','Опыт'],
+    ['showHeldItem','Предмет в руке'],['showKeystrokes','Keystrokes'],['showCompass','Компас'],['showCps','CPS'],
+    ['showNearbyMobs','Мобы поблизости'],['showNearbyEntities','Сущности поблизости'],['showDroppedItems','Выпавшие предметы'],
+    ['showEffectCount','Количество эффектов'],['showArmorAverage','Средняя прочность брони'],['showWeather','Погода'],
+    ['showMoonPhase','Фаза луны'],['showDayCount','День мира'],['showChunkCoords','Координаты чанка'],
+    ['showYawPitch','Yaw / Pitch'],['showFlightStatus','Статус полёта'],['showHeldDurabilityBar','Прочность предмета'],
+    ['showArmorDurabilityBars','Полосы прочности брони'],['showEffectIcons','Иконки эффектов'],['showUseProgress','Прогресс использования'],
+    ['fpsShowLabel','Подпись FPS'],['fpsShowIcon','Иконка FPS'],['fpsBoost','FPS Boost']
+  ]],
+  hud: ['HUD Studio','Переключай элементы HUD. Положение и масштаб пока редактируются внутриигровым HUD Editor.',[
+    ['showFps','FPS'],['showPing','Ping'],['showCoordinates','Координаты'],['showArmorHud','Броня'],
+    ['showTargetHud','Цель'],['showPotionHud','Зелья'],['showKeystrokes','Клавиши'],['showCps','CPS'],
+    ['showCompass','Компас'],['showHealth','Здоровье'],['showHunger','Голод'],['showExperience','Опыт']
+  ]],
+  overview:['Nova Visuals','Управление установленным Fabric-модом и настройками.',[]],
+  markers:['Метки','Метки создаются и редактируются внутри Minecraft через Waypoints.',[]],
+  party:['Party','Для общей Party-синхронизации нужна серверная часть; в текущей сборке функция ещё не подключена.',[]],
+  cosmetics:['Косметика','Онлайн-косметика пока не подключена.',[]],
+  schematics:['Схематика','Импорт и просмотр схем в этой сборке пока не подключены.',[]],
+  configs:['Конфиги','Изменения переключателей сохраняются в config/hova-visuals.json и перечитываются модом.',[
+    ['visualsEnabled','Включить Nova Visuals'],['animateInventory','Анимация инвентаря'],['animateContainers','Анимация контейнеров'],['animateClickGui','Анимация меню']
+  ]]
 };
-function render(page){const p=pages[page]||pages.overview;document.getElementById('heading').textContent=p[0];document.getElementById('subtitle').textContent=p[1];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('content').innerHTML='<div class="grid">'+p[2].map(c=>'<article class="card"><strong>'+c[0]+'</strong><p>'+c[1]+'</p></article>').join('')+'</div>';}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.page)));
-function close(){window.novaOverlay.close()}
+let currentConfig = {};
+const content=document.getElementById('content');
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function refreshConfig(){try{currentConfig=await window.novaOverlay.getConfig();}catch(e){currentConfig={};}}
+async function setOption(key,value,el){
+  el.disabled=true;
+  try{const result=await window.novaOverlay.setConfig({[key]:value});currentConfig=result.config;el.checked=!!currentConfig[key];}
+  catch(e){el.checked=!value;alert('Не удалось сохранить настройку: '+e.message);}
+  finally{el.disabled=false;}
+}
+function card(title,description){return '<article class="card"><strong>'+escapeHtml(title)+'</strong><p>'+escapeHtml(description)+'</p></article>';}
+function render(page){
+ const p=settingGroups[page]||settingGroups.overview;
+ document.getElementById('heading').textContent=p[0];
+ document.getElementById('subtitle').textContent=p[1];
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ let out='';
+ if(page==='overview'){
+  out+='<div class="grid">'+card('Игровой конфиг','Настройки записываются в .minecraft/config/hova-visuals.json. Мод перечитывает их во время игры.')+card('Установка Fabric-мода','Нажми кнопку ниже и выбери папку нужного профиля Minecraft.')+'</div>';
+  out+='<button class="action" id="installMod">Установить / обновить мод</button><p class="feedback" id="installStatus">Мод ставится в выбранную папку /mods.</p>';
+ } else if(p[2].length){
+  out+='<div class="settings">';
+  for(const [key,label] of p[2]){
+   const checked=Object.prototype.hasOwnProperty.call(currentConfig,key)?!!currentConfig[key]:true;
+   out+='<label class="setting"><span>'+escapeHtml(label)+'</span><input type="checkbox" data-setting="'+key+'" '+(checked?'checked':'')+'></label>';
+  }
+  out+='</div><p class="feedback">Переключатели сохраняются сразу. Если Minecraft запущен, мод автоматически перечитает конфиг.</p>';
+ } else {
+  out+='<div class="grid">'+card(p[0],p[1])+'</div>';
+ }
+ content.innerHTML=out;
+ content.querySelectorAll('[data-setting]').forEach(el=>el.addEventListener('change',()=>setOption(el.dataset.setting,el.checked,el)));
+ const install=document.getElementById('installMod');
+ if(install) install.addEventListener('click',async()=>{
+   install.disabled=true;document.getElementById('installStatus').textContent='Выбери папку Minecraft…';
+   try{const result=await window.novaOverlay.installMod();document.getElementById('installStatus').textContent=result.canceled?'Установка отменена.':'Мод установлен: '+result.path;}
+   catch(e){document.getElementById('installStatus').textContent='Ошибка установки: '+e.message;}
+   finally{install.disabled=false;}
+ });
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',async()=>{await refreshConfig();render(b.dataset.page);}));
+function close(){window.novaOverlay.close();}
 document.getElementById('close').addEventListener('click',close);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.code==='ShiftRight'){e.preventDefault();close();}});
-render('overview');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});
+refreshConfig().then(()=>render('overview'));
 </script>
 </body></html>
