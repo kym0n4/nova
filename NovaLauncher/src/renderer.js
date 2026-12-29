@@ -627,30 +627,55 @@ $('refreshVisuals').onclick=loadVisuals;
 
 
 function getSavedServers(){try{const data=JSON.parse(localStorage.getItem('nova-saved-servers')||'[]');return Array.isArray(data)?data:[]}catch{return []}}
+function persistSavedServers(entries){localStorage.setItem('nova-saved-servers',JSON.stringify(entries));}
+function readServerAvatar(file){
+ return new Promise((resolve,reject)=>{
+  if(!file){resolve('');return;}
+  if(!/^image\\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>512*1024){reject(new Error('Выбери PNG, JPG, WEBP или GIF размером до 512 КБ.'));return;}
+  const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Не удалось прочитать аватарку.'));reader.readAsDataURL(file);
+ });
+}
 function renderSavedServers(){
  const target=$('savedServerList');if(!target)return;target.innerHTML='';
  const entries=getSavedServers();
  if(!entries.length){target.innerHTML='<div class="hint">Пока нет сохранённых серверов.</div>';return;}
  entries.forEach((entry,index)=>{
   const row=document.createElement('div');row.className='saved-server-row';
+  const avatar=entry.avatar?document.createElement('img'):document.createElement('div');
+  avatar.className='saved-server-avatar';if(entry.avatar){avatar.src=entry.avatar;avatar.alt='Аватар '+entry.name;}else avatar.textContent='✦';
   const info=document.createElement('div');info.className='saved-server-info';
   const name=document.createElement('b');name.textContent=entry.name;
   const address=document.createElement('span');address.textContent=entry.address;
   info.append(name,address);
-  const connect=document.createElement('button');connect.className='primary';connect.textContent='ПОДКЛЮЧИТЬ';
-  connect.onclick=()=>connectSavedServer(entry,connect);
-  const remove=document.createElement('button');remove.className='outline';remove.textContent='УДАЛИТЬ';
-  remove.onclick=()=>{const next=getSavedServers();next.splice(index,1);localStorage.setItem('nova-saved-servers',JSON.stringify(next));renderSavedServers();};
-  row.append(info,connect,remove);target.appendChild(row);
+  if(entry.description){const description=document.createElement('small');description.className='saved-server-description';description.textContent=entry.description;info.appendChild(description);}
+  const connect=document.createElement('button');connect.className='primary';connect.textContent='ПОДКЛЮЧИТЬ';connect.onclick=()=>connectSavedServer(entry,connect);
+  const edit=document.createElement('button');edit.className='outline';edit.textContent='ИЗМЕНИТЬ';edit.onclick=()=>{
+   const nextName=prompt('Название сервера:',entry.name);if(nextName===null)return;
+   const nextDescription=prompt('Описание сервера:',entry.description||'');if(nextDescription===null)return;
+   const nextAddress=prompt('IP / адрес сервера:',entry.address);if(nextAddress===null)return;
+   const cleanName=nextName.trim(),cleanAddress=nextAddress.trim();
+   if(!cleanName||!cleanAddress){msg('savedServerMessage','Название и IP не могут быть пустыми.');return;}
+   const next=getSavedServers();next[index]={...next[index],name:cleanName,address:cleanAddress,description:nextDescription.trim().slice(0,240)};persistSavedServers(next);renderSavedServers();
+  };
+  const avatarButton=document.createElement('button');avatarButton.className='outline';avatarButton.textContent='АВАТАР';avatarButton.onclick=()=>avatarInput.click();
+  const avatarInput=document.createElement('input');avatarInput.type='file';avatarInput.accept='image/png,image/jpeg,image/webp,image/gif';avatarInput.hidden=true;
+  avatarInput.onchange=async()=>{try{const image=await readServerAvatar(avatarInput.files?.[0]);if(!image)return;const next=getSavedServers();next[index]={...next[index],avatar:image};persistSavedServers(next);renderSavedServers();}catch(error){msg('savedServerMessage',error.message);}};
+  const remove=document.createElement('button');remove.className='outline';remove.textContent='УДАЛИТЬ';remove.onclick=()=>{const next=getSavedServers();next.splice(index,1);persistSavedServers(next);renderSavedServers();};
+  row.append(avatar,info,connect,edit,avatarButton,avatarInput,remove);target.appendChild(row);
  });
 }
-$('addSavedServer').onclick=()=>{
- const name=$('savedServerName').value.trim(),address=$('savedServerAddress').value.trim();
+$('addSavedServer').onclick=async()=>{
+ const name=$('savedServerName').value.trim(),address=$('savedServerAddress').value.trim(),description=$('savedServerDescription').value.trim();
  if(!name||!address){msg('savedServerMessage','Укажи название и IP/домен сервера.');return;}
  const entries=getSavedServers();
  if(entries.some(x=>x.address.toLowerCase()===address.toLowerCase())){msg('savedServerMessage','Этот адрес уже добавлен.');return;}
- entries.push({name,address});localStorage.setItem('nova-saved-servers',JSON.stringify(entries));
- $('savedServerName').value='';$('savedServerAddress').value='';msg('savedServerMessage','Сервер «'+name+'» сохранён.');renderSavedServers();
+ try{
+  const avatar=await readServerAvatar($('savedServerAvatar').files?.[0]);
+  entries.push({name,address,description:description.slice(0,240),avatar});
+  persistSavedServers(entries);
+  $('savedServerName').value='';$('savedServerAddress').value='';$('savedServerDescription').value='';$('savedServerAvatar').value='';
+  msg('savedServerMessage','Сервер «'+name+'» сохранён.');renderSavedServers();
+ }catch(error){msg('savedServerMessage',error.message);}
 };
 async function connectSavedServer(entry,button){
  if(!saveNick())return;
@@ -663,7 +688,6 @@ async function connectSavedServer(entry,button){
  }catch(error){msg('savedServerMessage','Не удалось подключиться: '+error.message);button.disabled=false;button.textContent='ПОДКЛЮЧИТЬ';}
 }
 renderSavedServers();
-
 
 
 // Paper plugin manager: catalog, installed JARs, and editable text configs.
