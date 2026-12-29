@@ -631,7 +631,7 @@ function persistSavedServers(entries){localStorage.setItem('nova-saved-servers',
 function readServerAvatar(file){
  return new Promise((resolve,reject)=>{
   if(!file){resolve('');return;}
-  if(!/^image\\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>512*1024){reject(new Error('Выбери PNG, JPG, WEBP или GIF размером до 512 КБ.'));return;}
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>512*1024){reject(new Error('Выбери PNG, JPG, WEBP или GIF размером до 512 КБ.'));return;}
   const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Не удалось прочитать аватарку.'));reader.readAsDataURL(file);
  });
 }
