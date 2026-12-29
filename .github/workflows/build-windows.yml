@@ -11,7 +11,7 @@ on:
       - ".github/workflows/build-windows.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: novalauncher-windows-installer
@@ -60,14 +60,15 @@ jobs:
           npm install
           npm run dist:win
 
-      - name: Add optional Nova Visuals installer to launcher setup
-        working-directory: .
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force NovaLauncher/resources | Out-Null
-          $visualsInstaller = "NovaVisualsApp/release/Nova-Visuals-Setup-0.1.0.exe"
-          if (!(Test-Path $visualsInstaller)) { throw "Nova Visuals installer was not produced: $visualsInstaller" }
-          Copy-Item $visualsInstaller "NovaLauncher/resources/Nova-Visuals-Setup-0.1.0.exe"
+      - name: Publish standalone Nova Visuals installer for opt-in download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nova-visuals-latest
+          name: Nova Visuals — latest
+          body: Standalone Nova Visuals Windows installer. Downloaded by NovaLauncher only when the user opts in.
+          files: NovaVisualsApp/release/Nova-Visuals-Setup-0.1.0.exe
+          overwrite_files: true
+          make_latest: false
 
       - name: Install launcher dependencies
         run: npm install
