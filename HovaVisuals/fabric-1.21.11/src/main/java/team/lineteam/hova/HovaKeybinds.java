@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.input.KeyInput;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -52,7 +53,7 @@ public final class HovaKeybinds {
         }
     }
     public static String name(int key) {
-        return key<0 ? "НЕТ" : InputUtil.fromKeyCode(key,0).getLocalizedText().getString();
+        return key<0 ? "НЕТ" : InputUtil.fromKeyCode(new KeyInput(key,0,0)).getLocalizedText().getString();
     }
     private static void save() {
         JsonObject json=new JsonObject(); KEYS.forEach(json::addProperty);
