@@ -35,14 +35,10 @@ public final class HovaVisualsClient implements ClientModInitializer {
                 // ClientWorld only: no packets or commands are sent to the server.
                 client.world.setTime(0L, HovaConfig.localNight ? 18000L : 6000L, false);
             }
-            if (down && !menuKeyWasDown) {
-                if (client.currentScreen instanceof HovaClickGuiScreen) {
-                    client.setScreen(null);
-                    LOGGER.info("Nova Visuals menu closed.");
-                } else {
-                    client.setScreen(new HovaClickGuiScreen());
-                    LOGGER.info("Nova Visuals menu opened.");
-                }
+            if (down && !menuKeyWasDown && HovaConfig.visualsEnabled && client.player != null) {
+                // Prefer the standalone transparent desktop overlay. If it is not running,
+                // OverlayBridge falls back to the built-in in-game screen.
+                OverlayBridge.toggle(client);
             }
             menuKeyWasDown = down;
         });
