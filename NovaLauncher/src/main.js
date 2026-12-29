@@ -264,7 +264,7 @@ ipcMain.handle('server:create',async(_e,cfg={})=>{
  else{let text=await fsp.readFile(properties,'utf8');if(/^server-port=/m.test(text))text=text.replace(/^server-port=.*$/m,'server-port='+port);else text+='\r\nserver-port='+port+'\r\n';await fsp.writeFile(properties,text,'utf8');}
  await fsp.writeFile(path.join(folder,'server-version.txt'),version+'\r\n','utf8');
  await fsp.writeFile(metaFile,JSON.stringify({name,type,version,port,createdAt:new Date().toISOString()},null,2),'utf8');
- serverPort=port;return{folder,jar,label,version,type,port,needsEula:!/^\\s*eula=true\\s*$/mi.test(await fsp.readFile(eulaFile,'utf8'))};
+ serverPort=port;return{folder,jar,label,version,type,port,needsEula:!/^\s*eula=true\s*$/mi.test(await fsp.readFile(eulaFile,'utf8'))};
 });
 
 function assertPaperServer(folder){
@@ -366,7 +366,7 @@ ipcMain.handle('server:start',async(_e,cfg={})=>{
  const folder=path.resolve(String(cfg.folder||''));if(!isInsideServerRoot(folder))throw new Error('Папка сервера находится вне каталога NovaLauncher.');
  const jar=path.join(folder,'server.jar'),eulaFile=path.join(folder,'eula.txt');
  if(!fs.existsSync(jar))throw new Error('server.jar не найден. Создай сервер заново.');
- if(!fs.existsSync(eulaFile)||!/^\\s*eula=true\\s*$/mi.test(await fsp.readFile(eulaFile,'utf8')))throw new Error('Перед запуском необходимо принять Minecraft EULA.');
+ if(!fs.existsSync(eulaFile)||!/^\s*eula=true\s*$/mi.test(await fsp.readFile(eulaFile,'utf8')))throw new Error('Перед запуском необходимо принять Minecraft EULA.');
  const version=(await fsp.readFile(path.join(folder,'server-version.txt'),'utf8').catch(()=> '1.21.11')).trim()||'1.21.11';
  const ram=Number(cfg.ram??4);if(![2,3,4,6,8,10,12,16].includes(ram))throw new Error('Выбери допустимый объём RAM.');
  const properties=await fsp.readFile(path.join(folder,'server.properties'),'utf8').catch(()=> '');
