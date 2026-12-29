@@ -14,7 +14,7 @@ function createOverlay() {
     frame: false, transparent: true, backgroundColor: '#00000000',
     resizable: false, movable: false, fullscreen: false,
     alwaysOnTop: true, skipTaskbar: true, hasShadow: false,
-    show: false,
+    focusable: false, show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, nodeIntegration: false, sandbox: true
@@ -25,8 +25,10 @@ function createOverlay() {
   const windowRef = overlay;
   overlay.once('ready-to-show', () => {
     if (overlay === windowRef && !windowRef.isDestroyed()) {
-      windowRef.show();
-      windowRef.focus();
+      // Keep keyboard focus in Minecraft so its Right Shift poll can reopen the overlay.
+      // The overlay remains mouse-interactive, but never steals game keyboard focus.
+      windowRef.setFocusable(false);
+      windowRef.showInactive();
       visible = true;
     }
   });
@@ -41,8 +43,8 @@ function showOverlay() {
   const win = createOverlay();
   const display = screen.getPrimaryDisplay();
   win.setBounds(display.bounds);
-  win.show();
-  win.focus();
+  win.setFocusable(false);
+  win.showInactive();
   visible = true;
 }
 function hideOverlay() {
