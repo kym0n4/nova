@@ -222,7 +222,7 @@ $('createServer').onclick=async()=>{
   const avatarFile=$('serverAvatar').files?.[0];let avatar='';
   if(avatarFile){if(!/^image\/(png|jpeg|webp|gif)$/.test(avatarFile.type)||avatarFile.size>512*1024)throw new Error('Аватар должен быть PNG/JPG/WEBP/GIF до 512 КБ.');avatar=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Не удалось прочитать аватар.'));reader.readAsDataURL(avatarFile);});}
   const result=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value,port:25565,maxPlayers:Number($('serverMaxPlayers').value),address:$('serverAddress').value,description:$('serverDescription').value,avatar});
-  createdServer=result;$('serverFolder').textContent=result.folder+' · '+(result.address||'');$('serverAvatar').value='';renderCreatedServer(result);if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
+  createdServer=result;$('serverFolder').textContent=result.folder+' · '+(result.address||'');$('serverAvatar').value='';renderCreatedServer(result);await loadManagedServers(result.folder);if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
   $('startServer').disabled=result.needsEula;
   msg('serverMessage',result.label+' подготовлен. '+(result.needsEula?'Прими EULA, чтобы запустить сервер.':'EULA уже принята — сервер готов к запуску.'));
   $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…\n';
@@ -261,9 +261,10 @@ window.nova.onServerState(async state=>{
  $('stopServer').disabled=!state.running&&!state.starting;
  $('startServer').disabled=!createdServer||!$('eula').checked||state.running||state.starting;
  if(state.error)msg('serverMessage','Ошибка: '+state.error);
- if(!state.running){$('serverAddresses').textContent='';if(state.code!==undefined)msg('serverMessage',state.code===0?'Сервер корректно остановлен.':'Сервер завершился (код '+(state.code??'неизвестен')+'). Проверь консоль.');return;}
+ if(!state.running){$('serverAddresses').textContent='';if(createdServer)renderServerPlayers();if(state.code!==undefined)msg('serverMessage',state.code===0?'Сервер корректно остановлен.':'Сервер завершился (код '+(state.code??'неизвестен')+'). Проверь консоль.');return;}
  try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='На этом ПК: '+info.local+(info.lan.length?'\nВ локальной сети: '+info.lan.join('  ·  '):'\nLAN-адрес не найден. Проверь подключение к сети.');}
  catch(error){$('serverAddresses').textContent='Не удалось определить адреса: '+error.message;}
+ if(createdServer)renderServerPlayers();
 });
 
 
@@ -292,6 +293,24 @@ async function loadServerPlayerDetails(name,online){
  }catch(e){target.textContent='Не удалось загрузить данные: '+e.message;}
 }
 $('refreshServerPlayers')?.addEventListener('click',renderServerPlayers);
+
+async function loadManagedServers(preferredFolder){
+ const select=$('serverManageSelect');if(!select)return;
+ try{
+  const items=await window.nova.listLocalServers();select.innerHTML='';
+  const empty=document.createElement('option');empty.value='';empty.textContent=items.length?'Выбери сервер…':'Нет созданных серверов';select.appendChild(empty);
+  items.forEach(item=>{const option=document.createElement('option');option.value=item.folder;option.textContent=item.name+' · '+item.version+' · '+item.type.toUpperCase();select.appendChild(option);});
+  const chosen=items.find(x=>x.folder===(preferredFolder||createdServer?.folder))||items[0];
+  if(chosen){select.value=chosen.folder;createdServer={...chosen};$('serverFolder').textContent=chosen.folder+' · '+chosen.address;$('eula').checked=!chosen.needsEula;$('startServer').disabled=chosen.needsEula;renderCreatedServer(chosen);}
+ }catch(error){$('serverPlayersMessage').textContent='Не удалось загрузить список серверов: '+error.message;}
+}
+$('serverManageSelect')?.addEventListener('change',async()=>{
+ const folder=$('serverManageSelect').value;if(!folder){createdServer=null;$('serverFolder').textContent='';$('serverPlayersList').textContent='Выбери сервер.';return;}
+ try{const items=await window.nova.listLocalServers();const chosen=items.find(x=>x.folder===folder);if(!chosen)return;createdServer={...chosen};$('serverFolder').textContent=chosen.folder+' · '+chosen.address;$('eula').checked=!chosen.needsEula;$('startServer').disabled=chosen.needsEula;renderCreatedServer(chosen);selectedServerPlayer='';renderServerPlayers();}
+ catch(error){$('serverPlayersMessage').textContent=error.message;}
+});
+loadManagedServers();
+
 
 // Hova Visuals settings and one-click installation
 const VISUAL_GROUPS=[
