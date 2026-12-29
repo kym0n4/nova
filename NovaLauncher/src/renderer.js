@@ -520,11 +520,11 @@ updateVisualsLoaderInfo();
 $('installVisuals').onclick=async()=>{
  const button=$('installVisuals'),loader=$('visualsLoader').value,gameVersion=$('visualsGameVersion').value;
  button.disabled=true;button.textContent='ПОДГОТОВКА…';
- msg('visualsMessage',loader==='optifine'?'Открываем официальный сайт OptiFine…':'Загружаем Hova Visuals и Fabric API…');
+ msg('visualsMessage',loader==='optifine'?'Открываем официальный сайт OptiFine…':'Загружаем сборку Nova Visuals и Fabric API…');
  try{
   const r=await window.nova.installVisuals({loader,gameVersion});
   if(r.external){msg('visualsMessage','Официальная страница открыта. Для 1.21.11 выбери OptiFine HD U J9 → Mirror, скачай .jar и запусти его. Hova Visuals работает только с Fabric.');}
-  else{$('visualsGameVersion').value='1.21.11';$('homeVersion').value='1.21.11';$('versionSelect').value='1.21.11';$('loaderSelect').value='fabric';rememberGameChoice();msg('visualsMessage','Hova Visuals и Fabric API установлены. Я выбрал Fabric 1.21.11 на главной вкладке — запускай игру именно через этот профиль.');$('visualsInstallState').textContent='Hova Visuals установлен · Fabric 1.21.11 выбран';}
+  else{$('visualsGameVersion').value='1.21.11';$('homeVersion').value='1.21.11';$('versionSelect').value='1.21.11';$('loaderSelect').value='fabric';rememberGameChoice();msg('visualsMessage','Сборка визуального мода и Fabric API установлены. Я выбрал Fabric 1.21.11 на главной вкладке — запускай игру именно через этот профиль.');$('visualsInstallState').textContent='Nova Visuals · Fabric 1.21.11 выбран';}
  }catch(e){msg('visualsMessage','Не удалось установить: '+e.message)}
  finally{button.disabled=false;updateVisualsLoaderInfo()}
 };
@@ -819,8 +819,9 @@ $('savePaperPluginFile').onclick=async()=>{
   const q=($('nvModuleSearch')?.value||'').toLowerCase();
   document.querySelectorAll('#nvModuleList .visual-toggle').forEach(row=>{
    const text=row.textContent.toLowerCase();
-   const group=row.previousElementSibling?.classList.contains('visual-group')?row.previousElementSibling.textContent.toLowerCase():'';
-   const matchQ=!q||text.includes(q);
+   let heading=row.previousElementSibling;while(heading&&!heading.classList.contains('visual-group'))heading=heading.previousElementSibling;
+   const group=heading?.textContent.toLowerCase()||'';
+   const matchQ=!q||text.includes(q)||group.includes(q);
    const matchF=moduleFilter==='all'||(moduleFilter==='visual'&&/визуал|esp|glow|fullbright|свет|эффект/i.test(group+' '+text))||(moduleFilter==='hud'&&/hud|интерфейс|fps|ping|координат|клавиш/i.test(group+' '+text))||(moduleFilter==='utility'&&/утилит|мир|время|инвентарь/i.test(group+' '+text))||(moduleFilter==='pvp'&&/pvp|бой|цель|броня|cps/i.test(group+' '+text));
    row.hidden=!(matchQ&&matchF);
   });
@@ -866,5 +867,7 @@ $('savePaperPluginFile').onclick=async()=>{
  $('nvOpenHudSettings')?.addEventListener('click',()=>{const panel=$('visualSettingsPanel');if(panel){panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'start'})}});
  // A mode quick card uses the same apply action as the full mode grid.
  if(quick)quick.addEventListener('click',e=>{const button=e.target.closest('.mode-apply');if(!button)return;const cards=[...quick.children],index=cards.indexOf(button.closest('.visual-mode-card'));const source=$('visualModesGrid')?.children[index];source?.querySelector('.mode-apply')?.click()});
+ const moduleObserver=new MutationObserver(()=>{updateModuleStats();filterModules()});
+ if($('nvModuleList'))moduleObserver.observe($('nvModuleList'),{childList:true,subtree:true,attributes:true,attributeFilter:['checked']});
  updateModuleStats();showTab('overview');
 })();
