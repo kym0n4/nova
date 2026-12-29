@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova Visuals</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,Segoe UI,Arial,sans-serif;color:#f5f3ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+body{display:flex;align-items:center;justify-content:center}
+#panel{width:min(980px,90vw);height:min(650px,84vh);display:grid;grid-template-columns:205px 1fr;background:rgba(13,12,22,.97);border:1px solid #41305e;border-radius:18px;box-shadow:0 24px 100px #000b,0 0 55px #8b5cf633;overflow:hidden}
+aside{background:#100e1a;border-right:1px solid #30243f;padding:24px 14px}
+.brand{font-size:20px;font-weight:800;letter-spacing:.4px;margin:4px 10px 5px}.brand span{color:#b58aff}
+.sub{font-size:11px;color:#81778f;margin:0 10px 28px}
+nav{display:grid;gap:6px}nav button{border:0;text-align:left;color:#aaa1b9;background:transparent;padding:12px;border-radius:9px;font-size:13px;cursor:pointer}nav button.active,nav button:hover{background:#322346;color:#fff}
+main{padding:27px 30px;overflow:auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+h1{font-size:24px;margin:0 0 5px}.hint{color:#8f879c;font-size:12px}
+.close{background:#2a2038;border:1px solid #49375f;color:#d9c9f4;border-radius:8px;width:34px;height:34px;font-size:19px;cursor:pointer}
+.status{display:flex;align-items:center;gap:8px;color:#b8a8cb;font-size:12px}.dot{width:7px;height:7px;background:#a78bfa;border-radius:50%;box-shadow:0 0 10px #a78bfa}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#191624;border:1px solid #30283e;border-radius:12px;padding:16px;min-height:104px}
+.card strong{display:block;font-size:14px;margin-bottom:6px}.card p{margin:0;color:#92899f;font-size:12px;line-height:1.5}
+.pill{display:inline-block;margin-top:12px;font-size:10px;color:#c7b1ee;background:#35264a;border-radius:20px;padding:5px 9px}
+.note{margin-top:18px;color:#847b90;font-size:11px;line-height:1.6}
+@media(max-width:700px){#panel{grid-template-columns:150px 1fr}aside{padding:16px 8px}main{padding:18px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section id="panel">
+<aside><div class="brand">NOVA <span>VISUALS</span></div><div class="sub">MINECRAFT OVERLAY</div>
+<nav>
+<button class="active" data-page="overview">◈　Обзор</button>
+<button data-page="modules">▦　Модули</button>
+<button data-page="hud">▣　HUD Studio</button>
+<button data-page="markers">⌖　Метки</button>
+<button data-page="party">♧　Party</button>
+<button data-page="cosmetics">✧　Косметика</button>
+<button data-page="schematics">▤　Схематика</button>
+<button data-page="configs">⚙　Конфиги</button>
+</nav></aside>
+<main><div class="top"><div><h1 id="heading">Nova Visuals</h1><div class="hint" id="subtitle">Отдельное меню поверх Minecraft</div></div><button class="close" id="close" title="Закрыть">×</button></div>
+<div class="status"><span class="dot"></span> Соединение с Minecraft через Fabric Bridge</div>
+<div id="content" style="margin-top:22px"></div>
+<div class="note">Right Shift — открыть или скрыть меню. Escape — закрыть. Для работы оверлея оставь Nova Visuals запущенным.</div>
+</main></section>
+<script>
+const pages={
+ overview:['Nova Visuals','Отдельное меню поверх Minecraft',[
+ ['Отдельное приложение','Меню работает в прозрачном окне поверх игры.'],
+ ['Быстрый доступ','Right Shift открывает и закрывает интерфейс.'],
+ ['Игровой мод','Fabric-мод связывает игру с приложением через локальный канал.'],
+ ['Статус','Это базовая оболочка приложения; игровые модули подключаются отдельно.']]],
+ modules:['Модули','Управление игровыми функциями',[
+ ['Визуальные модули','Настройки визуальных эффектов будут подключаться к конфигу мода.'],
+ ['HUD','Настройка отображения игровых показателей.'],
+ ['Анимации','Анимации интерфейса и контейнеров.'],
+ ['Производительность','Локальные параметры оптимизации.']]],
+ hud:['HUD Studio','Настройка элементов интерфейса',[
+ ['HUD Layout','Редактор расположения элементов HUD.'],
+ ['Статистика','FPS, Ping, координаты и состояние игрока.']]],
+ markers:['Метки','Точки интереса в игровом мире',[
+ ['Waypoints','Существующие метки Nova Visuals доступны в игровом моде.']]],
+ party:['Party','Совместные функции',[
+ ['Party system','Для синхронизации игроков потребуется серверная часть.']]],
+ cosmetics:['Косметика','Внешний вид персонажа',[
+ ['Cosmetics','Раздел интерфейса подготовлен; игровые эффекты ещё не подключены.']]],
+ schematics:['Схематика','Работа со схемами построек',[
+ ['Schematic viewer','Раздел интерфейса подготовлен; просмотр и размещение схем ещё не подключены.']]],
+ configs:['Конфиги','Профили настроек',[
+ ['Profiles','Сохранение и переключение профилей будет подключено к игровому конфигу.']]]
+};
+function render(page){const p=pages[page]||pages.overview;document.getElementById('heading').textContent=p[0];document.getElementById('subtitle').textContent=p[1];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('content').innerHTML='<div class="grid">'+p[2].map(c=>'<article class="card"><strong>'+c[0]+'</strong><p>'+c[1]+'</p></article>').join('')+'</div>';}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.page)));
+function close(){window.novaOverlay.close()}
+document.getElementById('close').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});
+render('overview');
+</script>
+</body></html>
