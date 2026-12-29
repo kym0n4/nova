@@ -251,6 +251,24 @@ $('serverCommandSend').onclick=async()=>{
  catch(error){msg('serverMessage','Команда не отправлена: '+error.message);}
 };
 $('serverCommand').addEventListener('keydown',event=>{if(event.key==='Enter')$('serverCommandSend').click();});
+document.querySelectorAll('[data-server-tool-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+ document.querySelectorAll('[data-server-tool-tab]').forEach(item=>item.classList.toggle('active',item===tab));
+ document.querySelectorAll('[data-server-tool-panel]').forEach(panel=>{
+  const active=panel.dataset.serverToolPanel===tab.dataset.serverToolTab;
+  panel.hidden=!active;panel.classList.toggle('active',active);
+ });
+}));
+$('serverTitleSend').onclick=async()=>{
+ const button=$('serverTitleSend'),title=$('serverTitleText').value.trim();
+ if(!createdServer?.folder){msg('serverTitleMessage','Сначала выбери или создай сервер.');return;}
+ if(!title){msg('serverTitleMessage','Введи главный текст объявления.');return;}
+ button.disabled=true;msg('serverTitleMessage','Отправляем объявление игрокам…');
+ try{
+  await window.nova.broadcastServerTitle({folder:createdServer.folder,title,subtitle:$('serverSubtitleText').value,color:$('serverTitleColor').value,seconds:Number($('serverTitleTime').value)});
+  msg('serverTitleMessage','Объявление отправлено всем игрокам на сервере.');
+ }catch(error){msg('serverTitleMessage','Не удалось отправить: '+error.message);}
+ finally{button.disabled=false;}
+};
 window.nova.onServerLog(chunk=>{
  const consoleEl=$('serverLog');
  if(consoleEl.textContent==='Сервер подготовлен. Ожидает запуска…\n')consoleEl.textContent='';
