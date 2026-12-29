@@ -305,7 +305,26 @@ function safePluginFile(folder,relative){
 ipcMain.handle('server:listLocal',async()=>{
  const root=serverRoot();await fsp.mkdir(root,{recursive:true});
  const entries=await fsp.readdir(root,{withFileTypes:true}),items=[];
- for(const entry of entries){if(!entry.isDirectory())continue;const folder=path.join(root,entry.name);try{const meta=JSON.parse(await fsp.readFile(path.join(folder,'nova-server.json'),'utf8'));const eula=await fsp.readFile(path.join(folder,'eula.txt'),'utf8').catch(()=> '');items.push({folder,name:meta.name||entry.name,type:meta.type||'vanilla',version:meta.version||'',port:meta.port||25565,address:meta.address||('127.0.0.1:'+(meta.port||25565)),description:meta.description||'',avatar:meta.avatar||'',needsEula:!/^[ \\t]*eula=true[ \\t]*$/mi.test(eula)});}catch{}}
+ for(const entry of entries){
+  if(!entry.isDirectory())continue;
+  const folder=path.join(root,entry.name);
+  try{
+   const metaPath=path.join(folder,'nova-server.json'),meta=JSON.parse(await fsp.readFile(metaPath,'utf8'));
+   if(!Number.isInteger(meta.rconPort)||!meta.rconPassword){
+    const rconPassword=crypto.randomBytes(24).toString('hex');
+    const rconPort=await new Promise((resolve,reject)=>{const probe=net.createServer();probe.once('error',reject);probe.listen(0,'127.0.0.1',()=>{const value=probe.address().port;probe.close(error=>error?reject(error):resolve(value));});});
+    const propertiesPath=path.join(folder,'server.properties');
+    let propertiesText=await fsp.readFile(propertiesPath,'utf8').catch(()=> '');
+    const set=(source,key,value)=>{const line=new RegExp('^'+key+'=.*$','m');return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\\s*$/,'')+'\\r\\n'+key+'='+value+'\\r\\n');};
+    for(const [key,value] of Object.entries({'enable-rcon':'true','rcon.port':rconPort,'rcon.password':rconPassword}))propertiesText=set(propertiesText,key,value);
+    await fsp.writeFile(propertiesPath,propertiesText,'utf8');
+    meta.rconPort=rconPort;meta.rconPassword=rconPassword;
+    await fsp.writeFile(metaPath,JSON.stringify(meta,null,2),'utf8');
+   }
+   const eula=await fsp.readFile(path.join(folder,'eula.txt'),'utf8').catch(()=> '');
+   items.push({folder,name:meta.name||entry.name,type:meta.type||'vanilla',version:meta.version||'',port:meta.port||25565,address:meta.address||('127.0.0.1:'+(meta.port||25565)),description:meta.description||'',avatar:meta.avatar||'',needsEula:!/^[ \\t]*eula=true[ \\t]*$/mi.test(eula)});
+  }catch{}
+ }
  return items;
 });
 ipcMain.handle('server:plugins:search',async(_e,cfg={})=>{
