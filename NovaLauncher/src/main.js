@@ -315,7 +315,7 @@ ipcMain.handle('server:listLocal',async()=>{
     const rconPort=await new Promise((resolve,reject)=>{const probe=net.createServer();probe.once('error',reject);probe.listen(0,'127.0.0.1',()=>{const value=probe.address().port;probe.close(error=>error?reject(error):resolve(value));});});
     const propertiesPath=path.join(folder,'server.properties');
     let propertiesText=await fsp.readFile(propertiesPath,'utf8').catch(()=> '');
-    const set=(source,key,value)=>{const line=new RegExp('^'+key+'=.*$','m');return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\\s*$/,'')+'\\r\\n'+key+'='+value+'\\r\\n');};
+    const set=(source,key,value)=>{const line=new RegExp('^'+key+'=.*$','m');return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\s*$/,'')+'\r\n'+key+'='+value+'\r\n');};
     for(const [key,value] of Object.entries({'enable-rcon':'true','rcon.port':rconPort,'rcon.password':rconPassword}))propertiesText=set(propertiesText,key,value);
     await fsp.writeFile(propertiesPath,propertiesText,'utf8');
     meta.rconPort=rconPort;meta.rconPassword=rconPassword;
