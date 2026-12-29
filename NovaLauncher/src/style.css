@@ -432,3 +432,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 #savedServerDescription{display:block;width:100%;margin-top:7px;background:#142018;border:1px solid #2a3d30;color:#e2eee4;padding:10px;border-radius:6px;font:10px Inter;resize:vertical}
 #savedServerAvatar{display:block;width:100%;margin-top:7px;color:#9bac9f;font:10px Inter}
 @media(max-width:850px){.saved-server-row{align-items:flex-start}.saved-server-info{flex-basis:calc(100% - 65px)}}
+
+
+/* Server max-player limit */
+#serverMaxPlayers{width:100%;margin-top:7px;background:#142018;border:1px solid #2a3d30;color:#e2eee4;padding:10px;border-radius:6px;font:11px Inter}
