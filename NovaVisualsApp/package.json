@@ -41,6 +41,12 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Nova Visuals"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "hova-visuals-1.21.11.jar",
+        "to": "hova-visuals-1.21.11.jar"
+      }
+    ]
   }
 }
