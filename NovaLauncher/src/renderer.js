@@ -219,8 +219,10 @@ checkJava();
 $('createServer').onclick=async()=>{
  const button=$('createServer');button.disabled=true;msg('serverMessage','Проверяем параметры и загружаем серверный файл…');
  try{
-  const result=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value,port:25565,maxPlayers:Number($('serverMaxPlayers').value)});
-  createdServer=result;$('serverFolder').textContent=result.folder;if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
+  const avatarFile=$('serverAvatar').files?.[0];let avatar='';
+  if(avatarFile){if(!/^image\/(png|jpeg|webp|gif)$/.test(avatarFile.type)||avatarFile.size>512*1024)throw new Error('Аватар должен быть PNG/JPG/WEBP/GIF до 512 КБ.');avatar=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Не удалось прочитать аватар.'));reader.readAsDataURL(avatarFile);});}
+  const result=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value,port:25565,maxPlayers:Number($('serverMaxPlayers').value),address:$('serverAddress').value,description:$('serverDescription').value,avatar});
+  createdServer=result;$('serverFolder').textContent=result.folder+' · '+(result.address||'');$('serverAvatar').value='';renderCreatedServer(result);if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
   $('startServer').disabled=result.needsEula;
   msg('serverMessage',result.label+' подготовлен. '+(result.needsEula?'Прими EULA, чтобы запустить сервер.':'EULA уже принята — сервер готов к запуску.'));
   $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…\n';
@@ -266,6 +268,30 @@ window.nova.onServerState(async state=>{
 
 
 
+
+
+let playerTab='online',selectedServerPlayer='';
+function setPlayerTab(tab){playerTab=tab;document.querySelectorAll('[data-player-tab]').forEach(b=>b.classList.toggle('active',b.dataset.playerTab===tab));renderServerPlayers();}
+document.querySelectorAll('[data-player-tab]').forEach(b=>b.addEventListener('click',()=>setPlayerTab(b.dataset.playerTab)));
+function renderCreatedServer(server){const target=$('serverFolder');if(server&&server.avatar){const img=document.createElement('img');img.src=server.avatar;img.alt='Аватар сервера';img.className='created-server-avatar';target.prepend(img);}if(server&&server.description){const desc=document.createElement('div');desc.className='created-server-description';desc.textContent=server.description;target.appendChild(desc);}}
+async function renderServerPlayers(){
+ const list=$('serverPlayersList');if(!list)return;if(!createdServer){list.textContent='Сначала создай сервер.';return;}list.textContent='Загружаем игроков…';
+ try{const data=await window.nova.getServerPlayers(createdServer.folder);$('serverPlayersSummary').textContent=data.online.length+' онлайн · '+data.history.length+' в истории';const entries=playerTab==='online'?data.online:data.history;list.innerHTML='';
+  if(!entries.length){list.textContent=playerTab==='online'?'Сейчас никто не играет.':'История игроков пока пуста.';return;}
+  entries.forEach(p=>{const btn=document.createElement('button');btn.type='button';btn.className='server-player-item'+(selectedServerPlayer===p.name?' active':'');const dot=document.createElement('i');dot.className=p.online?'online':'offline';const name=document.createElement('b');name.textContent=p.name;const state=document.createElement('small');state.textContent=p.online?'В игре':'Был на сервере';btn.append(dot,name,state);btn.onclick=()=>{selectedServerPlayer=p.name;loadServerPlayerDetails(p.name,p.online);list.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn));};list.appendChild(btn);});
+ }catch(e){list.textContent='Ошибка: '+e.message;$('serverPlayersMessage').textContent=e.message;}
+}
+async function loadServerPlayerDetails(name,online){
+ const target=$('serverPlayerDetails');target.textContent='Загружаем '+name+'…';
+ try{const data=await window.nova.getServerPlayerDetails({folder:createdServer.folder,name,online});target.innerHTML='';
+  const head=document.createElement('div');head.className='server-player-heading';const title=document.createElement('b');title.textContent=name;const state=document.createElement('span');state.textContent=online?'● В СЕТИ':'○ НЕ В СЕТИ';state.className=online?'online-text':'offline-text';head.append(title,state);target.appendChild(head);
+  const stats=document.createElement('div');stats.className='server-player-stats';[['Здоровье',data.health??'—'],['Еда',data.food??'—'],['Администратор',data.operator?'Да':'Нет']].forEach(([l,v])=>{const cell=document.createElement('div');const small=document.createElement('small');small.textContent=l;const strong=document.createElement('b');strong.textContent=String(v);cell.append(small,strong);stats.appendChild(cell);});target.appendChild(stats);
+  const h=document.createElement('h4');h.textContent='Инвентарь';target.appendChild(h);const inv=document.createElement('pre');inv.className='server-player-inventory';inv.textContent=online?(data.inventory||'Инвентарь не получен.'):'Инвентарь доступен, когда игрок онлайн.';target.appendChild(inv);
+  const actions=document.createElement('div');actions.className='server-player-actions';const add=(label,action,disabled)=>{const b=document.createElement('button');b.type='button';b.className='outline';b.textContent=label;b.disabled=disabled;b.onclick=async()=>{b.disabled=true;try{await window.nova.serverPlayerAction({folder:createdServer.folder,name,action});$('serverPlayersMessage').textContent='Команда отправлена игроку '+name+'.';await loadServerPlayerDetails(name,online);}catch(e){$('serverPlayersMessage').textContent=e.message;b.disabled=false;}};actions.appendChild(b);};
+  add('− HP','damage',!online);add('+ HP','heal',!online);add('− ЕДА','hunger',!online);add('+ ЕДА','feed',!online);add(data.operator?'СНЯТЬ АДМИНА':'СДЕЛАТЬ АДМИНОМ',data.operator?'deop':'op',false);target.appendChild(actions);
+ }catch(e){target.textContent='Не удалось загрузить данные: '+e.message;}
+}
+$('refreshServerPlayers')?.addEventListener('click',renderServerPlayers);
 
 // Hova Visuals settings and one-click installation
 const VISUAL_GROUPS=[
@@ -628,68 +654,6 @@ $('refreshVisuals').onclick=loadVisuals;
 
 function getSavedServers(){try{const data=JSON.parse(localStorage.getItem('nova-saved-servers')||'[]');return Array.isArray(data)?data:[]}catch{return []}}
 function persistSavedServers(entries){localStorage.setItem('nova-saved-servers',JSON.stringify(entries));}
-function readServerAvatar(file){
- return new Promise((resolve,reject)=>{
-  if(!file){resolve('');return;}
-  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>512*1024){reject(new Error('Выбери PNG, JPG, WEBP или GIF размером до 512 КБ.'));return;}
-  const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Не удалось прочитать аватарку.'));reader.readAsDataURL(file);
- });
-}
-function renderSavedServers(){
- const target=$('savedServerList');if(!target)return;target.innerHTML='';
- const entries=getSavedServers();
- if(!entries.length){target.innerHTML='<div class="hint">Пока нет сохранённых серверов.</div>';return;}
- entries.forEach((entry,index)=>{
-  const row=document.createElement('div');row.className='saved-server-row';
-  const avatar=entry.avatar?document.createElement('img'):document.createElement('div');
-  avatar.className='saved-server-avatar';if(entry.avatar){avatar.src=entry.avatar;avatar.alt='Аватар '+entry.name;}else avatar.textContent='✦';
-  const info=document.createElement('div');info.className='saved-server-info';
-  const name=document.createElement('b');name.textContent=entry.name;
-  const address=document.createElement('span');address.textContent=entry.address;
-  info.append(name,address);
-  if(entry.description){const description=document.createElement('small');description.className='saved-server-description';description.textContent=entry.description;info.appendChild(description);}
-  const connect=document.createElement('button');connect.className='primary';connect.textContent='ПОДКЛЮЧИТЬ';connect.onclick=()=>connectSavedServer(entry,connect);
-  const edit=document.createElement('button');edit.className='outline';edit.textContent='ИЗМЕНИТЬ';edit.onclick=()=>{
-   const nextName=prompt('Название сервера:',entry.name);if(nextName===null)return;
-   const nextDescription=prompt('Описание сервера:',entry.description||'');if(nextDescription===null)return;
-   const nextAddress=prompt('IP / адрес сервера:',entry.address);if(nextAddress===null)return;
-   const cleanName=nextName.trim(),cleanAddress=nextAddress.trim();
-   if(!cleanName||!cleanAddress){msg('savedServerMessage','Название и IP не могут быть пустыми.');return;}
-   const next=getSavedServers();next[index]={...next[index],name:cleanName,address:cleanAddress,description:nextDescription.trim().slice(0,240)};persistSavedServers(next);renderSavedServers();
-  };
-  const avatarButton=document.createElement('button');avatarButton.className='outline';avatarButton.textContent='АВАТАР';avatarButton.onclick=()=>avatarInput.click();
-  const avatarInput=document.createElement('input');avatarInput.type='file';avatarInput.accept='image/png,image/jpeg,image/webp,image/gif';avatarInput.hidden=true;
-  avatarInput.onchange=async()=>{try{const image=await readServerAvatar(avatarInput.files?.[0]);if(!image)return;const next=getSavedServers();next[index]={...next[index],avatar:image};persistSavedServers(next);renderSavedServers();}catch(error){msg('savedServerMessage',error.message);}};
-  const remove=document.createElement('button');remove.className='outline';remove.textContent='УДАЛИТЬ';remove.onclick=()=>{const next=getSavedServers();next.splice(index,1);persistSavedServers(next);renderSavedServers();};
-  row.append(avatar,info,connect,edit,avatarButton,avatarInput,remove);target.appendChild(row);
- });
-}
-$('addSavedServer').onclick=async()=>{
- const name=$('savedServerName').value.trim(),address=$('savedServerAddress').value.trim(),description=$('savedServerDescription').value.trim();
- if(!name||!address){msg('savedServerMessage','Укажи название и IP/домен сервера.');return;}
- const entries=getSavedServers();
- if(entries.some(x=>x.address.toLowerCase()===address.toLowerCase())){msg('savedServerMessage','Этот адрес уже добавлен.');return;}
- try{
-  const avatar=await readServerAvatar($('savedServerAvatar').files?.[0]);
-  entries.push({name,address,description:description.slice(0,240),avatar});
-  persistSavedServers(entries);
-  $('savedServerName').value='';$('savedServerAddress').value='';$('savedServerDescription').value='';$('savedServerAvatar').value='';
-  msg('savedServerMessage','Сервер «'+name+'» сохранён.');renderSavedServers();
- }catch(error){msg('savedServerMessage',error.message);}
-};
-async function connectSavedServer(entry,button){
- if(!saveNick())return;
- const version=$('homeVersion').value;
- if(!version){msg('savedServerMessage','Сначала выбери версию Minecraft на главной вкладке.');return;}
- button.disabled=true;button.textContent='ЗАПУСК…';msg('savedServerMessage','Запускаем Minecraft и подключаемся к '+entry.address+'…');
- try{
-  await window.nova.launchGame({version,loader:$('loaderSelect').value,nickname:$('nickname').value.trim(),serverAddress:entry.address});
-  msg('savedServerMessage','Minecraft запускается с подключением к '+entry.name+'.');
- }catch(error){msg('savedServerMessage','Не удалось подключиться: '+error.message);button.disabled=false;button.textContent='ПОДКЛЮЧИТЬ';}
-}
-renderSavedServers();
-
-
 // Paper plugin manager: catalog, installed JARs, and editable text configs.
 let selectedPaperFolder='';
 let selectedPaperFile='';
