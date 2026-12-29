@@ -795,7 +795,7 @@ $('savePaperPluginFile').onclick=async()=>{
  // Reuse the existing real HUD and module controls; no duplicate or fake toggles.
  const oldSettings=$('visualSettingsPanel'),oldOptions=$('visualsOptions'),oldTheme=$('novaVisualTheme');
  if(oldOptions)$('nvModuleList').appendChild(oldOptions);
- if(oldSettings)$('nvHudMount').appendChild(oldSettings);
+ if(oldSettings){oldSettings.hidden=false;$('nvHudMount').appendChild(oldSettings);}
  if(oldTheme)$('nvThemeMount').appendChild(oldTheme);
  const legacy=$('nvLegacyWorkspace');if(legacy)legacy.hidden=true;
  const oldInstall=document.querySelector('#page-visuals > .panel:not(.visuals-workspace)');
