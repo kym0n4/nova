@@ -190,6 +190,8 @@
   <div class="form-grid">
    <label>Название сервера<input id="savedServerName" maxlength="32" placeholder="Nova"></label>
    <label>IP / адрес сервера<input id="savedServerAddress" maxlength="253" placeholder="nova.mc или play.example.com:25565"></label>
+   <label>Описание сервера<textarea id="savedServerDescription" maxlength="240" rows="2" placeholder="Например: выживание с друзьями, экономика и ивенты"></textarea></label>
+   <label>Аватарка сервера<input id="savedServerAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">PNG, JPG, WEBP или GIF · до 512 КБ</small></label>
   </div>
   <div class="actions"><button class="primary" id="addSavedServer">＋ ДОБАВИТЬ СЕРВЕР</button><span class="hint" id="savedServerMessage">Например: название Nova, адрес nova.mc</span></div>
   <div id="savedServerList" class="saved-server-list"></div>
