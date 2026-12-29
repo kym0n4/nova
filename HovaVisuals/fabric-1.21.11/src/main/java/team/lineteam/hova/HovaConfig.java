@@ -15,7 +15,7 @@ public final class HovaConfig {
     private static long lastModified = -1L;
     private static long lastSize = -1L;
     public static boolean visualsEnabled = true;
-    public static int openMenuKey = 295; // F6 default
+    public static int openMenuKey = 344; // Right Shift default
     public static int fpsStyle = 1;
     public static boolean fpsShowLabel = true;
     public static boolean fpsShowIcon = true;
@@ -54,7 +54,7 @@ public final class HovaConfig {
         try (var reader = Files.newBufferedReader(FILE)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
             visualsEnabled = getBoolean(json, "visualsEnabled", true);
-            openMenuKey = json.has("openMenuKey") ? json.get("openMenuKey").getAsInt() : 295;
+            openMenuKey = json.has("openMenuKey") ? (json.get("openMenuKey").getAsInt() == 295 ? 344 : json.get("openMenuKey").getAsInt()) : 344;
             fpsStyle = json.has("fpsStyle") ? Math.max(0, Math.min(3, json.get("fpsStyle").getAsInt())) : 1;
             fpsShowLabel = getBoolean(json, "fpsShowLabel", true);
             fpsShowIcon = getBoolean(json, "fpsShowIcon", true);
