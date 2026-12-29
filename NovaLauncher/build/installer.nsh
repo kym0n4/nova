@@ -28,9 +28,9 @@
 
 ; Offer Nova Visuals as a separate, optional application after installing the launcher.
 !macro customInstall
-  IfFileExists "$INSTDIR\\resources\\Nova-Visuals-Setup-0.1.0.exe" 0 nova_visuals_missing
+  IfFileExists "$INSTDIR\resources\Nova-Visuals-Setup-0.1.0.exe" 0 nova_visuals_missing
   MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Установить отдельное приложение Nova Visuals?\r\n\r\nОно будет установлено отдельно от NovaLauncher. Нажми «Нет», чтобы пропустить установку." IDNO nova_visuals_done
-  ExecWait '\"$INSTDIR\\resources\\Nova-Visuals-Setup-0.1.0.exe\"'
+  ExecWait '"$INSTDIR\resources\Nova-Visuals-Setup-0.1.0.exe"'
   Goto nova_visuals_done
   nova_visuals_missing:
   DetailPrint "Nova Visuals installer was not bundled. Skipping optional installation."
