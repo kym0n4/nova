@@ -19,7 +19,7 @@ public final class HovaClickGuiScreen extends Screen {
 
     private record ToggleEntry(String label, Supplier<Boolean> enabled, Runnable toggle) {}
 
-    public HovaClickGuiScreen() { super(Text.literal("Hova Visuals")); }
+    public HovaClickGuiScreen() { super(Text.literal("Nova Visuals")); }
 
     private List<ToggleEntry> visualEntries() {
         List<ToggleEntry> list = new ArrayList<>();
@@ -137,10 +137,10 @@ public final class HovaClickGuiScreen extends Screen {
         context.getMatrices().scale(0.96f+0.04f*eased,0.96f+0.04f*eased);
         context.getMatrices().translate(-width/2.0f,-height/2.0f);
         int bottom=Math.min(height-8,panelY+530);
-        context.fill(panelX,panelY,panelX+PANEL_WIDTH,bottom,0xF018201B);
-        context.fill(panelX,panelY,panelX+PANEL_WIDTH,panelY+3,0xFF72E6A1);
-        context.drawTextWithShadow(textRenderer,"HOVA VISUALS",panelX+14,panelY+14,0xFF72E6A1);
-        context.drawTextWithShadow(textRenderer,"Кнопка открытия настраивается в NovaLauncher",panelX+14,panelY+30,0xFFB8C7BD);
+        context.fill(panelX,panelY,panelX+PANEL_WIDTH,bottom,0xF0141220);
+        context.fill(panelX,panelY,panelX+PANEL_WIDTH,panelY+3,0xFF9B78FF);
+        context.drawTextWithShadow(textRenderer,"NOVA VISUALS",panelX+14,panelY+14,0xFF72E6A1);
+        context.drawTextWithShadow(textRenderer,"Кнопка открытия настраивается в NovaLauncher",panelX+14,panelY+30,0xFFBDB4D5);
         super.render(context,mouseX,mouseY,delta);
         context.drawCenteredTextWithShadow(textRenderer,Text.literal(status),width/2,Math.min(height-15,panelY+510),0xFFD4E3D9);
         context.getMatrices().popMatrix();
