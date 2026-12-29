@@ -74,6 +74,12 @@ server.listen(47831, '127.0.0.1');
 function defaultMinecraftDir() {
   return path.join(app.getPath('appData'), '.minecraft');
 }
+let selectedGameDir = null;
+async function getGameDir() {
+  if (selectedGameDir) return selectedGameDir;
+  try { selectedGameDir = (await fs.readFile(path.join(app.getPath('userData'), 'minecraft-dir.txt'), 'utf8')).trim(); } catch {}
+  return selectedGameDir || defaultMinecraftDir();
+}
 async function installModInto(gameDir) {
   if (!app.isPackaged) throw new Error('Установщик мода доступен в установленной версии приложения.');
   const source = path.join(process.resourcesPath, 'hova-visuals-1.21.11.jar');
@@ -82,10 +88,13 @@ async function installModInto(gameDir) {
   await fs.mkdir(modsDir, { recursive: true });
   const target = path.join(modsDir, 'hova-visuals-1.21.11.jar');
   await fs.copyFile(source, target);
+  selectedGameDir = gameDir;
+  await fs.mkdir(app.getPath('userData'), { recursive: true });
+  await fs.writeFile(path.join(app.getPath('userData'), 'minecraft-dir.txt'), gameDir, 'utf8');
   return { ok: true, path: target };
 }
 async function readGameConfig() {
-  const file = path.join(defaultMinecraftDir(), 'config', 'hova-visuals.json');
+  const file = path.join(await getGameDir(), 'config', 'hova-visuals.json');
   try { return JSON.parse(await fs.readFile(file, 'utf8')); }
   catch (error) { if (error.code === 'ENOENT') return {}; throw error; }
 }
@@ -111,7 +120,7 @@ async function writeGameConfig(changes) {
     if (!allowed.has(key) || typeof value !== 'boolean') continue;
     clean[key] = value;
   }
-  const dir = path.join(defaultMinecraftDir(), 'config');
+  const dir = path.join(await getGameDir(), 'config');
   await fs.mkdir(dir, { recursive: true });
   const file = path.join(dir, 'hova-visuals.json');
   const current = await readGameConfig();
