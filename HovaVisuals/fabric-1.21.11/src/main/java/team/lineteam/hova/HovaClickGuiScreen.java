@@ -119,6 +119,7 @@ public final class HovaClickGuiScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("→"),b->{page=Math.min(pages-1,page+1);refresh();}).dimensions(x+w-45,navY,45,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"),b->close()).dimensions(x,panelY+navY-panelY+31,w,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("HUD EDITOR"),b->{ if(client!=null) client.setScreen(new HovaHudEditorScreen()); }).dimensions(panelX+PANEL_WIDTH-112,panelY+10,98,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("МЕТКИ"),b->{ if(client!=null) client.setScreen(new WaypointScreen()); }).dimensions(panelX+PANEL_WIDTH-218,panelY+10,98,20).build());
         if (combatTab) {
             addDrawableChild(ButtonWidget.builder(Text.literal("FPS: Сбалансированный"),b->apply(FpsBoostController.Preset.BALANCED)).dimensions(x,panelY+navY-panelY+58,w,20).build());
         }
