@@ -26,8 +26,8 @@
     ],
     "extraResources": [
       {
-        "from": "resources/hova-visuals-1.21.11.jar",
-        "to": "hova-visuals-1.21.11.jar"
+        "from": "resources/Nova-Visuals-Setup-0.1.0.exe",
+        "to": "Nova-Visuals-Setup-0.1.0.exe"
       }
     ],
     "win": {
