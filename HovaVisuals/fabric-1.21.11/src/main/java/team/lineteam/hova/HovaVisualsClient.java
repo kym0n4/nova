@@ -23,7 +23,7 @@ public final class HovaVisualsClient implements ClientModInitializer {
             else if ((!HovaConfig.visualsEnabled || !HovaConfig.fpsBoost) && FpsBoostController.isActive()) FpsBoostController.disableAndRestore();
 
             HovaKeybinds.tick(client);
-            if (HovaConfig.visualsEnabled && client.world != null && HovaConfig.timeOverrideEnabled) {
+            if (client.world != null && HovaConfig.timeOverrideEnabled) {
                 // ClientWorld only: no packets or commands are sent to the server.
                 client.world.setTime(0L, HovaConfig.localNight ? 18000L : 6000L, false);
             }
