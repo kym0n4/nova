@@ -402,3 +402,24 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 #nvThemeMount .nova-visual-theme{background:#131420;border-color:#302d47}#nvThemeMount .nv-theme-preview{background:#0b0c14}
 @media(max-width:950px){.nv-client-shell{grid-template-columns:165px minmax(0,1fr)}.nv-client-main{padding:0 15px 20px}.nv-quick-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.nv-client-shell{grid-template-columns:1fr}.nv-client-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-right:0;border-bottom:1px solid #252638}.nv-client-brand,.nv-rail-label,.nv-rail-bottom{display:none}.nv-side-tab{justify-content:center;padding:9px 5px;font-size:8px}.nv-side-tab i{display:none}.nv-overview-stats{grid-template-columns:1fr}.nv-overview-grid,#nvModuleList{grid-template-columns:1fr}.nv-welcome{min-height:130px}.nv-welcome-orb{width:62px;height:62px;font-size:34px}.nv-client-main{padding:0 12px 18px}}
+
+
+/* Nova module library: compact feature cards with clear state and per-module settings. */
+#nvModuleList .nv-module-card{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;background:linear-gradient(145deg,#191827,#12131f 72%);border:1px solid #302d45;border-radius:10px;transition:border-color .18s,background .18s,transform .18s,box-shadow .18s}
+#nvModuleList .nv-module-card:hover{border-color:#8064bd;background:linear-gradient(145deg,#211d33,#151522 75%);transform:translateY(-2px);box-shadow:0 8px 22px #0003}
+.nv-module-card-info{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.nv-module-icon{display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;border:1px solid #51416f;border-radius:10px;background:#a17aef17;color:#c4aaff;font-size:17px}
+.nv-module-copy{display:grid;gap:5px;min-width:0}
+.nv-module-copy b{font-size:10px;line-height:1.35;color:#f0edfc;font-weight:700}
+.nv-module-copy small{font-size:8px;line-height:1.5;color:#8f8ca6;max-width:230px}
+.nv-module-card-controls{display:flex;align-items:center;gap:9px;flex-shrink:0}
+#nvModuleList .nv-module-card .visual-config-trigger{width:29px;height:29px;padding:0;border-radius:8px;font-size:12px;background:#211e30;color:#bba6ee;border-color:#39334f}
+#nvModuleList .nv-module-switch{position:relative;display:block;width:34px;height:19px;flex:0 0 34px}
+#nvModuleList .nv-module-switch input{position:absolute;opacity:0;width:1px;height:1px}
+#nvModuleList .nv-switch-ui{position:absolute;inset:0;border:1px solid #454258;border-radius:20px;background:#292838;transition:.18s}
+#nvModuleList .nv-switch-ui:after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#88849c;transition:.18s}
+#nvModuleList .nv-module-switch input:checked+.nv-switch-ui{background:#8961d5;border-color:#b394f6;box-shadow:0 0 12px #9b78ed35}
+#nvModuleList .nv-module-switch input:checked+.nv-switch-ui:after{left:17px;background:#fff}
+#nvModuleList .visual-inline-settings{grid-column:1/-1;margin-top:-3px;border-color:#51416f;background:#11111d}
+#nvModuleList .visual-inline-settings p{font-size:9px;color:#a6a0bb}
+@media(max-width:720px){#nvModuleList{grid-template-columns:1fr}}
