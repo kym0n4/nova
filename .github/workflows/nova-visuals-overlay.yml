@@ -1,0 +1,75 @@
+name: Nova Visuals Overlay Windows Installer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'NovaVisualsApp/**'
+      - 'HovaVisuals/fabric-1.21.11/**'
+      - '.github/workflows/nova-visuals-overlay.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-visuals-overlay-windows
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.0'
+
+      - name: Build Fabric mod
+        working-directory: HovaVisuals/fabric-1.21.11
+        run: gradle clean build --no-daemon
+
+      - name: Verify mod JAR
+        shell: pwsh
+        run: |
+          $jar = "HovaVisuals/fabric-1.21.11/build/libs/hova-visuals-1.21.11-0.3.0.jar"
+          if (!(Test-Path $jar)) { throw "Expected mod JAR not found: $jar" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $jar))
+          try {
+            if (!$zip.GetEntry("fabric.mod.json")) { throw "fabric.mod.json missing from mod JAR" }
+          } finally { $zip.Dispose() }
+          Copy-Item $jar "NovaVisualsApp/hova-visuals-1.21.11.jar"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: NovaVisualsApp/package.json
+
+      - name: Install dependencies
+        working-directory: NovaVisualsApp
+        run: npm install
+
+      - name: Build Windows installer
+        working-directory: NovaVisualsApp
+        run: npm run dist:win
+
+      - name: Upload installer and portable executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nova-Visuals-Windows
+          path: |
+            NovaVisualsApp/release/*.exe
+          if-no-files-found: error
+          retention-days: 30
