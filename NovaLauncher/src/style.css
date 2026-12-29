@@ -436,3 +436,34 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 
 /* Server max-player limit */
 #serverMaxPlayers{width:100%;margin-top:7px;background:#142018;border:1px solid #2a3d30;color:#e2eee4;padding:10px;border-radius:6px;font:11px Inter}
+
+
+/* Created server profile and player administration */
+#serverFolder{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.created-server-avatar{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid #31583a}
+.created-server-description{width:100%;color:var(--muted);font-size:10px;line-height:1.6}
+.server-players-panel{margin-top:14px}
+.server-player-tabs{margin:12px 0}
+.server-player-layout{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,2fr);gap:12px}
+.server-players-list{display:grid;align-content:start;gap:7px;max-height:340px;overflow:auto}
+.server-player-item{display:grid;grid-template-columns:10px 1fr;gap:4px 8px;text-align:left;align-items:center;background:#101b14;border:1px solid var(--line);border-radius:7px;padding:10px;color:var(--text);cursor:pointer}
+.server-player-item.active{border-color:var(--accent);background:#15251a}
+.server-player-item i{grid-row:span 2;width:7px;height:7px;border-radius:50%;background:#718176}
+.server-player-item i.online{background:#65e572;box-shadow:0 0 8px #65e57288}
+.server-player-item b{font-size:10px}
+.server-player-item small{font-size:9px;color:var(--muted)}
+.server-player-details{min-width:0;background:#0b130e;border:1px solid var(--line);border-radius:8px;padding:12px}
+.server-player-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.server-player-heading b{font-size:14px}
+.server-player-heading span{font-size:9px}
+.online-text{color:#65e572}.offline-text{color:#9aa69d}
+.server-player-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.server-player-stats>div{padding:9px;background:#121e16;border:1px solid #24372a;border-radius:6px}
+.server-player-stats small,.server-player-stats b{display:block}
+.server-player-stats small{font-size:8px;color:var(--muted)}
+.server-player-stats b{font-size:12px;margin-top:5px}
+.server-player-details h4{font-size:10px;margin:12px 0 7px}
+.server-player-inventory{max-height:140px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#050907;border:1px solid #26352a;border-radius:6px;padding:9px;color:#91c69a;font:9px Consolas,monospace}
+.server-player-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.server-player-actions button{font-size:9px;padding:9px}
+@media(max-width:760px){.server-player-layout{grid-template-columns:1fr}}
