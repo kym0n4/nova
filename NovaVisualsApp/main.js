@@ -22,7 +22,17 @@ function createOverlay() {
   });
   overlay.setAlwaysOnTop(true, 'screen-saver');
   overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  overlay.loadFile(path.join(__dirname, 'index.html'));
+  const windowRef = overlay;
+  overlay.once('ready-to-show', () => {
+    if (overlay === windowRef && !windowRef.isDestroyed()) {
+      windowRef.show();
+      windowRef.focus();
+      visible = true;
+    }
+  });
+  overlay.loadFile(path.join(__dirname, 'index.html')).catch(error => {
+    console.error('[NovaVisuals] Failed to load interface:', error);
+  });
   overlay.on('closed', () => { overlay = null; visible = false; });
   return overlay;
 }
