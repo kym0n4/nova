@@ -64,8 +64,8 @@ public final class HovaHudEditorScreen extends Screen {
     private float getScale(int i){return switch(i){case 0->HovaConfig.statusCardScale;case 1->HovaConfig.nearbyCardScale;case 2->HovaConfig.targetCardScale;case 3->HovaConfig.armorCardScale;case 4->HovaConfig.cpsCardScale;case 5->HovaConfig.keysCardScale;default->1.0f;};}
     private void setScale(int i,float v){float scale=Math.max(0.5f,Math.min(2.0f,v));switch(i){case 0->HovaConfig.statusCardScale=scale;case 1->HovaConfig.nearbyCardScale=scale;case 2->HovaConfig.targetCardScale=scale;case 3->HovaConfig.armorCardScale=scale;case 4->HovaConfig.cpsCardScale=scale;case 5->HovaConfig.keysCardScale=scale;default->{return;}}HovaConfig.save();}
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){if(selected>=0&&selected<6){setScale(selected,getScale(selected)+(verticalAmount>0?0.05f:-0.05f));return true;}return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);}
-    @Override public boolean keyPressed(int keyCode,int scanCode,int modifiers){
-        if(keyCode==82 && selected>=0){
+    @Override public boolean keyPressed(KeyInput input){
+        if(input.key()==82 && selected>=0){
             switch(selected){
                 case 0->{HovaConfig.statusCardX=-1;HovaConfig.statusCardY=-1;}
                 case 1->{HovaConfig.nearbyCardX=-1;HovaConfig.nearbyCardY=-1;}
@@ -80,9 +80,9 @@ public final class HovaHudEditorScreen extends Screen {
             }
             HovaConfig.save();return true;
         }
-        if(keyCode==265 && selected>=0 && selected<6){setScale(selected,getScale(selected)+0.05f);return true;}
-        if(keyCode==264 && selected>=0 && selected<6){setScale(selected,getScale(selected)-0.05f);return true;}
-        return super.keyPressed(keyCode,scanCode,modifiers);
+        if(input.key()==265 && selected>=0 && selected<6){setScale(selected,getScale(selected)+0.05f);return true;}
+        if(input.key()==264 && selected>=0 && selected<6){setScale(selected,getScale(selected)-0.05f);return true;}
+        return super.keyPressed(input);
     }
     @Override public boolean shouldPause(){return false;}
 }
