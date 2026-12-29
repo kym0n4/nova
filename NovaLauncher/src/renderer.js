@@ -743,3 +743,37 @@ $('savePaperPluginFile').onclick=async()=>{
  finally{button.disabled=false;}
 };
 
+
+/* Nova Visuals theme studio: user-customizable launcher skin. */
+(()=>{
+ const ids=['nvAccent','nvBackground','nvPanel','nvText','nvRadius','nvDensity','nvScale','nvGlow','nvMotion'];
+ const defaults={nvAccent:'#8b5cf6',nvBackground:'#090a12',nvPanel:'#111321',nvText:'#f2f1fa',nvRadius:12,nvDensity:'comfortable',nvScale:100,nvGlow:true,nvMotion:true};
+ const read=()=>{try{return JSON.parse(localStorage.getItem('nova-visual-theme')||'{}')}catch{return {}}};
+ const apply=state=>{
+  const s={...defaults,...state};
+  const root=document.documentElement;
+  root.style.setProperty('--nv-accent',s.nvAccent);
+  root.style.setProperty('--nv-background',s.nvBackground);
+  root.style.setProperty('--nv-panel',s.nvPanel);
+  root.style.setProperty('--nv-text',s.nvText);
+  root.style.setProperty('--nv-radius',s.nvRadius+'px');
+  root.style.setProperty('--nv-scale',String(Number(s.nvScale)/100));
+  root.dataset.nvDensity=s.nvDensity;
+  root.dataset.nvGlow=s.nvGlow?'on':'off';
+  root.dataset.nvMotion=s.nvMotion?'on':'off';
+  ids.forEach(id=>{const el=$(id);if(el)el.type==='checkbox'?el.checked=!!s[id]:el.value=s[id]});
+  if($('nvRadiusValue'))$('nvRadiusValue').textContent=s.nvRadius+' px';
+  if($('nvScaleValue'))$('nvScaleValue').textContent=s.nvScale+'%';
+ };
+ const save=()=>{
+  const state={};
+  ids.forEach(id=>{const el=$(id);if(el)state[id]=el.type==='checkbox'?el.checked:el.value});
+  localStorage.setItem('nova-visual-theme',JSON.stringify(state));
+  apply(state);
+  if($('nvThemeMessage'))$('nvThemeMessage').textContent='Тема сохранена.';
+ };
+ ids.forEach(id=>{const el=$(id);if(el)el.addEventListener('input',save)});
+ if($('nvDensity'))$('nvDensity').addEventListener('change',save);
+ if($('nvThemeReset'))$('nvThemeReset').addEventListener('click',()=>{localStorage.removeItem('nova-visual-theme');apply(defaults);if($('nvThemeMessage'))$('nvThemeMessage').textContent='Стандартная тема восстановлена.'});
+ apply({...defaults,...read()});
+})();
