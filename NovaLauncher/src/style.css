@@ -423,3 +423,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 #nvModuleList .visual-inline-settings{grid-column:1/-1;margin-top:-3px;border-color:#51416f;background:#11111d}
 #nvModuleList .visual-inline-settings p{font-size:9px;color:#a6a0bb}
 @media(max-width:720px){#nvModuleList{grid-template-columns:1fr}}
+
+
+/* Server cards: local avatar and description */
+.saved-server-row{flex-wrap:wrap}
+.saved-server-avatar{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:10px;border:1px solid #31583a;background:#17271c;color:#75e993;display:grid;place-items:center;font-size:21px}
+.saved-server-description{font-size:9px;line-height:1.5;color:#91a497;overflow-wrap:anywhere}
+#savedServerDescription{display:block;width:100%;margin-top:7px;background:#142018;border:1px solid #2a3d30;color:#e2eee4;padding:10px;border-radius:6px;font:10px Inter;resize:vertical}
+#savedServerAvatar{display:block;width:100%;margin-top:7px;color:#9bac9f;font:10px Inter}
+@media(max-width:850px){.saved-server-row{align-items:flex-start}.saved-server-info{flex-basis:calc(100% - 65px)}}
