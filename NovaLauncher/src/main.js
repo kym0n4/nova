@@ -4,6 +4,8 @@ const os = require('node:os');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const https = require('node:https');
+const net = require('node:net');
+const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const { pipeline } = require('node:stream/promises');
 
@@ -266,11 +268,17 @@ ipcMain.handle('server:create',async(_e,cfg={})=>{
   const line=new RegExp('^'+key+'=.*$','m');
   return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\s*$/,'')+'\r\n'+key+'='+value+'\r\n');
  };
- for(const [key,value] of Object.entries({'server-ip':'','server-port':port,'motd':name,'online-mode':'false','max-players':maxPlayers}))propertiesText=setProperty(propertiesText,key,value);
+ const rconPassword=crypto.randomBytes(24).toString('hex');
+ const rconPort=await new Promise((resolve,reject)=>{const probe=net.createServer();probe.once('error',reject);probe.listen(0,'127.0.0.1',()=>{const value=probe.address().port;probe.close(error=>error?reject(error):resolve(value));});});
+ for(const [key,value] of Object.entries({'server-ip':'','server-port':port,'motd':name,'online-mode':'false','max-players':maxPlayers,'enable-rcon':'true','rcon.port':rconPort,'rcon.password':rconPassword}))propertiesText=setProperty(propertiesText,key,value);
  await fsp.writeFile(properties,propertiesText,'utf8');
  await fsp.writeFile(path.join(folder,'server-version.txt'),version+'\r\n','utf8');
- await fsp.writeFile(metaFile,JSON.stringify({name,type,version,port,createdAt:new Date().toISOString()},null,2),'utf8');
- serverPort=port;return{folder,jar,label,version,type,port,needsEula:!/^\s*eula=true\s*$/mi.test(await fsp.readFile(eulaFile,'utf8'))};
+ const address=String(cfg.address||'').trim().slice(0,253)||'127.0.0.1:'+port;
+ if(/[\r\n]/.test(address))throw new Error('IP/адрес содержит недопустимые символы.');
+ const description=String(cfg.description||'').trim().slice(0,240),avatar=String(cfg.avatar||'');
+ if(avatar&&(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(avatar)||avatar.length>720000))throw new Error('Аватар должен быть PNG/JPG/WEBP/GIF до 512 КБ.');
+ await fsp.writeFile(metaFile,JSON.stringify({name,type,version,port,address,description,avatar,rconPort,rconPassword,createdAt:new Date().toISOString()},null,2),'utf8');
+ serverPort=port;return{folder,jar,label,version,type,port,address,description,avatar,needsEula:!/^\s*eula=true\s*$/mi.test(await fsp.readFile(eulaFile,'utf8'))};
 });
 
 function assertPaperServer(folder){
@@ -297,7 +305,7 @@ function safePluginFile(folder,relative){
 ipcMain.handle('server:listLocal',async()=>{
  const root=serverRoot();await fsp.mkdir(root,{recursive:true});
  const entries=await fsp.readdir(root,{withFileTypes:true}),items=[];
- for(const entry of entries){if(!entry.isDirectory())continue;const folder=path.join(root,entry.name);try{const meta=JSON.parse(await fsp.readFile(path.join(folder,'nova-server.json'),'utf8'));items.push({folder,name:meta.name||entry.name,type:meta.type||'vanilla',version:meta.version||'',port:meta.port||25565});}catch{}}
+ for(const entry of entries){if(!entry.isDirectory())continue;const folder=path.join(root,entry.name);try{const meta=JSON.parse(await fsp.readFile(path.join(folder,'nova-server.json'),'utf8'));items.push({folder,name:meta.name||entry.name,type:meta.type||'vanilla',version:meta.version||'',port:meta.port||25565,address:meta.address||('127.0.0.1:'+(meta.port||25565)),description:meta.description||'',avatar:meta.avatar||''});}catch{}}
  return items;
 });
 ipcMain.handle('server:plugins:search',async(_e,cfg={})=>{
