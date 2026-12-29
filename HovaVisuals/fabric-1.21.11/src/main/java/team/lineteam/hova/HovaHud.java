@@ -197,6 +197,7 @@ neonCard(context, x, y - 2, width, 13);
             HovaConfig.reloadIfChanged();
             MinecraftClient client = MinecraftClient.getInstance();
             if (!HovaConfig.visualsEnabled || client.player == null || client.options.hudHidden) return;
+            WaypointManager.renderHud(drawContext);
             int screenW=client.getWindow().getScaledWidth(),screenH=client.getWindow().getScaledHeight();
             int x=HovaConfig.extrasCardX<0?8:Math.round(HovaConfig.extrasCardX*screenW/1920f),y=HovaConfig.extrasCardY<0?8:Math.round(HovaConfig.extrasCardY*screenH/1080f);
             if(showFps||(showPing&&client.getNetworkHandler()!=null)||showCoordinates){
