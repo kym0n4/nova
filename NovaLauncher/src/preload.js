@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('nova', {
   openLink: url => ipcRenderer.invoke('links:open',url),
   createServer: cfg => ipcRenderer.invoke('server:create',cfg),
   listLocalServers: () => ipcRenderer.invoke('server:listLocal'),
+  deleteLocalServer: folder => ipcRenderer.invoke('server:delete',folder),
   searchServerPlugins: cfg => ipcRenderer.invoke('server:plugins:search',cfg),
   installServerPlugin: cfg => ipcRenderer.invoke('server:plugins:install',cfg),
   addLocalServerPlugins: folder => ipcRenderer.invoke('server:plugins:addLocal',folder),
