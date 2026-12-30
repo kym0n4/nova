@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, safeStorage } = require('electron');
 const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
@@ -223,7 +223,71 @@ ipcMain.handle('links:open', async (_e,url) => {
   await shell.openExternal(url); return true;
 });
 
-let serverStarting = false;
+
+/* Nova Friends account/session bridge. The bearer token is encrypted with Electron safeStorage. */
+const friendsSessionFile = () => path.join(app.getPath('userData'), 'nova-friends-session.json');
+async function readFriendsSession() {
+  try {
+    const saved = JSON.parse(await fsp.readFile(friendsSessionFile(), 'utf8'));
+    const token = saved.encryptedToken && safeStorage.isEncryptionAvailable()
+      ? safeStorage.decryptString(Buffer.from(saved.encryptedToken, 'base64')) : '';
+    return { baseUrl: saved.baseUrl || '', token };
+  } catch { return { baseUrl: '', token: '' }; }
+}
+ipcMain.handle('friends:setServer', async (_e, baseUrl) => {
+  const url = new URL(String(baseUrl || '').trim());
+  if (!['https:', 'http:'].includes(url.protocol) || (url.protocol === 'http:' && !['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('Для интернет-сервера нужен HTTPS. HTTP разрешён только на localhost.');
+  const old = await readFriendsSession();
+  const encryptedToken = old.token && safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(old.token).toString('base64') : '';
+  await fsp.writeFile(friendsSessionFile(), JSON.stringify({ baseUrl: url.origin, encryptedToken }), { mode: 0o600 });
+  return { baseUrl: url.origin };
+});
+ipcMain.handle('friends:auth', async (_e, cfg) => {
+  const saved = await readFriendsSession();
+  const baseUrl = String(cfg.baseUrl || saved.baseUrl || '').replace(/\/+$/, '');
+  const url = new URL(baseUrl);
+  if (!['https:'].includes(url.protocol) && !(url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('Укажи HTTPS-адрес Nova Friends Server.');
+  const response = await fetch(baseUrl + (cfg.register ? '/v1/register' : '/v1/login'), {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ nick: cfg.nick, password: cfg.password })
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Ошибка входа.');
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Защищённое хранилище недоступно в этой системе.');
+  await fsp.writeFile(friendsSessionFile(), JSON.stringify({ baseUrl: url.origin, encryptedToken: safeStorage.encryptString(data.token).toString('base64') }), { mode: 0o600 });
+  const mcConfig = path.join(mcDir(), 'config', 'nova-social.json');
+  await fsp.mkdir(path.dirname(mcConfig), { recursive: true });
+  await fsp.writeFile(mcConfig, JSON.stringify({ serverUrl: url.origin, token: data.token }, null, 2), { mode: 0o600 });
+  return { user: data.user, baseUrl: url.origin };
+});
+ipcMain.handle('friends:api', async (_e, cfg) => {
+  const saved = await readFriendsSession();
+  if (!saved.baseUrl || !saved.token) throw new Error('Сначала войди в Nova Friends.');
+  const route = String(cfg.path || '');
+  if (!/^\/v1\/(me|friends(?:\/.*)?|messages\/[^/]+|inbox)$/.test(route)) throw new Error('Недопустимый маршрут Nova Friends.');
+  const response = await fetch(saved.baseUrl + route, {
+    method: cfg.method || 'GET',
+    headers: { authorization: 'Bearer ' + saved.token, 'content-type': 'application/json' },
+    ...(cfg.body ? { body: JSON.stringify(cfg.body) } : {})
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Ошибка Nova Friends.');
+  return data;
+});
+ipcMain.handle('friends:session', async () => {
+  const saved = await readFriendsSession();
+  return { connected: !!(saved.baseUrl && saved.token), baseUrl: saved.baseUrl };
+});
+ipcMain.handle('friends:logout', async () => {
+  const saved = await readFriendsSession();
+  if (saved.baseUrl && saved.token) {
+    try { await fetch(saved.baseUrl + '/v1/logout', { method:'POST', headers:{ authorization:'Bearer '+saved.token } }); } catch {}
+  }
+  await fsp.rm(friendsSessionFile(), { force: true });
+  try { await fsp.rm(path.join(mcDir(),'config','nova-social.json'), { force:true }); } catch {}
+  return { ok:true };
+});
+\nlet serverStarting = false;
 let serverPort = 25565;
 function serverRoot(){return path.resolve(app.getPath('userData'),'servers');}
 function isInsideServerRoot(folder){const root=serverRoot();const rel=path.relative(root,path.resolve(folder));return !!rel&&rel!=='..'&&!rel.startsWith('..'+path.sep)&&!path.isAbsolute(rel);}
