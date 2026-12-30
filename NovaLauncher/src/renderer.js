@@ -337,6 +337,12 @@ async function loadServerPlayerDetails(name,online){
  }catch(e){target.textContent='Не удалось загрузить данные: '+e.message;}
 }
 $('refreshServerPlayers')?.addEventListener('click',renderServerPlayers);
+$('showConnectHelp')?.addEventListener('click',()=> $('playersConnectHelp')?.click());
+$('closeConnectHelp')?.addEventListener('click',()=> $('serverConnectDialog')?.close());
+document.querySelectorAll('[data-copy-connect]').forEach(button=>button.addEventListener('click',async()=>{
+ const value=button.dataset.copyConnect==='local'?$('connectLocalAddress').textContent:$('connectLanAddresses').textContent.split(' · ')[0];
+ try{await navigator.clipboard.writeText(value);button.textContent='СКОПИРОВАНО';setTimeout(()=>button.textContent='КОПИРОВАТЬ',1500);}catch{$('serverPlayersMessage').textContent='Не удалось скопировать адрес. Выдели его и скопируй вручную.';}
+}));
 $('playersConnectHelp')?.addEventListener('click',async()=>{
  const dialog=$('serverConnectDialog');if(!dialog)return;
  try{
@@ -359,6 +365,7 @@ async function loadManagedServers(preferredFolder){
  try{
   const items=await window.nova.listLocalServers();select.innerHTML='';
   if(!items.length){
+   if($('playerServerSelect')){$('playerServerSelect').innerHTML='<option value="">Нет серверов</option>';}
    const empty=document.createElement('option');empty.value='';empty.textContent='Серверов пока нет';select.appendChild(empty);
    createdServer=null;setServerWorkspace(false,true);$('serverPlayersList').textContent='Сначала создай сервер.';
    return;
