@@ -273,7 +273,7 @@ ipcMain.handle('server:create',async(_e,cfg={})=>{
  for(const [key,value] of Object.entries({'server-ip':'','server-port':port,'motd':name,'online-mode':'false','max-players':maxPlayers,'enable-rcon':'true','rcon.port':rconPort,'rcon.password':rconPassword}))propertiesText=setProperty(propertiesText,key,value);
  await fsp.writeFile(properties,propertiesText,'utf8');
  await fsp.writeFile(path.join(folder,'server-version.txt'),version+'\r\n','utf8');
- const address=rawAddress?(parsedAddress.port?rawAddress:parsedAddress.host+':'+port):'127.0.0.1:'+port;
+ const address='127.0.0.1:'+port;
  const description=String(cfg.description||'').trim().slice(0,240),avatar=String(cfg.avatar||'');
  if(avatar&&(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(avatar)||avatar.length>720000))throw new Error('Аватар должен быть PNG/JPG/WEBP/GIF до 512 КБ.');
  await fsp.writeFile(metaFile,JSON.stringify({name,type,version,port,address,description,avatar,rconPort,rconPassword,createdAt:new Date().toISOString()},null,2),'utf8');
@@ -301,6 +301,15 @@ function safePluginFile(folder,relative){
  if(!['.yml','.yaml','.json','.toml','.properties','.txt','.conf','.cfg'].includes(ext))throw new Error('Можно редактировать только текстовые конфиги плагинов.');
  return full;
 }
+ipcMain.handle('server:delete',async(_e,folder)=>{
+ if(serverProcess||serverStarting)throw new Error('Останови сервер перед удалением.');
+ const resolved=path.resolve(String(folder||''));
+ if(!isInsideServerRoot(resolved))throw new Error('Папка сервера находится вне каталога NovaLauncher.');
+ const metaPath=path.join(resolved,'nova-server.json');
+ if(!fs.existsSync(metaPath))throw new Error('Сервер не найден в списке NovaLauncher.');
+ await fsp.rm(resolved,{recursive:true,force:false});
+ return{deleted:true,folder:resolved};
+});
 ipcMain.handle('server:listLocal',async()=>{
  const root=serverRoot();await fsp.mkdir(root,{recursive:true});
  const entries=await fsp.readdir(root,{withFileTypes:true}),items=[];
