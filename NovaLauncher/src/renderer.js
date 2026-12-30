@@ -1080,6 +1080,7 @@ $('savePaperPluginFile').onclick=async()=>{
  el('friendsGroupSave')?.addEventListener('click',async()=>{try{const name=el('friendsGroupName').value.trim(),memberIds=[...el('friendsGroupMembers').querySelectorAll('input:checked')].map(x=>x.value);const result=await api('/v1/groups','POST',{name,memberIds});el('friendsGroupForm').hidden=true;await refreshGroups();await openGroup(result.group.id,result.group.name);note('Группа создана.');}catch(e){note(e.message,true);}});
  async function auth(register){
   const nick=el('friendsAuthNick').value.trim(),password=el('friendsAuthPassword').value,baseUrl=el('friendsServerUrl').value.trim();
+  if(password.length<6||password.length>128){note('Пароль должен содержать от 6 до 128 символов.',true);return;}
   try{
    note(register?'Создаём аккаунт…':'Выполняем вход…');
    await window.nova.friendsSetServer(baseUrl);
@@ -1120,4 +1121,28 @@ $('savePaperPluginFile').onclick=async()=>{
  el('friendsMessageInput').addEventListener('keydown',e=>{if(e.key==='Enter')el('friendsSend').click();});
  el('friendsLogout').onclick=async()=>{if(pollHandle)clearInterval(pollHandle);await window.nova.friendsLogout();selectedFriend=null;window.__novaFriendsUserId=null;el('friendsGroupEdit').hidden=true;el('friendsGroupEditForm').hidden=true;el('friendsAuthStatus').textContent='Не выполнен вход';el('friendsAuthNick').disabled=false;el('friendsAuthPassword').disabled=false;el('friendsServerUrl').disabled=false;el('friendsRegister').hidden=false;el('friendsLogin').hidden=false;el('friendsLogout').hidden=true;el('friendsChatView').hidden=true;el('friendsChatEmpty').hidden=false;note('Вы вышли из Nova Friends.');el('novaFriendsList').innerHTML='<div class="friends-empty">Войди в аккаунт, чтобы увидеть друзей.</div>';};
  window.nova.friendsSession().then(s=>{if(s.baseUrl)el('friendsServerUrl').value=s.baseUrl;if(s.connected){el('friendsAuthStatus').textContent='Сессия сохранена — войди повторно для обновления';}}).catch(()=>{});
+})();
+
+(function initLauncherUpdates(){
+ const version=document.getElementById('launcherCurrentVersion');
+ const status=document.getElementById('launcherUpdateStatus');
+ const button=document.getElementById('checkLauncherUpdates');
+ if(!version||!status||!button||!window.nova?.checkUpdates)return;
+ button.addEventListener('click',async()=>{
+  button.disabled=true;status.textContent='Проверяем GitHub Releases…';
+  try{
+   const result=await window.nova.checkUpdates();
+   version.textContent='v'+result.currentVersion;
+   if(result.updateAvailable){
+    status.textContent='Доступна версия v'+result.latestVersion+'. Открой страницу релиза и скачай установщик.';
+    button.textContent='СКАЧАТЬ ОБНОВЛЕНИЕ';
+    button.onclick=()=>window.nova.openLink(result.releaseUrl);
+   }else{
+    status.textContent=result.message;
+    button.textContent='ПРОВЕРИТЬ ОБНОВЛЕНИЯ';
+    button.onclick=null;
+   }
+  }catch(error){status.textContent='Не удалось проверить обновления: '+error.message;}
+  finally{button.disabled=false;}
+ });
 })();
