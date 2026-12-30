@@ -190,7 +190,8 @@ async function route(req, res) {
   }
   if (method === 'GET' && url.pathname === '/v1/inbox') {
     const since = Number(url.searchParams.get('since') || 0);
-    const messages = db.messages.filter(m => m.to === user.id && Date.parse(m.createdAt) > since).slice(-100);\n    const groupMessages = db.groupMessages.filter(m => { const g=db.groups.find(x=>x.id===m.groupId); return g?.members.includes(user.id) && Date.parse(m.createdAt)>since; }).slice(-100);
+    const messages = db.messages.filter(m => m.to === user.id && Date.parse(m.createdAt) > since).slice(-100);
+    const groupMessages = db.groupMessages.filter(m => { const g=db.groups.find(x=>x.id===m.groupId); return g?.members.includes(user.id) && Date.parse(m.createdAt)>since; }).slice(-100);
     const requests = db.requests.filter(r => r.to === user.id && r.status === 'pending').map(r => ({ id:r.id, user:publicUser(db.users.find(u=>u.id===r.from)) }));
     return json(res, 200, { messages, groupMessages, requests });
   }
