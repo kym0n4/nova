@@ -1128,19 +1128,20 @@ $('savePaperPluginFile').onclick=async()=>{
  const status=document.getElementById('launcherUpdateStatus');
  const button=document.getElementById('checkLauncherUpdates');
  if(!version||!status||!button||!window.nova?.checkUpdates)return;
+ let releaseUrl=null;
  button.addEventListener('click',async()=>{
+  if(releaseUrl){window.nova.openLink(releaseUrl);return;}
   button.disabled=true;status.textContent='Проверяем GitHub Releases…';
   try{
    const result=await window.nova.checkUpdates();
    version.textContent='v'+result.currentVersion;
    if(result.updateAvailable){
+    releaseUrl=result.releaseUrl;
     status.textContent='Доступна версия v'+result.latestVersion+'. Открой страницу релиза и скачай установщик.';
     button.textContent='СКАЧАТЬ ОБНОВЛЕНИЕ';
-    button.onclick=()=>window.nova.openLink(result.releaseUrl);
    }else{
     status.textContent=result.message;
     button.textContent='ПРОВЕРИТЬ ОБНОВЛЕНИЯ';
-    button.onclick=null;
    }
   }catch(error){status.textContent='Не удалось проверить обновления: '+error.message;}
   finally{button.disabled=false;}
