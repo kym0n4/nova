@@ -308,7 +308,7 @@
  <div class="panel friends-account" id="friendsAuthPanel">
   <div class="panel-head"><h3>Аккаунт Nova</h3><span class="hint" id="friendsAuthStatus">Не выполнен вход</span></div>
   <label>Адрес сервера Nova Friends<input id="friendsServerUrl" placeholder="https://твой-сервер.example" value="http://localhost:47832"></label><p class="hint">Это адрес сервера, который хранит аккаунты и пересылает сообщения. localhost работает только если сервер запущен на этом же ПК. Для друзей из интернета нужен публичный HTTPS-адрес.</p>
-  <div class="form-grid"><label>Ник Nova<input id="friendsAuthNick" maxlength="16" placeholder="MinecraftNick"></label><label>Пароль<input id="friendsAuthPassword" type="password" minlength="10" placeholder="Минимум 10 символов"></label></div>
+  <div class="form-grid"><label>Ник Nova<input id="friendsAuthNick" maxlength="16" placeholder="MinecraftNick"></label><label>Пароль<input id="friendsAuthPassword" type="password" minlength="6" maxlength="128" placeholder="Минимум 6 символов"></label></div>
   <div class="actions"><button class="primary" id="friendsRegister">СОЗДАТЬ АККАУНТ</button><button class="outline" id="friendsLogin">ВОЙТИ</button><button class="outline" id="friendsLogout" hidden>ВЫЙТИ</button></div>
   <div class="hint" id="friendsAuthMessage">Ник регистрируется в Nova отдельно. Пока он не подтверждает владение Microsoft/Minecraft-аккаунтом.</div>
  </div>
@@ -342,6 +342,7 @@
  <div class="page-head"><div><small>ПЕРСОНАЛИЗАЦИЯ</small><h1>Настройки</h1><p>Настрой NovaLauncher под себя.</p></div></div>
  <div class="panel"><h3>Язык интерфейса</h3><p class="muted">Выбери язык NovaLauncher. Выбор сохранится автоматически.</p><label>Язык / Language<select id="languageSelect"><option value="ru">Русский</option><option value="en">English</option></select></label></div>
  <div class="panel"><h3>Цвет интерфейса</h3><p class="muted">Выбери основной акцентный цвет.</p><div class="swatches"><button class="swatch selected" data-color="#65e572" style="--swatch:#65e572" aria-label="Зелёный"></button><button class="swatch" data-color="#55b7ff" style="--swatch:#55b7ff" aria-label="Синий"></button><button class="swatch" data-color="#b58aff" style="--swatch:#b58aff" aria-label="Фиолетовый"></button><button class="swatch" data-color="#ffb45c" style="--swatch:#ffb45c" aria-label="Оранжевый"></button><button class="swatch" data-color="#ff6f91" style="--swatch:#ff6f91" aria-label="Розовый"></button></div></div>
+ <div class="panel"><h3>Версия NovaLauncher</h3><p class="muted">Текущая версия и проверка новых выпусков.</p><div class="panel-head"><strong id="launcherCurrentVersion">v0.6.0</strong><button class="primary" id="checkLauncherUpdates" type="button">ПРОВЕРИТЬ ОБНОВЛЕНИЯ</button></div><p class="hint" id="launcherUpdateStatus">Нажми кнопку, чтобы проверить новую версию.</p></div>
  <div class="panel"><h3>Игровой профиль</h3><label>Никнейм<input id="settingsNick" maxlength="16" placeholder="NovaPlayer"></label><p class="muted">Локальный ник не подтверждает владение аккаунтом Minecraft.</p><button class="primary" id="saveSettingsNick">СОХРАНИТЬ НИК</button></div>
 </section>
 <footer>© 2026 NovaLauncher <span>Не связан с Mojang или Microsoft</span></footer>
