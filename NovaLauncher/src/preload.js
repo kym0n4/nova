@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('nova', {
   paths: () => ipcRenderer.invoke('app:paths'),
+  checkUpdates: () => ipcRenderer.invoke('app:checkUpdates'),
 
   friendsAuth: cfg => ipcRenderer.invoke('friends:auth', cfg),
   friendsApi: cfg => ipcRenderer.invoke('friends:api', cfg),
