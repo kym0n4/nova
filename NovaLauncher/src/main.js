@@ -420,6 +420,7 @@ ipcMain.handle('server:start',async(_e,cfg={})=>{
   const java=await manager.use(await getJavaComponent(version));if(!java)throw new Error('Не удалось получить путь к Java.');
   const child=spawn(java,['-Xms'+ram+'G','-Xmx'+ram+'G','-jar','server.jar','nogui'],{cwd:folder,windowsHide:true,stdio:['pipe','pipe','pipe']});
   serverProcess=child;serverProcess._novaStartedAt=Date.now();serverLog=[];
+  const savedSchedule=JSON.parse(await fsp.readFile(path.join(folder,'nova-schedule.json'),'utf8').catch(()=> '[]'));activateScheduledTasks(savedSchedule);
   const onData=data=>{const chunk=data.toString();serverLog.push(chunk);if(serverLog.length>300)serverLog.splice(0,serverLog.length-300);send('server:log',chunk);};
   child.stdout.on('data',onData);child.stderr.on('data',onData);
   child.on('close',(code,signal)=>{if(serverProcess===child)serverProcess=null;serverStarting=false;send('server:state',{running:false,code,signal});});
