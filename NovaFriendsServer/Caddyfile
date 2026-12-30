@@ -1,0 +1,8 @@
+{
+  email {${ACME_EMAIL}}
+}
+
+{${NOVA_DOMAIN}} {
+  encode zstd gzip
+  reverse_proxy nova-friends:47832
+}
