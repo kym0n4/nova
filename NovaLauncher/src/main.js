@@ -224,6 +224,23 @@ ipcMain.handle('links:open', async (_e,url) => {
 });
 
 
+ipcMain.handle('friends:modStatus', async () => {
+  const root = mcDir();
+  const jarName = 'nova-friends-forge-1.21.11.jar';
+  const locations = [path.join(root, 'mods', jarName)];
+  const instancesRoot = path.join(root, 'instances', 'NovaLauncher');
+  try {
+    for (const entry of await fsp.readdir(instancesRoot, { withFileTypes: true })) {
+      if (entry.isDirectory() && entry.name.startsWith('1.21.11-forge')) {
+        locations.push(path.join(instancesRoot, entry.name, 'mods', jarName));
+      }
+    }
+  } catch {}
+  const installed = [];
+  for (const file of locations) { try { await fsp.access(file); installed.push(file); } catch {} }
+  return { installed: installed.length > 0, files: installed };
+});
+
 ipcMain.handle('friends:installMod', async () => {
   const bundledJar = app.isPackaged
     ? path.join(process.resourcesPath, 'nova-friends-forge-1.21.11.jar')
