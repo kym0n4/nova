@@ -247,8 +247,8 @@ $('createServer').onclick=async()=>{
  try{
   const avatarFile=$('serverAvatar').files?.[0];let avatar='';
   if(avatarFile){if(!/^image\/(png|jpeg|webp|gif)$/.test(avatarFile.type)||avatarFile.size>512*1024)throw new Error('Аватар должен быть PNG/JPG/WEBP/GIF до 512 КБ.');avatar=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Не удалось прочитать аватар.'));reader.readAsDataURL(avatarFile);});}
-  const result=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value,port:25565,maxPlayers:Number($('serverMaxPlayers').value),address:$('serverAddress').value,description:$('serverDescription').value,avatar});
-  createdServer=result;setServerWorkspace(true,false);$('serverFolder').textContent=result.folder+' · '+(result.address||'');$('serverAvatar').value='';$('serverAvatarPreview').removeAttribute('src');$('serverAvatarPreview').hidden=true;$('serverAvatarPlaceholder').hidden=false;$('serverAvatarFileName').textContent='Выбрать фотографию';renderCreatedServer(result);await loadManagedServers(result.folder);if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
+  const result=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value,port:25565,maxPlayers:Number($('serverMaxPlayers').value),description:$('serverDescription').value,avatar});
+  createdServer=result;setServerWorkspace(true,false);$('serverFolder').textContent=result.folder;$('serverAvatar').value='';$('serverAvatarPreview').removeAttribute('src');$('serverAvatarPreview').hidden=true;$('serverAvatarPlaceholder').hidden=false;$('serverAvatarFileName').textContent='Выбрать фотографию';renderCreatedServer(result);await loadManagedServers(result.folder);if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
   $('startServer').disabled=result.needsEula;
   msg('serverMessage',result.label+' подготовлен. '+(result.needsEula?'Прими EULA, чтобы запустить сервер.':'EULA уже принята — сервер готов к запуску.'));
   $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…\n';
@@ -390,7 +390,7 @@ $('newServerButton')?.addEventListener('click',()=>{
 $('joinServerButton')?.addEventListener('click',async()=>{
  if(!createdServer){msg('serverMessage','Сначала выбери сервер в списке.');return;}
  if(!saveNick())return;
- const address=String(createdServer.address||('127.0.0.1:'+(createdServer.port||25565))).trim();
+ const address='127.0.0.1:'+(createdServer.port||25565);
  const button=$('joinServerButton');button.disabled=true;msg('serverMessage','Запускаем Minecraft и подключаемся к '+address+'…');
  try{
   await window.nova.launchGame({version:createdServer.version,loader:'vanilla',nickname:$('nickname').value.trim(),serverAddress:address});
