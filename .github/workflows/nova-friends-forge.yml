@@ -31,6 +31,20 @@ jobs:
           gradle-version: '9.9.4'
       - name: Build Forge mod
         run: gradle build --no-daemon
+      - name: Bundle mod into Nova Launcher
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p NovaLauncher/resources
+          JAR="$(find NovaFriendsMod/forge-1.21.11/build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$JAR"
+          cp "$JAR" NovaLauncher/resources/nova-friends-forge-1.21.11.jar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add NovaLauncher/resources/nova-friends-forge-1.21.11.jar
+          if ! git diff --cached --quiet; then
+            git commit -m "Bundle Nova Friends mod into launcher"
+            git push
+          fi
       - name: Publish launcher-downloadable release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
