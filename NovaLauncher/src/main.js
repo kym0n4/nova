@@ -55,6 +55,26 @@ function download(url, dest) {
     request.on('error',reject);
   });
 }
+
+ipcMain.handle('app:checkUpdates', async () => {
+  const currentVersion = app.getVersion();
+  const releases = await getJson('https://api.github.com/repos/kym0n4/nova/releases?per_page=30');
+  const candidates = (Array.isArray(releases) ? releases : [])
+    .filter(release => /^launcher-v\d+\.\d+\.\d+$/.test(release.tag_name || ''))
+    .sort((a,b) => {
+      const av=a.tag_name.replace('launcher-v','').split('.').map(Number), bv=b.tag_name.replace('launcher-v','').split('.').map(Number);
+      for(let i=0;i<3;i++){if((av[i]||0)!==(bv[i]||0))return (bv[i]||0)-(av[i]||0);}
+      return 0;
+    });
+  const latest = candidates[0];
+  if (!latest) return { currentVersion, latestVersion: null, updateAvailable: false, message: 'Пока нет опубликованных обновлений.' };
+  const latestVersion = latest.tag_name.replace('launcher-v','');
+  const cv=currentVersion.split('.').map(Number), lv=latestVersion.split('.').map(Number);
+  let newer=false;
+  for(let i=0;i<3;i++){if((lv[i]||0)>(cv[i]||0)){newer=true;break;}if((lv[i]||0)<(cv[i]||0))break;}
+  return { currentVersion, latestVersion, updateAvailable:newer, releaseUrl:latest.html_url, downloadUrl:latest.assets?.find(a=>/NovaLauncher-Setup.*\.exe$/i.test(a.name))?.browser_download_url || null, message:newer?'Доступна новая версия NovaLauncher.':'У тебя установлена последняя версия.' };
+});
+
 ipcMain.handle('app:paths', () => ({ minecraft: mcDir(), servers: path.join(app.getPath('userData'),'servers') }));
 
 const VISUAL_DEFAULTS = {
@@ -300,6 +320,8 @@ ipcMain.handle('friends:setServer', async (_e, baseUrl) => {
   return { baseUrl: url.origin };
 });
 ipcMain.handle('friends:auth', async (_e, cfg) => {
+  const password = String(cfg.password || '');
+  if (password.length < 6 || password.length > 128) throw new Error('Пароль должен содержать от 6 до 128 символов.');
   const baseUrl = String(cfg.baseUrl || '').replace(/\/+$/, '');
   const url = new URL(baseUrl);
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('Укажи HTTPS-адрес Nova Friends Server.');
