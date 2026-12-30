@@ -1057,7 +1057,7 @@ $('savePaperPluginFile').onclick=async()=>{
  async function refreshMessages(){
   if(!selectedFriend)return;
   const data=selectedFriend.type==='group'?await api('/v1/groups/'+selectedFriend.id+'/messages'):await api('/v1/messages/'+selectedFriend.id);
-  el('friendsMessages').innerHTML=data.messages.map(m=>'<div class="friends-message '+(m.from===selectedFriend.id?'incoming':'outgoing')+'"><p>'+esc(m.text)+'</p><small>'+esc(m.fromNick||'')+' · '+new Date(m.createdAt).toLocaleString()+'</small></div>').join('');
+  el('friendsMessages').innerHTML=data.messages.map(m=>'<div class="friends-message '+(selectedFriend.type==='group'?(m.isMine?'outgoing':'incoming'):(m.from===selectedFriend.id?'incoming':'outgoing'))+'"><p>'+esc(m.text)+'</p><small>'+esc(m.fromNick||'')+' · '+new Date(m.createdAt).toLocaleString()+'</small></div>').join('');
   el('friendsMessages').scrollTop=el('friendsMessages').scrollHeight;
  }
  async function refreshInbox(){
