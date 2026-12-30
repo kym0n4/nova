@@ -8,6 +8,7 @@
   <button class="nav" data-page="versions">▤ <span>Версии</span></button>
   <button class="nav" data-page="addons">◇ <span>Дополнения</span></button>
   <button class="nav" data-page="servers">▣ <span>Сервер</span></button>
+  <button class="nav" data-page="friends">✉ <span>Друзья</span></button>
   <button class="nav" data-page="folder">📁 <span>Папка Minecraft</span></button>
   <button class="nav" data-page="java">☕ <span>Установка Java</span></button>
   <button class="nav" data-page="settings">⚙ <span>Настройки</span></button>
@@ -301,6 +302,15 @@
  <div class="notice warning">Для подключения друзей через интернет может понадобиться настройка роутера или защищённый туннель. NovaLauncher не открывает порты автоматически. Не публикуй свой внешний IP незнакомым людям.</div>
 </section>
 
+<section class="page" id="page-friends">
+ <div class="page-head"><div><small>NOVA SOCIAL</small><h1>Друзья и чат</h1><p>Личные сообщения между компьютерами, не связанные с игровыми серверами.</p></div></div>
+ <div class="friends-warning"><div class="friends-warning-icon">!</div><div><b>Внимание: может снизиться производительность</b><p>Когда Nova Social работает, фоновая сетевая служба и получение сообщений могут немного использовать процессор, память и интернет-трафик. Влияние зависит от компьютера и активности чата. Службу можно будет отключить.</p></div></div>
+ <div class="friends-layout">
+  <div class="panel friends-sidebar"><div class="panel-head"><h3>Друзья</h3><span class="friends-count">0</span></div><div class="friends-add-row"><input id="novaFriendNick" maxlength="16" placeholder="Ник Minecraft"><button class="primary" id="novaFriendAdd" disabled>＋ ДОБАВИТЬ</button></div><div class="friends-empty"><span>♧</span><b>Пока нет друзей</b><p>Добавляй игроков по нику Minecraft. Для подтверждения личности позже будет использоваться UUID.</p></div></div>
+  <div class="panel friends-chat"><div class="friends-chat-empty"><span>✉</span><h3>Nova Chat</h3><p>Выбери друга, чтобы открыть личную переписку.</p><small>Сетевое соединение ещё не настроено</small></div></div>
+ </div>
+ <div class="notice friends-network-note"><b>Сетевой сервис пока не подключён.</b> Этот экран — основа интерфейса. Для реальной переписки между разными компьютерами понадобится доступный в интернете сервер-посредник или настроенная P2P-сигнализация. Локальный сервер на одном ПК сам по себе не сможет принимать подключения через NAT у всех пользователей.</div>
+</section>
 <section class="page" id="page-folder">
  <div class="page-head"><div><small>ФАЙЛЫ ИГРЫ</small><h1>Папка Minecraft</h1><p>Открывай игровую папку и просматривай основные файлы.</p></div></div>
  <div class="panel">
