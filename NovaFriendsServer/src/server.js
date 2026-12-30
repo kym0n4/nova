@@ -81,7 +81,7 @@ async function route(req, res) {
   if (method === 'POST' && url.pathname === '/v1/register') {
     const input = await body(req); const nick = cleanNick(input.nick); const password = String(input.password || '');
     if (!validNick(nick)) return fail(res, 400, 'Ник должен содержать 3–16 символов: латиница, цифры или _.');
-    if (password.length < 10 || password.length > 128) return fail(res, 400, 'Пароль должен содержать от 10 до 128 символов.');
+    if (password.length < 6 || password.length > 128) return fail(res, 400, 'Пароль должен содержать от 6 до 128 символов.');
     if (db.users.some(u => u.nick.toLowerCase() === nick.toLowerCase())) return fail(res, 409, 'Этот ник уже зарегистрирован в Nova.');
     const salt = crypto.randomBytes(16).toString('hex');
     const user = { id: id(), nick, salt, passwordHash: await passwordHash(password, salt), createdAt: now() };
@@ -90,6 +90,7 @@ async function route(req, res) {
   }
   if (method === 'POST' && url.pathname === '/v1/login') {
     const input = await body(req); const nick = cleanNick(input.nick); const password = String(input.password || '');
+    if (password.length < 6 || password.length > 128) return fail(res, 400, 'Пароль должен содержать от 6 до 128 символов.');
     const user = db.users.find(u => u.nick.toLowerCase() === nick.toLowerCase());
     if (!user || !safeEqual(await passwordHash(password, user.salt), user.passwordHash)) return fail(res, 401, 'Неверный ник или пароль.');
     const token = crypto.randomBytes(32).toString('base64url'); sessions.set(hash(token), { userId: user.id, lastSeen: Date.now() });
