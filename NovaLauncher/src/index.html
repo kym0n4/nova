@@ -303,13 +303,20 @@
 </section>
 
 <section class="page" id="page-friends">
- <div class="page-head"><div><small>NOVA SOCIAL</small><h1>Друзья и чат</h1><p>Личные сообщения между компьютерами, не связанные с игровыми серверами.</p></div></div>
- <div class="friends-warning"><div class="friends-warning-icon">!</div><div><b>Внимание: может снизиться производительность</b><p>Когда Nova Social работает, фоновая сетевая служба и получение сообщений могут немного использовать процессор, память и интернет-трафик. Влияние зависит от компьютера и активности чата. Службу можно будет отключить.</p></div></div>
- <div class="friends-layout">
-  <div class="panel friends-sidebar"><div class="panel-head"><h3>Друзья</h3><span class="friends-count">0</span></div><div class="friends-add-row"><input id="novaFriendNick" maxlength="16" placeholder="Ник Minecraft"><button class="primary" id="novaFriendAdd" disabled>＋ ДОБАВИТЬ</button></div><div class="friends-empty"><span>♧</span><b>Пока нет друзей</b><p>Добавляй игроков по нику Minecraft. Для подтверждения личности позже будет использоваться UUID.</p></div></div>
-  <div class="panel friends-chat"><div class="friends-chat-empty"><span>✉</span><h3>Nova Chat</h3><p>Выбери друга, чтобы открыть личную переписку.</p><small>Сетевое соединение ещё не настроено</small></div></div>
+ <div class="page-head"><div><small>NOVA SOCIAL</small><h1>Друзья и чат</h1><p>Личные сообщения между компьютерами, независимо от игровых серверов.</p></div></div>
+ <div class="friends-warning"><div class="friends-warning-icon">!</div><div><b>Внимание: может снизиться производительность</b><p>Nova Friends периодически получает новые сообщения и может немного использовать процессор, память и интернет-трафик. Влияние зависит от активности и характеристик компьютера.</p></div></div>
+ <div class="panel friends-account" id="friendsAuthPanel">
+  <div class="panel-head"><h3>Аккаунт Nova</h3><span class="hint" id="friendsAuthStatus">Не выполнен вход</span></div>
+  <label>Адрес Nova Friends Server<input id="friendsServerUrl" placeholder="https://friends.example.com" value="http://localhost:47832"></label>
+  <div class="form-grid"><label>Ник Nova<input id="friendsAuthNick" maxlength="16" placeholder="MinecraftNick"></label><label>Пароль<input id="friendsAuthPassword" type="password" minlength="10" placeholder="Минимум 10 символов"></label></div>
+  <div class="actions"><button class="primary" id="friendsRegister">СОЗДАТЬ АККАУНТ</button><button class="outline" id="friendsLogin">ВОЙТИ</button><button class="outline" id="friendsLogout" hidden>ВЫЙТИ</button></div>
+  <div class="hint" id="friendsAuthMessage">Ник регистрируется в Nova отдельно. Пока он не подтверждает владение Microsoft/Minecraft-аккаунтом.</div>
  </div>
- <div class="notice friends-network-note"><b>Сетевой сервис пока не подключён.</b> Этот экран — основа интерфейса. Для реальной переписки между разными компьютерами понадобится доступный в интернете сервер-посредник или настроенная P2P-сигнализация. Локальный сервер на одном ПК сам по себе не сможет принимать подключения через NAT у всех пользователей.</div>
+ <div class="friends-layout">
+  <div class="panel friends-sidebar"><div class="panel-head"><h3>Друзья</h3><span class="friends-count" id="friendsCount">0</span></div><div class="friends-add-row"><input id="novaFriendNick" maxlength="16" placeholder="Ник Nova"><button class="primary" id="novaFriendAdd">＋ ДОБАВИТЬ</button></div><div id="friendsRequests" class="friends-requests"></div><div id="novaFriendsList" class="friends-list"><div class="friends-empty"><span>♧</span><b>Войди в аккаунт</b><p>После входа здесь появятся друзья и входящие заявки.</p></div></div></div>
+  <div class="panel friends-chat"><div class="friends-chat-empty" id="friendsChatEmpty"><span>✉</span><h3>Nova Chat</h3><p>Выбери друга, чтобы открыть личную переписку.</p></div><div id="friendsChatView" hidden><div class="panel-head"><h3 id="friendsChatTitle">Чат</h3><span class="hint">Личные сообщения</span></div><div id="friendsMessages" class="friends-messages"></div><div class="friends-compose"><input id="friendsMessageInput" maxlength="2000" placeholder="Написать сообщение…"><button class="primary" id="friendsSend">ОТПРАВИТЬ</button></div></div></div>
+ </div>
+ <div class="notice friends-network-note"><b>Подключение к интернету:</b> для переписки с другом на другом компьютере Nova Friends Server должен быть размещён на публичном HTTPS-хостинге. Для локальной проверки можно использовать localhost. Этот модуль не запускает Minecraft-сервер и не открывает игровые миры.</div>
 </section>
 <section class="page" id="page-folder">
  <div class="page-head"><div><small>ФАЙЛЫ ИГРЫ</small><h1>Папка Minecraft</h1><p>Открывай игровую папку и просматривай основные файлы.</p></div></div>
