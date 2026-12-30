@@ -1,0 +1,31 @@
+services:
+  nova-friends:
+    build: .
+    restart: unless-stopped
+    environment:
+      PORT: 47832
+      NOVA_DATA_DIR: /app/data
+      CORS_ORIGIN: ${NOVA_CORS_ORIGIN:-}
+    volumes:
+      - nova-friends-data:/app/data
+    expose:
+      - "47832"
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - nova-friends
+    environment:
+      NOVA_DOMAIN: ${NOVA_DOMAIN:?Set NOVA_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  nova-friends-data:
+  caddy-data:
+  caddy-config:
