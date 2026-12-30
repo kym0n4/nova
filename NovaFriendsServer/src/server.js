@@ -11,7 +11,7 @@ const DB_FILE = path.join(DATA_DIR, 'nova-friends.json');
 const MAX_BODY = 16 * 1024;
 const sessions = new Map();
 const attempts = new Map();
-let db = { users: [], requests: [], friendships: [], messages: [] };
+let db = { users: [], requests: [], friendships: [], messages: [], groups: [], groupMessages: [] };
 let writeQueue = Promise.resolve();
 
 const id = () => crypto.randomUUID();
@@ -92,6 +92,7 @@ async function route(req, res) {
     const token = crypto.randomBytes(32).toString('base64url'); sessions.set(hash(token), user.id);
     return json(res, 200, { token, user: publicUser(user) });
   }
+  db.groups ||= []; db.groupMessages ||= []; db.messages ||= []; db.friendships ||= []; db.requests ||= []; db.users ||= [];
   const user = auth(req);
   if (!user) return fail(res, 401, 'Войди в Nova Friends.');
   if (method === 'GET' && url.pathname === '/v1/me') return json(res, 200, { user: publicUser(user) });
@@ -128,6 +129,49 @@ async function route(req, res) {
     const ids = new Set(db.friendships.filter(f => f.key.split(':').includes(user.id)).map(f => f.key.split(':').find(x => x !== user.id)));
     return json(res, 200, { friends: [...ids].map(uid => publicUser(db.users.find(u => u.id === uid))).filter(Boolean) });
   }
+  if (method === 'GET' && url.pathname === '/v1/groups') {
+    const groups = db.groups.filter(g => g.members.includes(user.id)).map(g => ({
+      id:g.id, name:g.name, owner:g.owner, members:g.members.map(uid => publicUser(db.users.find(u => u.id === uid))).filter(Boolean),
+      createdAt:g.createdAt
+    }));
+    return json(res, 200, { groups });
+  }
+  if (method === 'POST' && url.pathname === '/v1/groups') {
+    const input = await body(req), name = String(input.name || '').trim();
+    if (!name || name.length > 40) return fail(res, 400, 'Название группы должно содержать от 1 до 40 символов.');
+    const memberIds = [...new Set((Array.isArray(input.memberIds) ? input.memberIds : []).map(String))];
+    if (!memberIds.length || memberIds.length > 49) return fail(res, 400, 'Добавь от 1 до 49 друзей.');
+    if (memberIds.some(uid => uid === user.id || !areFriends(user.id, uid))) return fail(res, 400, 'В группу можно добавлять только своих друзей.');
+    const group = { id:id(), name, owner:user.id, members:[user.id, ...memberIds], createdAt:now() };
+    db.groups.push(group); await persist();
+    return json(res, 201, { group:{ id:group.id, name:group.name, owner:group.owner, members:group.members.map(uid => publicUser(db.users.find(u=>u.id===uid))).filter(Boolean), createdAt:group.createdAt } });
+  }
+  if (method === 'POST' && url.pathname.startsWith('/v1/groups/') && url.pathname.endsWith('/settings')) {
+    const groupId = url.pathname.split('/')[3], group = db.groups.find(g => g.id === groupId && g.members.includes(user.id));
+    if (!group) return fail(res, 404, 'Группа не найдена.');
+    if (group.owner !== user.id) return fail(res, 403, 'Настраивать группу может только её создатель.');
+    const input = await body(req), name = String(input.name || group.name).trim();
+    if (!name || name.length > 40) return fail(res, 400, 'Название группы должно содержать от 1 до 40 символов.');
+    const memberIds = [...new Set((Array.isArray(input.memberIds) ? input.memberIds : group.members.filter(uid=>uid!==user.id)).map(String))];
+    if (memberIds.length > 49 || memberIds.some(uid => uid === user.id || !areFriends(user.id, uid))) return fail(res, 400, 'В группе могут быть только ваши друзья (до 49 человек).');
+    group.name=name; group.members=[user.id,...memberIds]; await persist();
+    return json(res, 200, { ok:true });
+  }
+  if (url.pathname.startsWith('/v1/groups/') && url.pathname.endsWith('/messages')) {
+    const groupId = url.pathname.split('/')[3], group = db.groups.find(g => g.id === groupId && g.members.includes(user.id));
+    if (!group) return fail(res, 403, 'Нет доступа к этой группе.');
+    if (method === 'GET') {
+      const messages = db.groupMessages.filter(m => m.groupId === groupId).slice(-150);
+      return json(res, 200, { messages });
+    }
+    if (method === 'POST') {
+      const input = await body(req), content = String(input.text || '').trim();
+      if (!content || content.length > 2000) return fail(res, 400, 'Сообщение должно содержать от 1 до 2000 символов.');
+      const message = { id:id(), groupId, from:user.id, text:content, createdAt:now() };
+      db.groupMessages.push(message); if (db.groupMessages.length > 100000) db.groupMessages.splice(0, db.groupMessages.length-100000);
+      await persist(); return json(res, 201, { message });
+    }
+  }
   if (method === 'GET' && url.pathname.startsWith('/v1/messages/')) {
     const friendId = url.pathname.split('/').pop();
     if (!areFriends(user.id, friendId)) return fail(res, 403, 'Можно писать только друзьям.');
@@ -146,9 +190,9 @@ async function route(req, res) {
   }
   if (method === 'GET' && url.pathname === '/v1/inbox') {
     const since = Number(url.searchParams.get('since') || 0);
-    const messages = db.messages.filter(m => m.to === user.id && Date.parse(m.createdAt) > since).slice(-100);
+    const messages = db.messages.filter(m => m.to === user.id && Date.parse(m.createdAt) > since).slice(-100);\n    const groupMessages = db.groupMessages.filter(m => { const g=db.groups.find(x=>x.id===m.groupId); return g?.members.includes(user.id) && Date.parse(m.createdAt)>since; }).slice(-100);
     const requests = db.requests.filter(r => r.to === user.id && r.status === 'pending').map(r => ({ id:r.id, user:publicUser(db.users.find(u=>u.id===r.from)) }));
-    return json(res, 200, { messages, requests });
+    return json(res, 200, { messages, groupMessages, requests });
   }
   return fail(res, 404, 'Маршрут не найден.');
 }
