@@ -337,6 +337,17 @@ async function loadServerPlayerDetails(name,online){
  }catch(e){target.textContent='Не удалось загрузить данные: '+e.message;}
 }
 $('refreshServerPlayers')?.addEventListener('click',renderServerPlayers);
+$('playersConnectHelp')?.addEventListener('click',async()=>{
+ const dialog=$('serverConnectDialog');if(!dialog)return;
+ try{
+  const info=await window.nova.getServerConnectionInfo();
+  const port=createdServer?.port||info.port||25565;
+  $('connectLocalAddress').textContent='127.0.0.1:'+port;
+  $('connectPort').textContent=String(port);
+  $('connectLanAddresses').textContent=info.lan?.length?info.lan.map(x=>x.replace(/:\\d+$/,'')+':'+port).join(' · '):'LAN-адрес не найден. Проверь подключение к Wi-Fi.';
+ }catch(error){$('connectLanAddresses').textContent='Не удалось определить адрес: '+error.message;}
+ dialog.showModal();
+});
 
 function setServerWorkspace(hasServers,showCreate=false){
  const bar=$('serverManageBar'),form=$('serverCreatePanel');
@@ -353,11 +364,12 @@ async function loadManagedServers(preferredFolder){
    return;
   }
   items.forEach(item=>{const option=document.createElement('option');option.value=item.folder;option.textContent=item.name+' · '+item.version+' · '+item.type.toUpperCase();select.appendChild(option);});
+  const playerSelect=$('playerServerSelect');if(playerSelect){playerSelect.innerHTML='';items.forEach(item=>{const option=document.createElement('option');option.value=item.folder;option.textContent=item.name+' · '+item.version;playerSelect.appendChild(option);});}
   const chosen=items.find(x=>x.folder===(preferredFolder||createdServer?.folder))||items[0];
   setServerWorkspace(true,false);
   if(chosen){
-   select.value=chosen.folder;createdServer={...chosen};
-   $('serverFolder').textContent=chosen.folder+' · '+(chosen.address||'');
+   select.value=chosen.folder;if($('playerServerSelect'))$('playerServerSelect').value=chosen.folder;createdServer={...chosen};
+   $('serverFolder').textContent=chosen.folder+' · '+(chosen.address||'');if($('playerServerSelect'))$('playerServerSelect').value=chosen.folder;
    $('eula').checked=!chosen.needsEula;$('startServer').disabled=chosen.needsEula;
    $('serverLog').textContent='Выбран сервер '+chosen.name+'.\nЗапусти его, чтобы увидеть вывод консоли.';
    renderCreatedServer(chosen);selectedServerPlayer='';renderServerPlayers();
@@ -366,6 +378,7 @@ async function loadManagedServers(preferredFolder){
 }
 $('serverManageSelect')?.addEventListener('change',async()=>{
  const folder=$('serverManageSelect').value;if(!folder)return;
+  if($('playerServerSelect'))$('playerServerSelect').value=folder;
  try{
   const items=await window.nova.listLocalServers(),chosen=items.find(x=>x.folder===folder);if(!chosen)return;
   createdServer={...chosen};setServerWorkspace(true,false);
@@ -376,8 +389,29 @@ $('serverManageSelect')?.addEventListener('change',async()=>{
   if(chosen.type==='paper')loadPaperServers(chosen.folder);
  }catch(error){$('serverPlayersMessage').textContent=error.message;}
 });
+$('playerServerSelect')?.addEventListener('change',()=>{
+ const folder=$('playerServerSelect').value;if(!folder)return;
+ $('serverManageSelect').value=folder;
+ $('serverManageSelect').dispatchEvent(new Event('change'));
+});
+$('deleteServerButton')?.addEventListener('click',async()=>{
+ if(!createdServer){msg('serverMessage','Сначала выбери сервер.');return;}
+ const name=createdServer.name||'этот сервер';
+ if(!confirm('Удалить сервер «'+name+'» вместе со всеми мирами, плагинами и файлами? Это действие нельзя отменить.'))return;
+ const button=$('deleteServerButton');button.disabled=true;
+ try{
+  await window.nova.deleteLocalServer(createdServer.folder);
+  createdServer=null;selectedServerPlayer='';
+  $('serverPlayerDetails').textContent='Выбери игрока, чтобы посмотреть его данные и управление.';
+  $('serverPlayersList').textContent='Сначала выбери сервер.';
+  $('serverFolder').textContent='';$('serverLog').textContent='Сервер удалён.';
+  await loadManagedServers();
+  msg('serverMessage','Сервер «'+name+'» удалён вместе со всеми файлами.');
+ }catch(error){msg('serverMessage','Не удалось удалить сервер: '+error.message);}
+ finally{button.disabled=false;}
+});
 $('newServerButton')?.addEventListener('click',()=>{
- createdServer=null;$('serverManageSelect').value='';
+ createdServer=null;$('serverManageSelect').value='';if($('playerServerSelect'))$('playerServerSelect').value='';
  const existingNames=[...$('serverManageSelect').options].map(option=>option.textContent.split(' · ')[0]);
  let suffix=2,uniqueName='NovaWorld'+suffix;while(existingNames.includes(uniqueName))uniqueName='NovaWorld'+(++suffix);
  $('serverName').value=uniqueName;$('serverName').placeholder='Например, NovaWorld3';
