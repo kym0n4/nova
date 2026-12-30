@@ -76,8 +76,25 @@ jobs:
       - name: Generate neon Nova icon
         run: node build/generate-icon.cjs
 
+      - name: Read launcher version
+        id: launcher_version
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          "value=$version" >> $env:GITHUB_OUTPUT
+
       - name: Build NovaLauncher NSIS installer
         run: npm run dist:win
+
+      - name: Publish NovaLauncher release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: launcher-v${{ steps.launcher_version.outputs.value }}
+          name: NovaLauncher v${{ steps.launcher_version.outputs.value }}
+          body: NovaLauncher Windows installer release.
+          files: NovaLauncher/release/*.exe
+          overwrite_files: true
+          make_latest: false
 
       - name: Upload launcher installer
         uses: actions/upload-artifact@v4
