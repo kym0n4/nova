@@ -378,7 +378,9 @@ $('serverManageSelect')?.addEventListener('change',async()=>{
 });
 $('newServerButton')?.addEventListener('click',()=>{
  createdServer=null;$('serverManageSelect').value='';
- $('serverName').value='';$('serverName').placeholder='Например, NovaWorld2';
+ const existingNames=[...$('serverManageSelect').options].map(option=>option.textContent.split(' · ')[0]);
+ let suffix=2,uniqueName='NovaWorld'+suffix;while(existingNames.includes(uniqueName))uniqueName='NovaWorld'+(++suffix);
+ $('serverName').value=uniqueName;$('serverName').placeholder='Например, NovaWorld3';
  $('serverFolder').textContent='';$('serverLog').textContent='Настрой новый сервер и нажми «Создать и скачать».\n';
  $('serverPlayersList').textContent='Сначала создай и запусти сервер.';
  $('serverPlayerDetails').textContent='Выбери игрока, чтобы посмотреть его данные и управление.';
