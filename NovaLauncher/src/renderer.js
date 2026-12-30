@@ -305,7 +305,7 @@ window.nova.onServerState(async state=>{
  $('stopServer').disabled=!state.running&&!state.starting;
  $('startServer').disabled=!createdServer||!$('eula').checked||state.running||state.starting;
  if(state.error)msg('serverMessage','Ошибка: '+state.error);
- if(!state.running){$('serverAddresses').textContent='';if(createdServer)renderServerPlayers();if(state.code!==undefined)msg('serverMessage',state.code===0?'Сервер корректно остановлен.':'Сервер завершился (код '+(state.code??'неизвестен')+'). Проверь консоль.');return;}
+ if(!state.running){$('serverAddresses').textContent='';if(createdServer){renderServerPlayers();refreshServerStats();}if(state.code!==undefined)msg('serverMessage',state.code===0?'Сервер корректно остановлен.':'Сервер завершился (код '+(state.code??'неизвестен')+'). Проверь консоль.');return;}
  try{const info=await window.nova.getServerConnectionInfo();$('serverAddresses').textContent='Адрес сервера: '+(createdServer?.address||info.local)+'\nНа этом ПК: '+info.local+(info.lan.length?'\nВ локальной сети: '+info.lan.join('  ·  '):'\nLAN-адрес не найден. Проверь подключение к сети.');}
  catch(error){$('serverAddresses').textContent='Не удалось определить адреса: '+error.message;}
  if(createdServer)renderServerPlayers();
@@ -379,7 +379,7 @@ async function loadManagedServers(preferredFolder){
    $('serverFolder').textContent=chosen.folder+' · '+(chosen.address||'');if($('playerServerSelect'))$('playerServerSelect').value=chosen.folder;
    $('eula').checked=!chosen.needsEula;$('startServer').disabled=chosen.needsEula;
    $('serverLog').textContent='Выбран сервер '+chosen.name+'.\nЗапусти его, чтобы увидеть вывод консоли.';
-   renderCreatedServer(chosen);selectedServerPlayer='';renderServerPlayers();
+   renderCreatedServer(chosen);selectedServerPlayer='';renderServerPlayers();refreshServerBackups();refreshServerStats();refreshServerSchedule();
   }
  }catch(error){$('serverPlayersMessage').textContent='Не удалось загрузить список серверов: '+error.message;}
 }
@@ -800,6 +800,20 @@ $('refreshVisuals').onclick=loadVisuals;
 })();
 
 
+
+
+/* Nova server suite */
+function activeManagedFolder(){return createdServer?.folder||$('serverManageSelect')?.value||'';}
+const fmtSuiteBytes=n=>{if(!Number.isFinite(n))return'—';const u=['Б','КБ','МБ','ГБ','ТБ'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++;}return n.toFixed(i?1:0)+' '+u[i];};
+async function refreshServerBackups(){const folder=activeManagedFolder(),list=$('serverBackupList');if(!folder||!list)return;list.textContent='Загрузка…';try{const items=await window.nova.listServerBackups(folder);list.innerHTML='';if(!items.length){list.textContent='Копий пока нет.';return;}items.forEach(item=>{const row=document.createElement('div');row.className='file-item';const label=document.createElement('span');label.textContent=item.name+' · '+new Date(item.created).toLocaleString();const btn=document.createElement('button');btn.className='outline';btn.textContent='ВОССТАНОВИТЬ';btn.onclick=async()=>{if(!confirm('Заменить текущие миры копией '+item.name+'? Сервер должен быть остановлен.'))return;btn.disabled=true;try{const x=await window.nova.restoreServerBackup({folder,backup:item.path});msg('serverBackupMessage','Восстановлено. Предыдущие миры: '+x.safety);}catch(e){msg('serverBackupMessage',e.message);btn.disabled=false;}};row.append(label,btn);list.appendChild(row);});}catch(e){list.textContent=e.message;}}
+async function refreshServerStats(){const folder=activeManagedFolder();if(!folder)return;try{const s=await window.nova.getServerStats(folder);$('serverMetricStatus').textContent=s.running?'РАБОТАЕТ':'ОСТАНОВЛЕН';$('serverMetricOnline').textContent=String(s.online);$('serverMetricTps').textContent=s.tps==null?'—':s.tps.toFixed(2);$('serverMetricRam').textContent=fmtSuiteBytes(s.ramBytes);$('serverMetricWorld').textContent=fmtSuiteBytes(s.worldBytes);$('serverMetricUptime').textContent=Math.floor(s.uptimeSeconds/3600)+' ч '+Math.floor((s.uptimeSeconds%3600)/60)+' мин';msg('serverStatsMessage',s.tpsText||'');}catch(e){msg('serverStatsMessage',e.message);}}
+async function refreshServerSchedule(){const folder=activeManagedFolder(),list=$('serverScheduleList');if(!folder||!list)return;try{const items=await window.nova.listServerSchedule(folder);list.innerHTML='';if(!items.length){list.textContent='Задач пока нет.';return;}items.forEach(t=>{const row=document.createElement('div');row.className='file-item';const label=document.createElement('span');label.textContent=t.label+' · '+t.command+' · '+t.intervalMinutes+' мин';const del=document.createElement('button');del.className='outline';del.textContent='УДАЛИТЬ';del.onclick=async()=>{try{await window.nova.deleteServerSchedule({folder,id:t.id});refreshServerSchedule();}catch(e){msg('serverScheduleMessage',e.message);}};row.append(label,del);list.appendChild(row);});}catch(e){msg('serverScheduleMessage',e.message);}}
+$('serverBackupCreate')?.addEventListener('click',async()=>{const b=$('serverBackupCreate');b.disabled=true;try{const x=await window.nova.createServerBackup(activeManagedFolder());msg('serverBackupMessage','Создана копия '+x.name+'.');await refreshServerBackups();}catch(e){msg('serverBackupMessage',e.message);}finally{b.disabled=false;}});
+$('serverBackupRefresh')?.addEventListener('click',refreshServerBackups);$('serverStatsRefresh')?.addEventListener('click',refreshServerStats);$('serverScheduleRefresh')?.addEventListener('click',refreshServerSchedule);
+$('serverScheduleAdd')?.addEventListener('click',async()=>{const b=$('serverScheduleAdd');b.disabled=true;try{await window.nova.addServerSchedule({folder:activeManagedFolder(),label:$('serverScheduleLabel').value,command:$('serverScheduleCommand').value,intervalMinutes:Number($('serverScheduleInterval').value)});msg('serverScheduleMessage','Задача добавлена. Работает пока Nova открыт и сервер запущен.');$('serverScheduleLabel').value='';$('serverScheduleCommand').value='';refreshServerSchedule();}catch(e){msg('serverScheduleMessage',e.message);}finally{b.disabled=false;}});
+async function suiteModeration(action){try{const x=await window.nova.moderateServerPlayer({folder:activeManagedFolder(),name:$('serverModerationName').value,action,reason:$('serverMuteReason').value,duration:'10m'});msg('serverModerationMessage',x.result||'Готово.');}catch(e){msg('serverModerationMessage',e.message);}}
+$('serverWhitelistAdd')?.addEventListener('click',()=>suiteModeration('whitelist-add'));$('serverWhitelistRemove')?.addEventListener('click',()=>suiteModeration('whitelist-remove'));$('serverMute')?.addEventListener('click',()=>suiteModeration('mute'));$('serverUnmute')?.addEventListener('click',()=>suiteModeration('unmute'));
+$('serverMapBlueMap')?.addEventListener('click',()=>window.nova.openLink('https://modrinth.com/plugin/bluemap'));$('serverMapDynmap')?.addEventListener('click',()=>window.nova.openLink('https://modrinth.com/plugin/dynmap'));
 
 function getSavedServers(){try{const data=JSON.parse(localStorage.getItem('nova-saved-servers')||'[]');return Array.isArray(data)?data:[]}catch{return []}}
 function persistSavedServers(entries){localStorage.setItem('nova-saved-servers',JSON.stringify(entries));}
