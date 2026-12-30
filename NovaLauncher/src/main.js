@@ -243,10 +243,9 @@ ipcMain.handle('friends:setServer', async (_e, baseUrl) => {
   return { baseUrl: url.origin };
 });
 ipcMain.handle('friends:auth', async (_e, cfg) => {
-  const saved = await readFriendsSession();
-  const baseUrl = String(cfg.baseUrl || saved.baseUrl || '').replace(/\/+$/, '');
+  const baseUrl = String(cfg.baseUrl || '').replace(/\/+$/, '');
   const url = new URL(baseUrl);
-  if (!['https:'].includes(url.protocol) && !(url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('Укажи HTTPS-адрес Nova Friends Server.');
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('Укажи HTTPS-адрес Nova Friends Server.');
   const response = await fetch(baseUrl + (cfg.register ? '/v1/register' : '/v1/login'), {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ nick: cfg.nick, password: cfg.password })
@@ -324,24 +323,20 @@ ipcMain.handle('server:create',async(_e,cfg={})=>{
    await fsp.rename(temp,jar);
   }catch(error){await fsp.rm(temp,{force:true});throw new Error('Не удалось подготовить сервер: '+error.message);}
  }
- const eulaFile=path.join(folder,'eula.txt');if(!fs.existsSync(eulaFile))await fsp.writeFile(eulaFile,'eula=false\r
-','utf8');
+ const eulaFile=path.join(folder,'eula.txt');if(!fs.existsSync(eulaFile))await fsp.writeFile(eulaFile,'eula=false\r\n','utf8');
  const maxPlayers=Number(cfg.maxPlayers??20);
  if(!Number.isInteger(maxPlayers)||maxPlayers<1||maxPlayers>1000)throw new Error('Лимит игроков должен быть от 1 до 1000.');
  const properties=path.join(folder,'server.properties');
  let propertiesText=await fsp.readFile(properties,'utf8').catch(()=> '');
  const setProperty=(source,key,value)=>{
   const line=new RegExp('^'+key+'=.*$','m');
-  return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\s*$/,'')+'\r
-'+key+'='+value+'\r
-');
+  return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\s*$/,'')+'\r\n'+key+'='+value+'\r\n');
  };
  const rconPassword=crypto.randomBytes(24).toString('hex');
  const rconPort=await new Promise((resolve,reject)=>{const probe=net.createServer();probe.once('error',reject);probe.listen(0,'127.0.0.1',()=>{const value=probe.address().port;probe.close(error=>error?reject(error):resolve(value));});});
  for(const [key,value] of Object.entries({'server-ip':'','server-port':port,'motd':name,'online-mode':'false','max-players':maxPlayers,'enable-rcon':'true','rcon.port':rconPort,'rcon.password':rconPassword}))propertiesText=setProperty(propertiesText,key,value);
  await fsp.writeFile(properties,propertiesText,'utf8');
- await fsp.writeFile(path.join(folder,'server-version.txt'),version+'\r
-','utf8');
+ await fsp.writeFile(path.join(folder,'server-version.txt'),version+'\r\n','utf8');
  const address='127.0.0.1:'+port;
  const description=String(cfg.description||'').trim().slice(0,240),avatar=String(cfg.avatar||'');
  if(avatar&&(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(avatar)||avatar.length>720000))throw new Error('Аватар должен быть PNG/JPG/WEBP/GIF до 512 КБ.');
@@ -392,9 +387,7 @@ ipcMain.handle('server:listLocal',async()=>{
     const rconPort=await new Promise((resolve,reject)=>{const probe=net.createServer();probe.once('error',reject);probe.listen(0,'127.0.0.1',()=>{const value=probe.address().port;probe.close(error=>error?reject(error):resolve(value));});});
     const propertiesPath=path.join(folder,'server.properties');
     let propertiesText=await fsp.readFile(propertiesPath,'utf8').catch(()=> '');
-    const set=(source,key,value)=>{const line=new RegExp('^'+key+'=.*$','m');return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\s*$/,'')+'\r
-'+key+'='+value+'\r
-');};
+    const set=(source,key,value)=>{const line=new RegExp('^'+key+'=.*$','m');return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\s*$/,'')+'\r\n'+key+'='+value+'\r\n');};
     for(const [key,value] of Object.entries({'enable-rcon':'true','rcon.port':rconPort,'rcon.password':rconPassword}))propertiesText=set(propertiesText,key,value);
     await fsp.writeFile(propertiesPath,propertiesText,'utf8');
     meta.rconPort=rconPort;meta.rconPassword=rconPassword;
@@ -471,8 +464,7 @@ ipcMain.handle('server:getConnectionInfo',async()=>{
 ipcMain.handle('server:acceptEula',async(_e,folder)=>{
  if(!isInsideServerRoot(folder))throw new Error('Недопустимая папка сервера.');
  const root=path.resolve(folder);if(!fs.existsSync(path.join(root,'server.jar')))throw new Error('Сначала создай сервер.');
- await fsp.writeFile(path.join(root,'eula.txt'),'eula=true\r
-','utf8');return true;
+ await fsp.writeFile(path.join(root,'eula.txt'),'eula=true\r\n','utf8');return true;
 });
 ipcMain.handle('server:start',async(_e,cfg={})=>{
  if(serverProcess||serverStarting)throw new Error('Сервер уже запущен или запускается.');
@@ -487,10 +479,8 @@ ipcMain.handle('server:start',async(_e,cfg={})=>{
  serverStarting=true;send('server:state',{running:false,starting:true});
  try{
   const {RuntimeManager,getJavaComponent}=require('node-launcher-kit'),manager=new RuntimeManager(path.join(mcDir(),'java'));
-  manager.on('progress',progress=>send('server:log','Подготовка Java: '+JSON.stringify(progress)+'
-'));
-  send('server:log','Подготавливаем Java для Minecraft '+version+'…
-');
+  manager.on('progress',progress=>send('server:log','Подготовка Java: '+JSON.stringify(progress)+'\n'));
+  send('server:log','Подготавливаем Java для Minecraft '+version+'…\n');
   const java=await manager.use(await getJavaComponent(version));if(!java)throw new Error('Не удалось получить путь к Java.');
   const child=spawn(java,['-Xms'+ram+'G','-Xmx'+ram+'G','-jar','server.jar','nogui'],{cwd:folder,windowsHide:true,stdio:['pipe','pipe','pipe']});
   serverProcess=child;serverProcess._novaStartedAt=Date.now();serverLog=[];
@@ -508,8 +498,7 @@ ipcMain.handle('server:start',async(_e,cfg={})=>{
 });
 ipcMain.handle('server:stop',async()=>{
  const child=serverProcess;if(!child)return{running:false};
- if(child.stdin?.writable){try{child.stdin.write('stop
-');}catch{child.kill();}}else child.kill();
+ if(child.stdin?.writable){try{child.stdin.write('stop\n');}catch{child.kill();}}else child.kill();
  const timer=setTimeout(()=>{if(serverProcess===child&&child.exitCode===null&&child.signalCode===null)child.kill();},10000);
  child.once('close',()=>clearTimeout(timer));return{stopping:true};
 });
@@ -612,13 +601,10 @@ ipcMain.handle('server:broadcastTitle',async(_e,cfg={})=>{
 ipcMain.handle('server:command',async(_e,command)=>{
  const child=serverProcess;
  if(!child||child.exitCode!==null||!child.stdin?.writable)throw new Error('Сервер ещё не готов принимать команды или уже остановлен.');
- const safe=String(command??'').replace(/[\r
-]/g,'').trim().replace(/^\/+/, '').slice(0,200);
+ const safe=String(command??'').replace(/[\r\n]/g,'').trim().replace(/^\/+/, '').slice(0,200);
  if(!safe)throw new Error('Введите команду.');
- await new Promise((resolve,reject)=>child.stdin.write(safe+'
-',error=>error?reject(error):resolve()));
- send('server:log','> '+safe+'
-');
+ await new Promise((resolve,reject)=>child.stdin.write(safe+'\n',error=>error?reject(error):resolve()));
+ send('server:log','> '+safe+'\n');
  return{sent:true,command:safe};
 });
 
@@ -630,15 +616,10 @@ ipcMain.handle('server:backups:list',async(_e,folder)=>{const {root}=safeSuiteSe
 ipcMain.handle('server:backups:create',async(_e,folder)=>{const {root}=safeSuiteServer(folder);if(serverProcess&&serverProcess.exitCode===null)throw new Error('Для целостной копии сначала останови сервер.');const names=['world','world_nether','world_the_end'].filter(n=>fs.existsSync(path.join(root,n)));if(!names.length)throw new Error('Папки мира ещё нет. Сначала запусти сервер хотя бы один раз.');const base=path.join(root,'backups');await fsp.mkdir(base,{recursive:true});const name='backup-'+new Date().toISOString().replace(/[:.]/g,'-'),dest=path.join(base,name);await fsp.mkdir(dest);try{for(const n of names)await fsp.cp(path.join(root,n),path.join(dest,n),{recursive:true,dereference:false,errorOnExist:true});}catch(e){await fsp.rm(dest,{recursive:true,force:true});throw new Error('Ошибка копирования: '+e.message);}return{name,path:dest,worlds:names};});
 ipcMain.handle('server:backups:restore',async(_e,cfg={})=>{const {root}=safeSuiteServer(cfg.folder);if(serverProcess||serverStarting)throw new Error('Останови сервер перед восстановлением.');const base=path.join(root,'backups'),backup=path.resolve(String(cfg.backup||''));if(path.dirname(backup)!==base||!fs.existsSync(backup))throw new Error('Резервная копия не найдена.');const names=['world','world_nether','world_the_end'].filter(n=>fs.existsSync(path.join(backup,n)));if(!names.length)throw new Error('В копии нет папок мира.');const safety=path.join(base,'before-restore-'+Date.now());await fsp.mkdir(safety);for(const n of names){const cur=path.join(root,n);if(fs.existsSync(cur))await fsp.rename(cur,path.join(safety,n));}try{for(const n of names)await fsp.cp(path.join(backup,n),path.join(root,n),{recursive:true,dereference:false,errorOnExist:true});}catch(e){throw new Error('Восстановление прервано. Старые миры сохранены в '+safety+'. '+e.message);}return{restored:true,safety};});
 ipcMain.handle('server:stats',async(_e,folder)=>{const {root,meta}=safeSuiteServer(folder);let online=0,tps=null,tpsText='TPS зависит от движка; команда обычно доступна на Paper.';if(serverProcess&&serverProcess.exitCode===null){try{const x=await rconCommand(meta,'list'),m=x.match(/There are\s+(\d+)\s+of a max/i);if(m)online=Number(m[1]);}catch{}if(meta.type==='paper'){try{const x=await rconCommand(meta,'tps'),m=x.match(/(?:1m|1 minute)[^0-9]*([0-9]+(?:\.[0-9]+)?)/i)||x.match(/([0-9]+(?:\.[0-9]+)?)\s*TPS/i);if(m)tps=Number(m[1]);tpsText=x.slice(0,250);}catch{tpsText='Paper не вернул TPS через RCON.';}}}let ramBytes=null;if(serverProcess?.pid){try{if(process.platform==='win32'){const x=spawnSync('powershell.exe',['-NoProfile','-Command','(Get-Process -Id '+Number(serverProcess.pid)+' -ErrorAction Stop).WorkingSet64'],{encoding:'utf8',windowsHide:true,timeout:3000});const n=Number(String(x.stdout||'').trim());if(n>0)ramBytes=n;}else{const x=await fsp.readFile('/proc/'+Number(serverProcess.pid)+'/status','utf8'),m=x.match(/^VmRSS:\s+(\d+)\s+kB$/m);if(m)ramBytes=Number(m[1])*1024;}}catch{}}async function size(dir){let total=0;for(const e of await fsp.readdir(dir,{withFileTypes:true}).catch(()=>[])){const f=path.join(dir,e.name);if(e.isSymbolicLink())continue;if(e.isDirectory())total+=await size(f);else if(e.isFile()){try{total+=(await fsp.stat(f)).size;}catch{}}}return total;}let worldBytes=0;for(const n of ['world','world_nether','world_the_end'])worldBytes+=await size(path.join(root,n));return{running:!!serverProcess&&serverProcess.exitCode===null,online,tps,tpsText,ramBytes,worldBytes,uptimeSeconds:serverProcess?Math.floor((Date.now()-(serverProcess._novaStartedAt||Date.now()))/1000):0};});
-ipcMain.handle('server:moderation',async(_e,cfg={})=>{const {meta}=safeSuiteServer(cfg.folder),name=safePlayerName(cfg.name),action=String(cfg.action||'');if(!serverProcess||serverProcess.exitCode!==null)throw new Error('Запусти сервер для управления.');if(action==='whitelist-add'||action==='whitelist-remove')return{result:await rconCommand(meta,(action==='whitelist-add'?'whitelist add ':'whitelist remove ')+name)};if(action==='mute'||action==='unmute'){if(meta.type!=='paper')throw new Error('Мут требует Paper и плагин модерации, например EssentialsX.');const duration=String(cfg.duration||'10m').replace(/[^0-9smhd]/g,'').slice(0,12)||'10m',reason=String(cfg.reason||'Нарушение правил').replace(/[\r
-]/g,' ').slice(0,100);return{result:await rconCommand(meta,action==='mute'?'mute '+name+' '+duration+' '+reason:'unmute '+name)};}throw new Error('Неизвестное действие.');});
-function activateScheduledTasks(tasks){for(const t of schedulerTimers.values())clearInterval(t);schedulerTimers.clear();for(const task of tasks){if(!task.enabled||!Number.isInteger(task.intervalMinutes)||task.intervalMinutes<1)continue;const timer=setInterval(()=>{if(serverProcess&&serverProcess.exitCode===null&&serverProcess.stdin?.writable){const command=String(task.command).replace(/[\r
-]/g,'').slice(0,200);serverProcess.stdin.write(command+'
-');send('server:log','[Планировщик] '+command+'
-');}},task.intervalMinutes*60000);schedulerTimers.set(task.id,timer);}}
+ipcMain.handle('server:moderation',async(_e,cfg={})=>{const {meta}=safeSuiteServer(cfg.folder),name=safePlayerName(cfg.name),action=String(cfg.action||'');if(!serverProcess||serverProcess.exitCode!==null)throw new Error('Запусти сервер для управления.');if(action==='whitelist-add'||action==='whitelist-remove')return{result:await rconCommand(meta,(action==='whitelist-add'?'whitelist add ':'whitelist remove ')+name)};if(action==='mute'||action==='unmute'){if(meta.type!=='paper')throw new Error('Мут требует Paper и плагин модерации, например EssentialsX.');const duration=String(cfg.duration||'10m').replace(/[^0-9smhd]/g,'').slice(0,12)||'10m',reason=String(cfg.reason||'Нарушение правил').replace(/[\r\n]/g,' ').slice(0,100);return{result:await rconCommand(meta,action==='mute'?'mute '+name+' '+duration+' '+reason:'unmute '+name)};}throw new Error('Неизвестное действие.');});
+function activateScheduledTasks(tasks){for(const t of schedulerTimers.values())clearInterval(t);schedulerTimers.clear();for(const task of tasks){if(!task.enabled||!Number.isInteger(task.intervalMinutes)||task.intervalMinutes<1)continue;const timer=setInterval(()=>{if(serverProcess&&serverProcess.exitCode===null&&serverProcess.stdin?.writable){const command=String(task.command).replace(/[\r\n]/g,'').slice(0,200);serverProcess.stdin.write(command+'\n');send('server:log','[Планировщик] '+command+'\n');}},task.intervalMinutes*60000);schedulerTimers.set(task.id,timer);}}
 ipcMain.handle('server:schedule:list',async(_e,folder)=>{const {root}=safeSuiteServer(folder);return JSON.parse(await fsp.readFile(path.join(root,'nova-schedule.json'),'utf8').catch(()=> '[]'));});
-ipcMain.handle('server:schedule:add',async(_e,cfg={})=>{const {root}=safeSuiteServer(cfg.folder),label=String(cfg.label||'').trim().slice(0,50),command=String(cfg.command||'').replace(/[\r
-]/g,'').trim().replace(/^\/+/, '').slice(0,200),intervalMinutes=Number(cfg.intervalMinutes);if(!label||!command)throw new Error('Укажи название и команду.');if(!Number.isInteger(intervalMinutes)||intervalMinutes<1||intervalMinutes>10080)throw new Error('Интервал: от 1 до 10080 минут.');const file=path.join(root,'nova-schedule.json'),tasks=JSON.parse(await fsp.readFile(file,'utf8').catch(()=> '[]')),task={id:crypto.randomUUID(),label,command,intervalMinutes,enabled:true};tasks.push(task);await fsp.writeFile(file,JSON.stringify(tasks,null,2));activateScheduledTasks(tasks);return task;});
+ipcMain.handle('server:schedule:add',async(_e,cfg={})=>{const {root}=safeSuiteServer(cfg.folder),label=String(cfg.label||'').trim().slice(0,50),command=String(cfg.command||'').replace(/[\r\n]/g,'').trim().replace(/^\/+/, '').slice(0,200),intervalMinutes=Number(cfg.intervalMinutes);if(!label||!command)throw new Error('Укажи название и команду.');if(!Number.isInteger(intervalMinutes)||intervalMinutes<1||intervalMinutes>10080)throw new Error('Интервал: от 1 до 10080 минут.');const file=path.join(root,'nova-schedule.json'),tasks=JSON.parse(await fsp.readFile(file,'utf8').catch(()=> '[]')),task={id:crypto.randomUUID(),label,command,intervalMinutes,enabled:true};tasks.push(task);await fsp.writeFile(file,JSON.stringify(tasks,null,2));activateScheduledTasks(tasks);return task;});
 ipcMain.handle('server:schedule:delete',async(_e,cfg={})=>{const {root}=safeSuiteServer(cfg.folder),file=path.join(root,'nova-schedule.json'),tasks=JSON.parse(await fsp.readFile(file,'utf8').catch(()=> '[]')),next=tasks.filter(t=>t.id!==cfg.id);await fsp.writeFile(file,JSON.stringify(next,null,2));activateScheduledTasks(next);return{deleted:next.length!==tasks.length};});
 
 // --- NovaLauncher Minecraft Java runtime (offline profile) ---
