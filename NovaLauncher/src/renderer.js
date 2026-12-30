@@ -1048,7 +1048,8 @@ $('savePaperPluginFile').onclick=async()=>{
   el('novaFriendsList').querySelectorAll('[data-friend-id]').forEach(b=>b.onclick=()=>openChat(b.dataset.friendId,b.dataset.friendNick));
   const req=await api('/v1/friends/requests');
   el('friendsRequests').innerHTML=req.incoming.length?'<b class="friends-request-heading">Входящие заявки</b>'+req.incoming.map(x=>'<div class="friends-request"><span>'+esc(x.user.nick)+'</span><button data-accept="'+esc(x.id)+'">✓</button><button data-decline="'+esc(x.id)+'">×</button></div>').join(''):'';
-  el('friendsRequests').querySelectorAll('[data-accept],[data-decline]').forEach(b=>b.onclick=async()=>{await api('/v1/friends/requests/'+(b.dataset.accept||b.dataset.decline),'POST',{accept:!!b.dataset.accept});await refreshFriends();});\n  await refreshGroups();
+  el('friendsRequests').querySelectorAll('[data-accept],[data-decline]').forEach(b=>b.onclick=async()=>{await api('/v1/friends/requests/'+(b.dataset.accept||b.dataset.decline),'POST',{accept:!!b.dataset.accept});await refreshFriends();});
+  await refreshGroups();
  }
  async function openChat(id,nick){
   selectedFriend={id,nick,type:'friend'};el('friendsChatEmpty').hidden=true;el('friendsChatView').hidden=false;el('friendsChatTitle').textContent=nick;el('friendsChatSubtitle').textContent='Личные сообщения';
