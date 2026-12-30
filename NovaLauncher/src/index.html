@@ -6,8 +6,7 @@
  <nav>
   <button class="nav active" data-page="home">◈ <span>Главная</span></button>
   <button class="nav" data-page="versions">▤ <span>Версии</span></button>
-  <button class="nav" data-page="mods">◇ <span>Моды</span></button>
-  <button class="nav" data-page="packs">▧ <span>Ресурспаки</span></button>
+  <button class="nav" data-page="addons">◇ <span>Дополнения</span></button>
   <button class="nav" data-page="servers">▣ <span>Сервер</span></button>
   <button class="nav" data-page="folder">📁 <span>Папка Minecraft</span></button>
   <button class="nav" data-page="java">☕ <span>Установка Java</span></button>
@@ -32,12 +31,33 @@
  <div class="panel"><h3>Загрузчики модов</h3><div class="loader-links"><button data-url="https://files.minecraftforge.net/">Forge ↗</button><button data-url="https://optifine.net/downloads">OptiFine ↗</button><button data-url="https://fabricmc.net/use/installer/">Fabric ↗</button></div><p class="muted">Комбинация Forge + OptiFine зависит от точной совместимости версий.</p></div>
 </section>
 
-<section class="page" id="page-mods">
- <div class="page-head"><div><small>КОНТЕНТ</small><h1>Моды</h1><p>Добавляй .jar-файлы в папку Minecraft mods.</p></div></div>
- <div class="panel"><div class="panel-head"><h3>Установленные моды</h3><button class="primary" id="addMods">＋ ДОБАВИТЬ МОДЫ</button></div><div class="catalog-search"><input id="modsQuery" placeholder="Найти мод на Modrinth…"><select id="modsGameVersion"></select><select id="modsLoader"><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option></select><button class="outline" id="searchMods">НАЙТИ</button></div><div id="modsCatalog" class="catalog-list"></div><div id="modsList" class="file-list"></div><div class="hint" id="modsPath"></div></div>
- <div class="panel"><h3>Где искать моды</h3><div class="loader-links"><button data-url="https://modrinth.com/mods">Modrinth ↗</button><button data-url="https://www.curseforge.com/minecraft/search?class=mods">CurseForge ↗</button></div><p class="muted">Проверяй совместимость мода с версией игры и загрузчиком.</p></div>
+<section class="page" id="page-addons">
+ <div class="page-head"><div><small>КОНТЕНТ И КАСТОМИЗАЦИЯ</small><h1>Дополнения</h1><p>Устанавливай моды, ресурспаки и шейдеры для своей версии Minecraft.</p></div></div>
+ <div class="addons-tabs" role="tablist" aria-label="Тип дополнений">
+  <button class="addons-tab active" type="button" data-addon-tab="mods">◇ Моды</button>
+  <button class="addons-tab" type="button" data-addon-tab="resourcepacks">▧ Ресурспаки</button>
+  <button class="addons-tab" type="button" data-addon-tab="shaderpacks">✧ Шейдеры</button>
+ </div>
+ <section class="addons-panel active" data-addon-panel="mods">
+  <div class="panel"><div class="panel-head"><h3>Установленные моды</h3><button class="primary" id="addMods">＋ ДОБАВИТЬ МОДЫ</button></div>
+   <div class="catalog-search"><input id="modsQuery" placeholder="Найти мод на Modrinth…"><select id="modsGameVersion"></select><select id="modsLoader"><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option></select><button class="outline" id="searchMods">НАЙТИ</button></div>
+   <div id="modsCatalog" class="catalog-list"></div><div id="modsList" class="file-list"></div><div class="hint" id="modsPath"></div>
+  </div>
+  <div class="panel"><h3>Где искать моды</h3><div class="loader-links"><button data-url="https://modrinth.com/mods">Modrinth ↗</button><button data-url="https://www.curseforge.com/minecraft/search?class=mods">CurseForge ↗</button></div><p class="muted">Проверяй совместимость мода с версией игры и загрузчиком.</p></div>
+ </section>
+ <section class="addons-panel" data-addon-panel="resourcepacks" hidden>
+  <div class="panel"><div class="panel-head"><h3>Установленные ресурспаки</h3><button class="primary" id="addPacks">＋ ДОБАВИТЬ ZIP</button></div>
+   <div class="catalog-search"><input id="packsQuery" placeholder="Найти ресурспак на Modrinth…"><select id="packsGameVersion"></select><button class="outline" id="searchPacks">НАЙТИ</button></div>
+   <div id="packsCatalog" class="catalog-list"></div><div id="packsList" class="file-list"></div><div class="hint" id="packsPath"></div>
+  </div><div class="notice">После установки включи ресурспак в Minecraft: Настройки → Наборы ресурсов.</div>
+ </section>
+ <section class="addons-panel" data-addon-panel="shaderpacks" hidden>
+  <div class="panel"><div class="panel-head"><h3>Установленные шейдеры</h3><button class="primary" id="addShaders">＋ ДОБАВИТЬ ШЕЙДЕРЫ</button></div>
+   <div class="catalog-search"><input id="shadersQuery" placeholder="Найти шейдеры на Modrinth…"><select id="shadersGameVersion"></select><button class="outline" id="searchShaders">НАЙТИ</button></div>
+   <div id="shadersCatalog" class="catalog-list"></div><div id="shadersList" class="file-list"></div><div class="hint" id="shadersPath"></div>
+  </div><div class="notice">Шейдерпаки сохраняются в shaderpacks. Для их включения нужен совместимый Iris или OptiFine; после установки выбери пак в настройках шейдеров Minecraft.</div>
+ </section>
 </section>
-
 
 <section class="page" id="page-visuals">
  <div class="page-head"><div><small>NOVA VISUALS · MINECRAFT 1.21.11</small><h1>Nova Visuals</h1><p>Визуальные модули, PvP-инструменты, HUD Studio и игровые утилиты в едином интерфейсе Nova.</p></div><div class="visuals-master-control"><button class="primary" id="toggleVisuals" type="button">ЗАГРУЗКА…</button><small id="visualsMasterState" class="hint">Состояние визуалов</small></div></div>
@@ -175,12 +195,6 @@
   </div>
   <div class="hint" id="visualsProfileMessage">Настройки профиля Nova Visuals.</div>
  </div>
-</section>
-
-<section class="page" id="page-packs">
- <div class="page-head"><div><small>ВНЕШНИЙ ВИД</small><h1>Ресурспаки</h1><p>Устанавливай ZIP-ресурспаки в один клик.</p></div></div>
- <div class="panel"><div class="panel-head"><h3>Установленные ресурспаки</h3><button class="primary" id="addPacks">＋ ДОБАВИТЬ ZIP</button></div><div class="catalog-search"><input id="packsQuery" placeholder="Найти ресурспак на Modrinth…"><select id="packsGameVersion"></select><button class="outline" id="searchPacks">НАЙТИ</button></div><div id="packsCatalog" class="catalog-list"></div><div id="packsList" class="file-list"></div><div class="hint" id="packsPath"></div></div>
- <div class="notice">После копирования ресурспака включи его в Minecraft: Настройки → Наборы ресурсов.</div>
 </section>
 
 <section class="page" id="page-servers">
