@@ -1037,27 +1037,27 @@ $('savePaperPluginFile').onclick=async()=>{
 (function initNovaFriends(){
  const el=id=>document.getElementById(id);
  if(!el('friendsAuthPanel')||!window.nova?.friendsAuth)return;
- let selectedFriend=null, pollHandle=null, lastInbox=0;
+ let selectedFriend=null, pollHandle=null, lastInbox=0, cachedFriends=[];
  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const note=(text,bad=false)=>{el('friendsAuthMessage').textContent=text;el('friendsAuthMessage').style.color=bad?'#ff9b86':''};
  const api=(path,method='GET',body)=>window.nova.friendsApi({path,method,body});
  async function refreshFriends(){
   const data=await api('/v1/friends');
-  el('friendsCount').textContent=data.friends.length;
+  cachedFriends=data.friends; el('friendsCount').textContent=data.friends.length;
   el('novaFriendsList').innerHTML=data.friends.length?data.friends.map(f=>'<button class="friends-person" data-friend-id="'+esc(f.id)+'" data-friend-nick="'+esc(f.nick)+'"><span class="friends-person-dot"></span><b>'+esc(f.nick)+'</b><small>Nova</small></button>').join(''):'<div class="friends-empty"><span>♧</span><b>Пока нет друзей</b><p>Добавь друга по его нику Nova.</p></div>';
   el('novaFriendsList').querySelectorAll('[data-friend-id]').forEach(b=>b.onclick=()=>openChat(b.dataset.friendId,b.dataset.friendNick));
   const req=await api('/v1/friends/requests');
   el('friendsRequests').innerHTML=req.incoming.length?'<b class="friends-request-heading">Входящие заявки</b>'+req.incoming.map(x=>'<div class="friends-request"><span>'+esc(x.user.nick)+'</span><button data-accept="'+esc(x.id)+'">✓</button><button data-decline="'+esc(x.id)+'">×</button></div>').join(''):'';
-  el('friendsRequests').querySelectorAll('[data-accept],[data-decline]').forEach(b=>b.onclick=async()=>{await api('/v1/friends/requests/'+(b.dataset.accept||b.dataset.decline),'POST',{accept:!!b.dataset.accept});await refreshFriends();});
+  el('friendsRequests').querySelectorAll('[data-accept],[data-decline]').forEach(b=>b.onclick=async()=>{await api('/v1/friends/requests/'+(b.dataset.accept||b.dataset.decline),'POST',{accept:!!b.dataset.accept});await refreshFriends();});\n  await refreshGroups();
  }
  async function openChat(id,nick){
-  selectedFriend={id,nick};el('friendsChatEmpty').hidden=true;el('friendsChatView').hidden=false;el('friendsChatTitle').textContent=nick;
+  selectedFriend={id,nick,type:'friend'};el('friendsChatEmpty').hidden=true;el('friendsChatView').hidden=false;el('friendsChatTitle').textContent=nick;el('friendsChatSubtitle').textContent='Личные сообщения';
   await refreshMessages();
  }
  async function refreshMessages(){
   if(!selectedFriend)return;
-  const data=await api('/v1/messages/'+selectedFriend.id);
-  el('friendsMessages').innerHTML=data.messages.map(m=>'<div class="friends-message '+(m.from===selectedFriend.id?'incoming':'outgoing')+'"><p>'+esc(m.text)+'</p><small>'+new Date(m.createdAt).toLocaleString()+'</small></div>').join('');
+  const data=selectedFriend.type==='group'?await api('/v1/groups/'+selectedFriend.id+'/messages'):await api('/v1/messages/'+selectedFriend.id);
+  el('friendsMessages').innerHTML=data.messages.map(m=>'<div class="friends-message '+(m.from===selectedFriend.id?'incoming':'outgoing')+'"><p>'+esc(m.text)+'</p><small>'+esc(m.fromNick||'')+' · '+new Date(m.createdAt).toLocaleString()+'</small></div>').join('');
   el('friendsMessages').scrollTop=el('friendsMessages').scrollHeight;
  }
  async function refreshInbox(){
@@ -1065,6 +1065,15 @@ $('savePaperPluginFile').onclick=async()=>{
   for(const m of data.messages){lastInbox=Math.max(lastInbox,Date.parse(m.createdAt)||0);if(selectedFriend&&(m.from===selectedFriend.id||m.to===selectedFriend.id))await refreshMessages();}
   if(data.requests.length)await refreshFriends();
  }
+ async function refreshGroups(){
+  const data=await api('/v1/groups'),list=el('novaGroupsList');if(!list)return;
+  list.innerHTML=data.groups.length?data.groups.map(g=>'<button class="friends-person" data-group-id="'+esc(g.id)+'" data-group-name="'+esc(g.name)+'"><span class="friends-person-dot"></span><b>'+esc(g.name)+'</b><small>'+g.members.length+' участников</small></button>').join(''):'<div class="friends-empty">Групп пока нет.</div>';
+  list.querySelectorAll('[data-group-id]').forEach(b=>b.onclick=()=>openGroup(b.dataset.groupId,b.dataset.groupName));
+ }
+ async function openGroup(id,name){selectedFriend={id,nick:name,type:'group'};el('friendsChatEmpty').hidden=true;el('friendsChatView').hidden=false;el('friendsChatTitle').textContent=name;el('friendsChatSubtitle').textContent='Групповой чат';await refreshMessages();}
+ el('friendsCreateGroup')?.addEventListener('click',()=>{el('friendsGroupForm').hidden=false;el('friendsGroupName').value='';el('friendsGroupMembers').innerHTML=cachedFriends.map(f=>'<label class="friends-group-member"><input type="checkbox" value="'+esc(f.id)+'"> '+esc(f.nick)+'</label>').join('')||'<p class="hint">Сначала добавь друзей.</p>';});
+ el('friendsGroupCancel')?.addEventListener('click',()=>{el('friendsGroupForm').hidden=true;});
+ el('friendsGroupSave')?.addEventListener('click',async()=>{try{const name=el('friendsGroupName').value.trim(),memberIds=[...el('friendsGroupMembers').querySelectorAll('input:checked')].map(x=>x.value);const result=await api('/v1/groups','POST',{name,memberIds});el('friendsGroupForm').hidden=true;await refreshGroups();await openGroup(result.group.id,result.group.name);note('Группа создана.');}catch(e){note(e.message,true);}});
  async function auth(register){
   const nick=el('friendsAuthNick').value.trim(),password=el('friendsAuthPassword').value,baseUrl=el('friendsServerUrl').value.trim();
   try{
@@ -1081,7 +1090,7 @@ $('savePaperPluginFile').onclick=async()=>{
  function startPolling(){if(pollHandle)clearInterval(pollHandle);pollHandle=setInterval(()=>refreshInbox().catch(()=>{}),5000);}
  el('friendsRegister').onclick=()=>auth(true);el('friendsLogin').onclick=()=>auth(false);
  el('novaFriendAdd').onclick=async()=>{try{const nick=el('novaFriendNick').value.trim();await api('/v1/friends/request','POST',{nick});el('novaFriendNick').value='';note('Заявка отправлена.');await refreshFriends();}catch(e){note(e.message,true);}};
- el('friendsSend').onclick=async()=>{try{if(!selectedFriend)return;const input=el('friendsMessageInput'),text=input.value.trim();if(!text)return;await api('/v1/messages/'+selectedFriend.id,'POST',{text});input.value='';await refreshMessages();}catch(e){note(e.message,true);}};
+ el('friendsSend').onclick=async()=>{try{if(!selectedFriend)return;const input=el('friendsMessageInput'),text=input.value.trim();if(!text)return;await api(selectedFriend.type==='group'?'/v1/groups/'+selectedFriend.id+'/messages':'/v1/messages/'+selectedFriend.id,'POST',{text});input.value='';await refreshMessages();}catch(e){note(e.message,true);}};
  el('friendsMessageInput').addEventListener('keydown',e=>{if(e.key==='Enter')el('friendsSend').click();});
  el('friendsLogout').onclick=async()=>{if(pollHandle)clearInterval(pollHandle);await window.nova.friendsLogout();selectedFriend=null;el('friendsAuthStatus').textContent='Не выполнен вход';el('friendsAuthNick').disabled=false;el('friendsAuthPassword').disabled=false;el('friendsServerUrl').disabled=false;el('friendsRegister').hidden=false;el('friendsLogin').hidden=false;el('friendsLogout').hidden=true;el('friendsChatView').hidden=true;el('friendsChatEmpty').hidden=false;note('Вы вышли из Nova Friends.');el('novaFriendsList').innerHTML='<div class="friends-empty">Войди в аккаунт, чтобы увидеть друзей.</div>';};
  window.nova.friendsSession().then(s=>{if(s.baseUrl)el('friendsServerUrl').value=s.baseUrl;if(s.connected){el('friendsAuthStatus').textContent='Сессия сохранена — войди повторно для обновления';}}).catch(()=>{});
