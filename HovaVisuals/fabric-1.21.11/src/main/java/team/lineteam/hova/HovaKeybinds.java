@@ -20,7 +20,7 @@ public final class HovaKeybinds {
     private HovaKeybinds() {}
     public static void load() {
         KEYS.clear();
-        KEYS.put("menu",344); KEYS.put("toggle",299); KEYS.put("markers",295); KEYS.put("editor",297); KEYS.put("time",298);
+        KEYS.put("menu",344); KEYS.put("toggle",299); KEYS.put("markers",295); KEYS.put("editor",297); KEYS.put("time",298); KEYS.put("social",75);
         if (Files.exists(FILE)) try (var reader=Files.newBufferedReader(FILE)) {
             JsonObject json=JsonParser.parseReader(reader).getAsJsonObject();
             for(String id:KEYS.keySet()) if(json.has(id)) KEYS.put(id,json.get(id).getAsInt());
@@ -39,6 +39,7 @@ public final class HovaKeybinds {
             if(pressed && !was && client.player!=null) {
                 switch(id) {
                     case "menu" -> OverlayBridge.toggle(client);
+                    case "social" -> client.setScreen(new HovaSocialScreen());
                     case "toggle" -> { HovaConfig.visualsEnabled=!HovaConfig.visualsEnabled; HovaConfig.save(); }
                     case "markers" -> client.setScreen(new WaypointScreen());
                     case "editor" -> client.setScreen(new HovaHudEditorScreen());
