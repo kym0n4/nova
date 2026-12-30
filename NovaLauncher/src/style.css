@@ -505,3 +505,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 
 .server-manage-actions #joinServerButton{white-space:nowrap}
 #serverCreatePanel label small.muted{display:block;margin-top:5px;line-height:1.5}
+
+.server-connect-dialog{width:min(620px,calc(100vw - 32px));max-height:85vh;overflow:auto;background:var(--panel,#101713);color:var(--text,#f3f5f3);border:1px solid var(--border,#29362d);border-radius:16px;padding:22px;box-shadow:0 24px 80px #000b}
+.server-connect-dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}
+.connect-address-card{display:flex;flex-direction:column;gap:8px;padding:14px;margin:12px 0;background:#ffffff08;border:1px solid #ffffff16;border-radius:12px}
+.connect-address-card>small{color:var(--muted,#9aa79d);font-size:11px;letter-spacing:.08em}
+.connect-address-card>strong{font-size:22px;word-break:break-all}
+.connect-address-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.connect-address-row strong{word-break:break-all}
