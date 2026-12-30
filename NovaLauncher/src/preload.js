@@ -1,6 +1,11 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('nova', {
-  paths: () => ipcRenderer.invoke('app:paths'),
+  paths: () => ipcRenderer.invoke('app:paths'),\n
+  friendsAuth: cfg => ipcRenderer.invoke('friends:auth', cfg),
+  friendsApi: cfg => ipcRenderer.invoke('friends:api', cfg),
+  friendsSession: () => ipcRenderer.invoke('friends:session'),
+  friendsSetServer: url => ipcRenderer.invoke('friends:setServer', url),
+  friendsLogout: () => ipcRenderer.invoke('friends:logout'),
   getVisualsConfig: () => ipcRenderer.invoke('visuals:getConfig'),
   saveVisualsConfig: cfg => ipcRenderer.invoke('visuals:saveConfig', cfg),
   installVisuals: cfg => ipcRenderer.invoke('visuals:install', cfg),
