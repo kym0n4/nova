@@ -1,11 +1,9 @@
-name: Hova Visuals 1.21.11 Mod Build
+name: Hova Visuals Fabric Mod Build
 
 on:
   push:
-    branches:
-      - main
-    tags:
-      - 'hova-visuals-v*'
+    branches: [main]
+    tags: ['hova-visuals-v*']
   workflow_dispatch:
 
 permissions:
@@ -13,55 +11,81 @@ permissions:
 
 jobs:
   build-mod:
+    name: Build Minecraft ${{ matrix.minecraft }}
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: '1.20.1'
+            java: '17'
+            gradle: '8.8'
+            project: 'HovaVisuals/fabric-1.20.1'
+            artifact: 'hova-visuals-1.20.1.jar'
+          - minecraft: '1.21.11'
+            java: '21'
+            gradle: '9.2.0'
+            project: 'HovaVisuals/fabric-1.21.11'
+            artifact: 'hova-visuals-1.21.11.jar'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Java 21
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ matrix.java }}
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.2.0'
-      - name: Build Fabric mod for Minecraft 1.21.11
-        working-directory: HovaVisuals/fabric-1.21.11
+          gradle-version: ${{ matrix.gradle }}
+      - name: Build Fabric mod
+        working-directory: ${{ matrix.project }}
         run: gradle clean build --no-daemon
-      - name: Verify mod JAR
+      - name: Verify and stage mod JAR
         shell: pwsh
         run: |
-          $jar = "HovaVisuals/fabric-1.21.11/build/libs/hova-visuals-1.21.11-0.3.0.jar"
-          if (!(Test-Path $jar)) { throw "Expected mod JAR not found: $jar" }
+          $jars = @(Get-ChildItem "${{ matrix.project }}/build/libs/*.jar" | Where-Object { $_.Name -notmatch 'sources|javadoc' })
+          if ($jars.Count -ne 1) { throw "Expected exactly one runtime JAR, found $($jars.Count)" }
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $jar))
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($jars[0].FullName)
           try {
             if (!$zip.GetEntry("fabric.mod.json")) { throw "fabric.mod.json missing from mod JAR" }
           } finally { $zip.Dispose() }
-          Copy-Item $jar "hova-visuals-1.21.11.jar"
+          Copy-Item $jars[0].FullName "${{ matrix.artifact }}"
       - name: Upload mod artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Hova-Visuals-1.21.11-Mod
-          path: hova-visuals-1.21.11.jar
+          name: Hova-Visuals-Minecraft-${{ matrix.minecraft }}
+          path: ${{ matrix.artifact }}
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/hova-visuals-v')
+    needs: build-mod
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all versioned JARs
+        uses: actions/download-artifact@v4
+        with:
+          path: release-jars
+          merge-multiple: true
       - name: Publish latest launcher-downloadable mod release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: hova-visuals-latest
-          name: Hova Visuals latest (Minecraft 1.21.11)
+          name: Hova Visuals latest (Fabric)
           target_commitish: main
-          files: hova-visuals-1.21.11.jar
+          files: release-jars/*.jar
           overwrite_files: true
           prerelease: true
           make_latest: false
-      - name: Publish mod release
+      - name: Publish versioned mod release
         if: startsWith(github.ref, 'refs/tags/hova-visuals-v')
         uses: softprops/action-gh-release@v2
         with:
-          name: Hova Visuals for Minecraft 1.21.11
-          files: hova-visuals-1.21.11.jar
+          name: Hova Visuals Fabric ${{ github.ref_name }}
+          files: release-jars/*.jar
           generate_release_notes: true
