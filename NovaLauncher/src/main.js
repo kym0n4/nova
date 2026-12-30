@@ -232,7 +232,7 @@ function validateServerPort(value){const port=Number(value??25565);if(!Number.is
 ipcMain.handle('server:create',async(_e,cfg={})=>{
  if(serverProcess||serverStarting)throw new Error('Сначала останови текущий сервер.');
  const version=String(cfg.version||'').trim();if(!/^\d+\.\d+(?:\.\d+)?$/.test(version))throw new Error('Выбери корректную release-версию Minecraft.');
- const type=cfg.type==='paper'?'paper':'vanilla',name=safeServerName(cfg.name),rawAddress=String(cfg.address||'').trim(),parsedAddress=rawAddress?parseMinecraftServerAddress(rawAddress):null,port=validateServerPort(parsedAddress?.port??cfg.port),base=serverRoot(),folder=path.join(base,name);
+ const type=cfg.type==='paper'?'paper':'vanilla',name=safeServerName(cfg.name),port=validateServerPort(cfg.port??25565),base=serverRoot(),folder=path.join(base,name);
  await fsp.mkdir(base,{recursive:true});await fsp.mkdir(folder,{recursive:true});
  const jar=path.join(folder,'server.jar'),metaFile=path.join(folder,'nova-server.json');let oldMeta=null;
  try{oldMeta=JSON.parse(await fsp.readFile(metaFile,'utf8'));}catch{}
@@ -321,7 +321,7 @@ ipcMain.handle('server:listLocal',async()=>{
     await fsp.writeFile(metaPath,JSON.stringify(meta,null,2),'utf8');
    }
    const eula=await fsp.readFile(path.join(folder,'eula.txt'),'utf8').catch(()=> '');
-   items.push({folder,name:meta.name||entry.name,type:meta.type||'vanilla',version:meta.version||'',port:meta.port||25565,address:meta.address||('127.0.0.1:'+(meta.port||25565)),description:meta.description||'',avatar:meta.avatar||'',needsEula:!/^[ \\t]*eula=true[ \\t]*$/mi.test(eula)});
+   items.push({folder,name:meta.name||entry.name,type:meta.type||'vanilla',version:meta.version||'',port:meta.port||25565,address:'127.0.0.1:'+(meta.port||25565),description:meta.description||'',avatar:meta.avatar||'',needsEula:!/^[ \\t]*eula=true[ \\t]*$/mi.test(eula)});
   }catch{}
  }
  return items;
