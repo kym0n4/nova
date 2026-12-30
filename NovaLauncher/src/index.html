@@ -201,7 +201,7 @@
  <div class="page-head"><div><small>ЛОКАЛЬНЫЙ ХОСТИНГ</small><h1>Твой Minecraft-сервер</h1><p>Сервер работает на этом компьютере. Друзья в одной сети смогут подключиться по LAN-адресу.</p></div><div class="server-pill" id="serverState">● ОСТАНОВЛЕН</div></div>
  <div class="panel server-manage-bar" id="serverManageBar" hidden>
   <div class="panel-head"><div><h3>Управление серверами</h3><p class="muted">Выбери сервер, которым хочешь управлять, или создай новый.</p></div>
-   <div class="server-manage-actions"><select id="serverManageSelect" aria-label="Выбрать сервер"><option value="">Загружаем серверы…</option></select><button class="outline" type="button" id="joinServerButton">▶ ЗАЙТИ НА СЕРВЕР</button><button class="primary" type="button" id="newServerButton">＋ НОВЫЙ СЕРВЕР</button></div>
+   <div class="server-manage-actions"><select id="serverManageSelect" aria-label="Выбрать сервер"><option value="">Загружаем серверы…</option></select><button class="outline" type="button" id="joinServerButton">▶ ЗАЙТИ НА СЕРВЕР</button><button class="outline danger" type="button" id="deleteServerButton">УДАЛИТЬ СЕРВЕР</button><button class="primary" type="button" id="newServerButton">＋ НОВЫЙ СЕРВЕР</button></div>
   </div>
  </div>
  <div class="panel" id="serverCreatePanel">
@@ -227,7 +227,7 @@
  </div>
 
  <div class="panel server-players-panel">
-  <div class="panel-head"><h3>Игроки</h3><span class="hint" id="serverPlayersSummary">Выбери сервер, чтобы увидеть игроков</span></div>
+  <div class="panel-head"><div><h3>Игроки</h3><span class="hint" id="serverPlayersSummary">Выбери сервер, чтобы увидеть игроков</span></div><div class="server-manage-actions"><label>Сервер для управления<select id="playerServerSelect" aria-label="Сервер для списка игроков"><option value="">Нет серверов</option></select></label><button class="outline" type="button" id="playersConnectHelp">КАК ПОДКЛЮЧИТЬСЯ?</button></div></div>
   <div class="visuals-tabs server-player-tabs"><button class="visual-tab active" type="button" data-player-tab="online">Сейчас играют</button><button class="visual-tab" type="button" data-player-tab="history">Заходили раньше</button></div>
   <div class="server-player-layout"><div id="serverPlayersList" class="server-players-list"><div class="hint">Сначала создай и запусти сервер.</div></div><div id="serverPlayerDetails" class="server-player-details"><div class="hint">Выбери игрока, чтобы посмотреть его данные и управление.</div></div></div>
   <div class="actions"><button class="outline" type="button" id="refreshServerPlayers">↻ ОБНОВИТЬ СПИСОК</button><span class="hint" id="serverPlayersMessage">Управление доступно владельцу локального сервера.</span></div>
