@@ -283,11 +283,19 @@ ipcMain.handle('friends:auth', async (_e, cfg) => {
   const baseUrl = String(cfg.baseUrl || '').replace(/\/+$/, '');
   const url = new URL(baseUrl);
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('Укажи HTTPS-адрес Nova Friends Server.');
-  const response = await fetch(baseUrl + (cfg.register ? '/v1/register' : '/v1/login'), {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ nick: cfg.nick, password: cfg.password })
-  });
-  const data = await response.json();
+  let response;
+  try {
+    response = await fetch(baseUrl + (cfg.register ? '/v1/register' : '/v1/login'), {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ nick: cfg.nick, password: cfg.password }),
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch (error) {
+    throw new Error('Не удалось подключиться к Nova Friends Server по адресу ' + url.origin + '. Если указан localhost, сначала запусти сервер Nova Friends на этом компьютере. Для общения с друзьями через интернет нужен работающий HTTPS-сервер и его адрес.');
+  }
+  let data;
+  try { data = await response.json(); }
+  catch { throw new Error('Сервер Nova Friends вернул некорректный ответ. Проверь адрес сервера.'); }
   if (!response.ok) throw new Error(data.error || 'Ошибка входа.');
   if (!safeStorage.isEncryptionAvailable()) throw new Error('Защищённое хранилище недоступно в этой системе.');
   await fsp.writeFile(friendsSessionFile(), JSON.stringify({ baseUrl: url.origin, encryptedToken: safeStorage.encryptString(data.token).toString('base64') }), { mode: 0o600 });
