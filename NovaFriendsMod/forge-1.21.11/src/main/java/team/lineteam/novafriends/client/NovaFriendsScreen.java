@@ -30,6 +30,7 @@ public final class NovaFriendsScreen extends Screen {
     private final List<Group> groups = new ArrayList<>();
     private final List<ChatMessage> messages = new ArrayList<>();
     private EditBox composer;
+    private int pollTicks;
 
     private record Person(String id, String nick) {}
     private record Group(String id, String name) {}
@@ -166,6 +167,15 @@ public final class NovaFriendsScreen extends Screen {
             try { request(route, "POST", body); refreshMessages(); }
             catch (Exception e) { Minecraft.getInstance().execute(() -> status = e.getMessage()); }
         });
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!selectedId.isBlank() && ++pollTicks >= 100) {
+            pollTicks = 0;
+            refreshMessages();
+        }
     }
 
     @Override
