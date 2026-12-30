@@ -43,5 +43,13 @@ contextBridge.exposeInMainWorld('nova', {
   getServerPlayerDetails: cfg => ipcRenderer.invoke('server:player:details', cfg),
   serverPlayerAction: cfg => ipcRenderer.invoke('server:player:action', cfg),
   onServerLog: cb => ipcRenderer.on('server:log',(_e,line)=>cb(line)),
+  listServerBackups: folder => ipcRenderer.invoke('server:backups:list',folder),
+  createServerBackup: folder => ipcRenderer.invoke('server:backups:create',folder),
+  restoreServerBackup: cfg => ipcRenderer.invoke('server:backups:restore',cfg),
+  getServerStats: folder => ipcRenderer.invoke('server:stats',folder),
+  moderateServerPlayer: cfg => ipcRenderer.invoke('server:moderation',cfg),
+  listServerSchedule: folder => ipcRenderer.invoke('server:schedule:list',folder),
+  addServerSchedule: cfg => ipcRenderer.invoke('server:schedule:add',cfg),
+  deleteServerSchedule: cfg => ipcRenderer.invoke('server:schedule:delete',cfg),
   onServerState: cb => ipcRenderer.on('server:state',(_e,state)=>cb(state))
 });
