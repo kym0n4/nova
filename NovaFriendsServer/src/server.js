@@ -10,6 +10,7 @@ const DATA_DIR = process.env.NOVA_DATA_DIR || path.join(__dirname, '..', 'data')
 const DB_FILE = path.join(DATA_DIR, 'nova-friends.json');
 const MAX_BODY = 16 * 1024;
 const sessions = new Map();
+const SESSION_IDLE_MS = 30000; // launcher heartbeat is the authenticated API polling interval
 const attempts = new Map();
 let db = { users: [], requests: [], friendships: [], messages: [], groups: [], groupMessages: [] };
 let writeQueue = Promise.resolve();
@@ -46,8 +47,10 @@ function rateLimit(req, res) {
 function auth(req) {
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token) return null;
-  const userId = sessions.get(hash(token));
-  return db.users.find(u => u.id === userId) || null;
+  const session = sessions.get(hash(token));
+  if (!session) return null;
+  session.lastSeen = Date.now();
+  return db.users.find(u => u.id === session.userId) || null;
 }
 function pairKey(a, b) { return [a, b].sort().join(':'); }
 function areFriends(a, b) { return db.friendships.some(f => f.key === pairKey(a, b)); }
@@ -82,7 +85,7 @@ async function route(req, res) {
     if (db.users.some(u => u.nick.toLowerCase() === nick.toLowerCase())) return fail(res, 409, 'Этот ник уже зарегистрирован в Nova.');
     const salt = crypto.randomBytes(16).toString('hex');
     const user = { id: id(), nick, salt, passwordHash: await passwordHash(password, salt), createdAt: now() };
-    db.users.push(user); const token = crypto.randomBytes(32).toString('base64url'); sessions.set(hash(token), user.id);
+    db.users.push(user); const token = crypto.randomBytes(32).toString('base64url'); sessions.set(hash(token), { userId: user.id, lastSeen: Date.now() });
     await persist(); return json(res, 201, { token, user: publicUser(user) });
   }
   if (method === 'POST' && url.pathname === '/v1/login') {
@@ -167,6 +170,10 @@ async function route(req, res) {
     if (method === 'POST') {
       const input = await body(req), content = String(input.text || '').trim();
       if (!content || content.length > 2000) return fail(res, 400, 'Сообщение должно содержать от 1 до 2000 символов.');
+      // If the owner has stopped sending authenticated requests (launcher closed/offline),
+      // the first member who sends a message becomes the new owner.
+      const ownerOnline = [...sessions.values()].some(session => session.userId === group.owner && Date.now() - session.lastSeen <= SESSION_IDLE_MS);
+      if (!ownerOnline && group.owner !== user.id) group.owner = user.id;
       const message = { id:id(), groupId, from:user.id, text:content, createdAt:now() };
       db.groupMessages.push(message); if (db.groupMessages.length > 100000) db.groupMessages.splice(0, db.groupMessages.length-100000);
       await persist(); return json(res, 201, { message });
