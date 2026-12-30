@@ -211,7 +211,6 @@
    <label>Движок<select id="serverType"><option value="vanilla">Vanilla — официальный</option><option value="paper">Paper — плагины</option></select></label>
    <label>Версия Minecraft<select id="serverVersion"></select></label>
    <label>Лимит игроков<input id="serverMaxPlayers" type="number" min="1" max="1000" step="1" value="20"></label>
-   <label>IP / адрес для подключения<input id="serverAddress" maxlength="253" placeholder="192.168.1.10:25565"><small class="muted">Укажи IP или домен. Порт после двоеточия станет портом сервера. Пустое поле — локальный адрес.</small></label>
    <label>Описание сервера<input id="serverDescription" type="text" maxlength="240" placeholder="Выживание с друзьями, экономика и ивенты"></label>
    <label>Аватар сервера
     <span class="server-avatar-picker" id="serverAvatarPicker">
@@ -265,6 +264,8 @@
   <div class="panel-head"><h3>2. Запуск и управление</h3><span class="hint">Сначала прими лицензионное соглашение</span></div>
   <div class="actions"><label class="check"><input type="checkbox" id="eula"> Я принимаю <a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noreferrer">Minecraft EULA</a></label><button class="primary" id="startServer" disabled>▶ ЗАПУСТИТЬ</button><button class="outline" id="stopServer" disabled>■ ОСТАНОВИТЬ</button></div>
   <div class="notice" id="serverAddresses">После запуска здесь появятся адреса подключения.</div>
+  <div class="actions"><button class="outline" type="button" id="showConnectHelp">КАК ПОДКЛЮЧИТЬСЯ?</button></div>
+  <dialog id="serverConnectDialog" class="server-connect-dialog"><div class="panel-head"><div><h3>Как подключиться?</h3><p class="muted">Скопируй адрес и отправь его друзьям.</p></div><button class="outline" type="button" id="closeConnectHelp">ЗАКРЫТЬ</button></div><div class="connect-address-card"><small>НА ЭТОМ ПК</small><strong id="connectLocalAddress">127.0.0.1:25565</strong><button class="outline" type="button" data-copy-connect="local">КОПИРОВАТЬ</button></div><div class="connect-address-card"><small>ДРУЗЬЯ В ОДНОЙ WI-FI СЕТИ</small><div id="connectLanAddresses">Запусти сервер, чтобы увидеть IP.</div></div><div class="connect-address-card"><small>ДРУЗЬЯ ЧЕРЕЗ ИНТЕРНЕТ</small><p>Нужен твой публичный IP и проброс TCP-порта <b id="connectPort">25565</b> на этот компьютер в настройках роутера. Публичный IP можно узнать на сайте whatismyip.com.</p><p class="muted">Не публикуй публичный IP в открытом доступе. Если провайдер использует CGNAT, обычный проброс порта может не сработать — используй игровой туннель, например playit.gg.</p></div><ol><li>Запусти сервер и дождись статуса «РАБОТАЕТ».</li><li>Друг откроет Minecraft той же версии.</li><li>Зайдёт в «Сетевая игра» → «Добавить сервер».</li><li>Вставит скопированный адрес и подключится.</li></ol></dialog>
   <div class="console" id="serverLog">Лог сервера появится здесь…</div>
   <div class="actions"><input id="serverCommand" placeholder="Команда сервера, например: help" maxlength="200" style="flex:1;min-width:180px"><button class="outline" id="serverCommandSend">ОТПРАВИТЬ</button></div>
   <div class="visuals-tabs server-tools-tabs" role="tablist">
