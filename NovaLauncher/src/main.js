@@ -232,7 +232,7 @@ function validateServerPort(value){const port=Number(value??25565);if(!Number.is
 ipcMain.handle('server:create',async(_e,cfg={})=>{
  if(serverProcess||serverStarting)throw new Error('Сначала останови текущий сервер.');
  const version=String(cfg.version||'').trim();if(!/^\d+\.\d+(?:\.\d+)?$/.test(version))throw new Error('Выбери корректную release-версию Minecraft.');
- const type=cfg.type==='paper'?'paper':'vanilla',name=safeServerName(cfg.name),port=validateServerPort(cfg.port),base=serverRoot(),folder=path.join(base,name);
+ const type=cfg.type==='paper'?'paper':'vanilla',name=safeServerName(cfg.name),rawAddress=String(cfg.address||'').trim(),parsedAddress=rawAddress?parseMinecraftServerAddress(rawAddress):null,port=validateServerPort(parsedAddress?.port??cfg.port),base=serverRoot(),folder=path.join(base,name);
  await fsp.mkdir(base,{recursive:true});await fsp.mkdir(folder,{recursive:true});
  const jar=path.join(folder,'server.jar'),metaFile=path.join(folder,'nova-server.json');let oldMeta=null;
  try{oldMeta=JSON.parse(await fsp.readFile(metaFile,'utf8'));}catch{}
@@ -273,8 +273,7 @@ ipcMain.handle('server:create',async(_e,cfg={})=>{
  for(const [key,value] of Object.entries({'server-ip':'','server-port':port,'motd':name,'online-mode':'false','max-players':maxPlayers,'enable-rcon':'true','rcon.port':rconPort,'rcon.password':rconPassword}))propertiesText=setProperty(propertiesText,key,value);
  await fsp.writeFile(properties,propertiesText,'utf8');
  await fsp.writeFile(path.join(folder,'server-version.txt'),version+'\r\n','utf8');
- const address=String(cfg.address||'').trim().slice(0,253)||'127.0.0.1:'+port;
- if(/[\r\n]/.test(address))throw new Error('IP/адрес содержит недопустимые символы.');
+ const address=rawAddress?(parsedAddress.port?rawAddress:parsedAddress.host+':'+port):'127.0.0.1:'+port;
  const description=String(cfg.description||'').trim().slice(0,240),avatar=String(cfg.avatar||'');
  if(avatar&&(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(avatar)||avatar.length>720000))throw new Error('Аватар должен быть PNG/JPG/WEBP/GIF до 512 КБ.');
  await fsp.writeFile(metaFile,JSON.stringify({name,type,version,port,address,description,avatar,rconPort,rconPassword,createdAt:new Date().toISOString()},null,2),'utf8');
