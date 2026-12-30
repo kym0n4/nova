@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('nova', {
   friendsSession: () => ipcRenderer.invoke('friends:session'),
   friendsSetServer: url => ipcRenderer.invoke('friends:setServer', url),
   friendsLogout: () => ipcRenderer.invoke('friends:logout'),
+  installFriendsMod: () => ipcRenderer.invoke('friends:installMod'),
   getVisualsConfig: () => ipcRenderer.invoke('visuals:getConfig'),
   saveVisualsConfig: cfg => ipcRenderer.invoke('visuals:saveConfig', cfg),
   installVisuals: cfg => ipcRenderer.invoke('visuals:install', cfg),
