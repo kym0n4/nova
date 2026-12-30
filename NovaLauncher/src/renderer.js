@@ -1092,12 +1092,27 @@ $('savePaperPluginFile').onclick=async()=>{
   }catch(e){note(e.message,true);}
  }
  function startPolling(){if(pollHandle)clearInterval(pollHandle);pollHandle=setInterval(()=>refreshInbox().catch(()=>{}),5000);}
- el('installNovaFriendsMod')?.addEventListener('click',async()=>{
-  const button=el('installNovaFriendsMod'),status=el('novaFriendsModStatus');
-  button.disabled=true;status.textContent='Скачиваем мод…';
-  try{const result=await window.nova.installFriendsMod();status.textContent='Установлено в '+result.files.length+' папке(ах). Перезапусти Minecraft.';status.style.color='#75e58b';}
-  catch(error){status.textContent=error.message;status.style.color='#ff9b86';}
-  finally{button.disabled=false;}
+ const friendsModButton=el('installNovaFriendsMod'),friendsModStatus=el('novaFriendsModStatus');
+ function showFriendsModInstalled(message='Мод уже установлен. Перезапусти Minecraft, если игра была открыта.'){
+  friendsModButton.textContent='УСТАНОВЛЕНО';
+  friendsModButton.disabled=true;
+  friendsModButton.classList.add('installed');
+  friendsModStatus.textContent=message;
+  friendsModStatus.style.color='#75e58b';
+ }
+ window.nova.friendsModStatus().then(state=>{
+  if(state.installed)showFriendsModInstalled();
+  else{friendsModButton.textContent='УСТАНОВИТЬ NOVA FRIENDS';friendsModButton.disabled=false;friendsModStatus.textContent='Мод будет скопирован из встроенных файлов лаунчера.';}
+ }).catch(()=>{});
+ friendsModButton?.addEventListener('click',async()=>{
+  friendsModButton.disabled=true;friendsModStatus.textContent='Устанавливаем встроенный мод…';
+  try{
+   const result=await window.nova.installFriendsMod();
+   showFriendsModInstalled('Установлено в '+result.files.length+' папке(ах). Перезапусти Minecraft.');
+  }catch(error){
+   friendsModStatus.textContent=error.message;friendsModStatus.style.color='#ff9b86';
+   friendsModButton.textContent='ПОВТОРИТЬ УСТАНОВКУ';friendsModButton.disabled=false;
+  }
  });
  el('friendsRegister').onclick=()=>auth(true);el('friendsLogin').onclick=()=>auth(false);
  el('novaFriendAdd').onclick=async()=>{try{const nick=el('novaFriendNick').value.trim();await api('/v1/friends/request','POST',{nick});el('novaFriendNick').value='';note('Заявка отправлена.');await refreshFriends();}catch(e){note(e.message,true);}};
