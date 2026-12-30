@@ -387,6 +387,17 @@ $('newServerButton')?.addEventListener('click',()=>{
  $('eula').checked=false;$('startServer').disabled=true;
  setServerWorkspace(true,true);$('serverName').focus();
 });
+$('joinServerButton')?.addEventListener('click',async()=>{
+ if(!createdServer){msg('serverMessage','Сначала выбери сервер в списке.');return;}
+ if(!saveNick())return;
+ const address=String(createdServer.address||('127.0.0.1:'+(createdServer.port||25565))).trim();
+ const button=$('joinServerButton');button.disabled=true;msg('serverMessage','Запускаем Minecraft и подключаемся к '+address+'…');
+ try{
+  await window.nova.launchGame({version:createdServer.version,loader:'vanilla',nickname:$('nickname').value.trim(),serverAddress:address});
+  msg('serverMessage','Minecraft запускается и подключается к '+address+'.');
+ }catch(error){msg('serverMessage','Не удалось подключиться: '+error.message);}
+ finally{button.disabled=false;}
+});
 loadManagedServers();
 
 
