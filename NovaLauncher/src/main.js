@@ -238,7 +238,7 @@ ipcMain.handle('java:check', async () => new Promise(resolve => {
   p.on('close',()=>{const m=output.match(/version "([^"]+)"/); resolve({installed:!!m,version:m?.[1]||null});});
 }));
 ipcMain.handle('links:open', async (_e,url) => {
-  const allowed=['https://files.minecraftforge.net/','https://optifine.net/','https://fabricmc.net/','https://modrinth.com/','https://www.curseforge.com/'];
+  const allowed=['https://github.com/','https://files.minecraftforge.net/','https://optifine.net/','https://fabricmc.net/','https://modrinth.com/','https://www.curseforge.com/'];
   if (!allowed.some(x=>url.startsWith(x))) throw new Error('Ссылка не разрешена');
   await shell.openExternal(url); return true;
 });
