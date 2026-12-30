@@ -7,8 +7,8 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public final class HovaKeybindScreen extends Screen {
-    private static final String[] IDS={"menu","toggle","markers","editor","time"};
-    private static final String[] LABELS={"Открыть меню визуала","Включить / выключить визуал","Открыть метки","Открыть HUD Editor","Переключить день / ночь"};
+    private static final String[] IDS={"menu","toggle","markers","editor","time","social"};
+    private static final String[] LABELS={"Открыть меню визуала","Включить / выключить визуал","Открыть метки","Открыть HUD Editor","Переключить день / ночь","Открыть Nova Friends"};
     private int waiting=-1;
     public HovaKeybindScreen(){super(Text.literal("Nova Keybinds"));}
     @Override protected void init(){
@@ -17,7 +17,7 @@ public final class HovaKeybindScreen extends Screen {
             final int index=i;
             addDrawableChild(ButtonWidget.builder(Text.literal(LABELS[i]+": "+(waiting==i?"НАЖМИ КЛАВИШУ":HovaKeybinds.name(HovaKeybinds.get(IDS[i])))),b->{waiting=index;clearAndInit();}).dimensions(x,y+i*32,310,24).build());
         }
-        addDrawableChild(ButtonWidget.builder(Text.literal("СБРОСИТЬ БИНДЫ"),b->{HovaKeybinds.set("menu",344);HovaKeybinds.set("toggle",299);HovaKeybinds.set("markers",295);HovaKeybinds.set("editor",297);HovaKeybinds.set("time",298);waiting=-1;clearAndInit();}).dimensions(x,y+168,150,22).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("СБРОСИТЬ БИНДЫ"),b->{HovaKeybinds.set("menu",344);HovaKeybinds.set("toggle",299);HovaKeybinds.set("markers",295);HovaKeybinds.set("editor",297);HovaKeybinds.set("time",298);HovaKeybinds.set("social",75);waiting=-1;clearAndInit();}).dimensions(x,y+168,150,22).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("НАЗАД"),b->{if(client!=null)client.setScreen(new HovaClickGuiScreen());}).dimensions(x+160,y+168,150,22).build());
     }
     @Override public boolean keyPressed(KeyInput input){
