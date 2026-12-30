@@ -248,7 +248,7 @@ $('createServer').onclick=async()=>{
   const avatarFile=$('serverAvatar').files?.[0];let avatar='';
   if(avatarFile){if(!/^image\/(png|jpeg|webp|gif)$/.test(avatarFile.type)||avatarFile.size>512*1024)throw new Error('Аватар должен быть PNG/JPG/WEBP/GIF до 512 КБ.');avatar=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Не удалось прочитать аватар.'));reader.readAsDataURL(avatarFile);});}
   const result=await window.nova.createServer({name:$('serverName').value,type:$('serverType').value,version:$('serverVersion').value,port:25565,maxPlayers:Number($('serverMaxPlayers').value),address:$('serverAddress').value,description:$('serverDescription').value,avatar});
-  createdServer=result;$('serverFolder').textContent=result.folder+' · '+(result.address||'');$('serverAvatar').value='';$('serverAvatarPreview').removeAttribute('src');$('serverAvatarPreview').hidden=true;$('serverAvatarPlaceholder').hidden=false;$('serverAvatarFileName').textContent='Выбрать фотографию';renderCreatedServer(result);await loadManagedServers(result.folder);if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
+  createdServer=result;setServerWorkspace(true,false);$('serverFolder').textContent=result.folder+' · '+(result.address||'');$('serverAvatar').value='';$('serverAvatarPreview').removeAttribute('src');$('serverAvatarPreview').hidden=true;$('serverAvatarPlaceholder').hidden=false;$('serverAvatarFileName').textContent='Выбрать фотографию';renderCreatedServer(result);await loadManagedServers(result.folder);if(result.type==='paper')loadPaperServers(result.folder);$('eula').checked=!result.needsEula;
   $('startServer').disabled=result.needsEula;
   msg('serverMessage',result.label+' подготовлен. '+(result.needsEula?'Прими EULA, чтобы запустить сервер.':'EULA уже принята — сервер готов к запуску.'));
   $('serverLog').textContent='Сервер подготовлен. Ожидает запуска…\n';
@@ -338,20 +338,52 @@ async function loadServerPlayerDetails(name,online){
 }
 $('refreshServerPlayers')?.addEventListener('click',renderServerPlayers);
 
+function setServerWorkspace(hasServers,showCreate=false){
+ const bar=$('serverManageBar'),form=$('serverCreatePanel');
+ if(bar)bar.hidden=!hasServers;
+ if(form)form.hidden=hasServers&&!showCreate;
+}
 async function loadManagedServers(preferredFolder){
  const select=$('serverManageSelect');if(!select)return;
  try{
   const items=await window.nova.listLocalServers();select.innerHTML='';
-  const empty=document.createElement('option');empty.value='';empty.textContent=items.length?'Выбери сервер…':'Нет созданных серверов';select.appendChild(empty);
+  if(!items.length){
+   const empty=document.createElement('option');empty.value='';empty.textContent='Серверов пока нет';select.appendChild(empty);
+   createdServer=null;setServerWorkspace(false,true);$('serverPlayersList').textContent='Сначала создай сервер.';
+   return;
+  }
   items.forEach(item=>{const option=document.createElement('option');option.value=item.folder;option.textContent=item.name+' · '+item.version+' · '+item.type.toUpperCase();select.appendChild(option);});
   const chosen=items.find(x=>x.folder===(preferredFolder||createdServer?.folder))||items[0];
-  if(chosen){select.value=chosen.folder;createdServer={...chosen};$('serverFolder').textContent=chosen.folder+' · '+chosen.address;$('eula').checked=!chosen.needsEula;$('startServer').disabled=chosen.needsEula;renderCreatedServer(chosen);}
+  setServerWorkspace(true,false);
+  if(chosen){
+   select.value=chosen.folder;createdServer={...chosen};
+   $('serverFolder').textContent=chosen.folder+' · '+(chosen.address||'');
+   $('eula').checked=!chosen.needsEula;$('startServer').disabled=chosen.needsEula;
+   $('serverLog').textContent='Выбран сервер '+chosen.name+'.\nЗапусти его, чтобы увидеть вывод консоли.';
+   renderCreatedServer(chosen);selectedServerPlayer='';renderServerPlayers();
+  }
  }catch(error){$('serverPlayersMessage').textContent='Не удалось загрузить список серверов: '+error.message;}
 }
 $('serverManageSelect')?.addEventListener('change',async()=>{
- const folder=$('serverManageSelect').value;if(!folder){createdServer=null;$('serverFolder').textContent='';$('serverPlayersList').textContent='Выбери сервер.';return;}
- try{const items=await window.nova.listLocalServers();const chosen=items.find(x=>x.folder===folder);if(!chosen)return;createdServer={...chosen};$('serverFolder').textContent=chosen.folder+' · '+chosen.address;$('eula').checked=!chosen.needsEula;$('startServer').disabled=chosen.needsEula;renderCreatedServer(chosen);selectedServerPlayer='';renderServerPlayers();}
- catch(error){$('serverPlayersMessage').textContent=error.message;}
+ const folder=$('serverManageSelect').value;if(!folder)return;
+ try{
+  const items=await window.nova.listLocalServers(),chosen=items.find(x=>x.folder===folder);if(!chosen)return;
+  createdServer={...chosen};setServerWorkspace(true,false);
+  $('serverFolder').textContent=chosen.folder+' · '+(chosen.address||'');
+  $('eula').checked=!chosen.needsEula;$('startServer').disabled=chosen.needsEula;
+  $('serverLog').textContent='Выбран сервер '+chosen.name+'.\nЗапусти его, чтобы увидеть вывод консоли.';
+  renderCreatedServer(chosen);selectedServerPlayer='';renderServerPlayers();
+  if(chosen.type==='paper')loadPaperServers(chosen.folder);
+ }catch(error){$('serverPlayersMessage').textContent=error.message;}
+});
+$('newServerButton')?.addEventListener('click',()=>{
+ createdServer=null;$('serverManageSelect').value='';
+ $('serverName').value='';$('serverName').placeholder='Например, NovaWorld2';
+ $('serverFolder').textContent='';$('serverLog').textContent='Настрой новый сервер и нажми «Создать и скачать».\n';
+ $('serverPlayersList').textContent='Сначала создай и запусти сервер.';
+ $('serverPlayerDetails').textContent='Выбери игрока, чтобы посмотреть его данные и управление.';
+ $('eula').checked=false;$('startServer').disabled=true;
+ setServerWorkspace(true,true);$('serverName').focus();
 });
 loadManagedServers();
 
