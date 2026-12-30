@@ -224,6 +224,43 @@ ipcMain.handle('links:open', async (_e,url) => {
 });
 
 
+ipcMain.handle('friends:installMod', async () => {
+  const release = await getJson('https://api.github.com/repos/kym0n4/nova/releases/tags/nova-friends-forge-1.21.11');
+  const asset = (release.assets || []).find(item => item.name === 'nova-friends-forge-1.21.11.jar' && item.state === 'uploaded');
+  if (!asset?.browser_download_url) throw new Error('Релиз Nova Friends Forge пока не содержит JAR. Сначала дождись успешной сборки GitHub Actions.');
+  const root = mcDir();
+  const targets = [path.join(root, 'mods')];
+  const instancesRoot = path.join(root, 'instances', 'NovaLauncher');
+  try {
+    for (const entry of await fsp.readdir(instancesRoot, { withFileTypes: true })) {
+      if (entry.isDirectory() && entry.name.startsWith('1.21.11-forge')) targets.push(path.join(instancesRoot, entry.name, 'mods'));
+    }
+  } catch {}
+  const installed = [];
+  for (const folder of [...new Set(targets)]) {
+    await fsp.mkdir(folder, { recursive: true });
+    const dest = path.join(folder, 'nova-friends-forge-1.21.11.jar');
+    const temp = dest + '.download';
+    await fsp.rm(temp, { force: true });
+    try {
+      await download(asset.browser_download_url, temp);
+      const stat = await fsp.stat(temp);
+      if (stat.size < 1024) throw new Error('Скачанный JAR слишком маленький.');
+      const fd = await fsp.open(temp, 'r');
+      try {
+        const head = Buffer.alloc(4); await fd.read(head, 0, 4, 0);
+        if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('Файл не является JAR-архивом.');
+      } finally { await fd.close(); }
+      await fsp.rm(dest, { force: true }); await fsp.rename(temp, dest);
+      installed.push(dest);
+    } catch (error) {
+      await fsp.rm(temp, { force: true });
+      throw new Error('Не удалось установить Nova Friends: ' + error.message);
+    }
+  }
+  return { installed: true, files: installed, version: release.tag_name };
+});
+
 /* Nova Friends account/session bridge. The bearer token is encrypted with Electron safeStorage. */
 const friendsSessionFile = () => path.join(app.getPath('userData'), 'nova-friends-session.json');
 async function readFriendsSession() {
