@@ -146,30 +146,30 @@ ipcMain.handle('versions:list', async () => {
   return {latest:manifest.latest, versions:manifest.versions.filter(v=>v.type==='release').slice(0,100).map(v=>({id:v.id,type:v.type}))};
 });
 ipcMain.handle('files:pickInstall', async (_e, kind) => {
-  const filters = kind === 'mods'
-    ? [{name:'Minecraft mods',extensions:['jar']}]
-    : [{name:'Resource packs',extensions:['zip']}];
-  const result = await dialog.showOpenDialog({properties:['openFile','multiSelections'],filters});
-  if (result.canceled) return {cancelled:true};
-  const folder = path.join(mcDir(), kind);
-  await fsp.mkdir(folder,{recursive:true});
+  const configs = {
+    mods:{folder:'mods',name:'Minecraft mods',extensions:['jar']},
+    resourcepacks:{folder:'resourcepacks',name:'Resource packs',extensions:['zip']},
+    shaderpacks:{folder:'shaderpacks',name:'Shader packs',extensions:['zip']}
+  };
+  const config=configs[kind];if(!config)throw new Error('Неизвестный тип дополнения.');
+  const result=await dialog.showOpenDialog({properties:['openFile','multiSelections'],filters:[{name:config.name,extensions:config.extensions}]});
+  if(result.canceled)return{cancelled:true};
+  const folder=path.join(mcDir(),config.folder);await fsp.mkdir(folder,{recursive:true});
   const copied=[];
-  for (const source of result.filePaths) {
-    const dest=path.join(folder,path.basename(source));
-    await fsp.copyFile(source,dest); copied.push(path.basename(dest));
-  }
-  return {cancelled:false,folder,copied};
+  for(const source of result.filePaths){const dest=path.join(folder,path.basename(source));await fsp.copyFile(source,dest);copied.push(path.basename(dest))}
+  return{cancelled:false,folder,copied};
 });
 ipcMain.handle('files:list', async (_e, kind) => {
-  const folder=path.join(mcDir(),kind);
-  await fsp.mkdir(folder,{recursive:true});
-  return (await fsp.readdir(folder)).filter(n=>!n.startsWith('.'));
+  if(!['mods','resourcepacks','shaderpacks'].includes(kind))throw new Error('Неизвестная папка дополнений.');
+  const folder=path.join(mcDir(),kind);await fsp.mkdir(folder,{recursive:true});
+  return(await fsp.readdir(folder)).filter(n=>!n.startsWith('.'));
 });
 
 ipcMain.handle('catalog:search', async (_e, cfg) => {
   const facets = [[`project_type:${cfg.kind}`]];
   if (cfg.gameVersion) facets.push([`versions:${cfg.gameVersion}`]);
   if (cfg.kind === 'mod' && cfg.loader && cfg.loader !== 'any') facets.push([`categories:${cfg.loader}`]);
+  if (!['mod','resourcepack','shader'].includes(cfg.kind)) throw new Error('Неизвестный тип каталога.');
   const params = new URLSearchParams({
     query: String(cfg.query || '').slice(0,80),
     limit: '20',
@@ -189,7 +189,7 @@ ipcMain.handle('catalog:install', async (_e, cfg) => {
     (cfg.kind !== 'mod' || !cfg.loader || cfg.loader === 'any' || v.loaders.includes(cfg.loader)));
   if (!match || !match.files?.length) throw new Error('Нет файла для выбранной версии Minecraft и загрузчика.');
   const file = match.files.find(f => f.primary) || match.files[0];
-  const folderName = cfg.kind === 'resourcepack' ? 'resourcepacks' : 'mods';
+  const folderName = cfg.kind === 'resourcepack' ? 'resourcepacks' : cfg.kind === 'shader' ? 'shaderpacks' : 'mods';
   const folder = path.join(mcDir(),folderName);
   await fsp.mkdir(folder,{recursive:true});
   const filename = path.basename(file.filename).replace(/[^A-Za-z0-9._-]/g,'_');
