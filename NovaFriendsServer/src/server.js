@@ -162,7 +162,7 @@ async function route(req, res) {
     if (!group) return fail(res, 403, 'Нет доступа к этой группе.');
     if (method === 'GET') {
       const messages = db.groupMessages.filter(m => m.groupId === groupId).slice(-150);
-      return json(res, 200, { messages });
+      return json(res, 200, { messages: messages.map(m=>({...m,fromNick:db.users.find(u=>u.id===m.from)?.nick||'Участник'})) });
     }
     if (method === 'POST') {
       const input = await body(req), content = String(input.text || '').trim();
