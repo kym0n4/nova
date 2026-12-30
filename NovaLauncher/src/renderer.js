@@ -1087,11 +1087,18 @@ $('savePaperPluginFile').onclick=async()=>{
    window.__novaFriendsUserId=data.user.id;el('friendsAuthStatus').textContent='Вошёл как '+data.user.nick;
    el('friendsAuthNick').disabled=true;el('friendsAuthPassword').value='';el('friendsAuthPassword').disabled=true;
    el('friendsServerUrl').disabled=true;el('friendsRegister').hidden=true;el('friendsLogin').hidden=true;el('friendsLogout').hidden=false;
-   note('Аккаунт подключён. Конфигурация также сохранена для будущей интеграции с Fabric-модом.');
+   note('Аккаунт подключён. Конфигурация Nova Friends сохранена для Forge-мода Minecraft.');
    await refreshFriends();startPolling();
   }catch(e){note(e.message,true);}
  }
  function startPolling(){if(pollHandle)clearInterval(pollHandle);pollHandle=setInterval(()=>refreshInbox().catch(()=>{}),5000);}
+ el('installNovaFriendsMod')?.addEventListener('click',async()=>{
+  const button=el('installNovaFriendsMod'),status=el('novaFriendsModStatus');
+  button.disabled=true;status.textContent='Скачиваем мод…';
+  try{const result=await window.nova.installFriendsMod();status.textContent='Установлено в '+result.files.length+' папке(ах). Перезапусти Minecraft.';status.style.color='#75e58b';}
+  catch(error){status.textContent=error.message;status.style.color='#ff9b86';}
+  finally{button.disabled=false;}
+ });
  el('friendsRegister').onclick=()=>auth(true);el('friendsLogin').onclick=()=>auth(false);
  el('novaFriendAdd').onclick=async()=>{try{const nick=el('novaFriendNick').value.trim();await api('/v1/friends/request','POST',{nick});el('novaFriendNick').value='';note('Заявка отправлена.');await refreshFriends();}catch(e){note(e.message,true);}};
  el('friendsSend').onclick=async()=>{try{if(!selectedFriend)return;const input=el('friendsMessageInput'),text=input.value.trim();if(!text)return;await api(selectedFriend.type==='group'?'/v1/groups/'+selectedFriend.id+'/messages':'/v1/messages/'+selectedFriend.id,'POST',{text});input.value='';await refreshMessages();}catch(e){note(e.message,true);}};
