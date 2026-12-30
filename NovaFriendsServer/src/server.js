@@ -92,7 +92,7 @@ async function route(req, res) {
     const input = await body(req); const nick = cleanNick(input.nick); const password = String(input.password || '');
     const user = db.users.find(u => u.nick.toLowerCase() === nick.toLowerCase());
     if (!user || !safeEqual(await passwordHash(password, user.salt), user.passwordHash)) return fail(res, 401, 'Неверный ник или пароль.');
-    const token = crypto.randomBytes(32).toString('base64url'); sessions.set(hash(token), user.id);
+    const token = crypto.randomBytes(32).toString('base64url'); sessions.set(hash(token), { userId: user.id, lastSeen: Date.now() });
     return json(res, 200, { token, user: publicUser(user) });
   }
   db.groups ||= []; db.groupMessages ||= []; db.messages ||= []; db.friendships ||= []; db.requests ||= []; db.users ||= [];
