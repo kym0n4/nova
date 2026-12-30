@@ -489,19 +489,24 @@ ipcMain.handle('server:players',async(_e,folder)=>{
 ipcMain.handle('server:player:details',async(_e,cfg={})=>{
  const {folder,meta}=assertManagedServer(cfg.folder),name=safePlayerName(cfg.name);
  const ops=JSON.parse(await fsp.readFile(path.join(folder,'ops.json'),'utf8').catch(()=> '[]'));
+ const bans=JSON.parse(await fsp.readFile(path.join(folder,'banned-players.json'),'utf8').catch(()=> '[]'));
  const operator=ops.some(x=>String(x.name).toLowerCase()===name.toLowerCase());
- if(!cfg.online)return{name,online:false,health:null,food:null,inventory:'Игрок сейчас офлайн.',operator};
+ const banned=bans.some(x=>String(x.name).toLowerCase()===name.toLowerCase());
+ if(!cfg.online)return{name,online:false,health:null,food:null,inventory:'Игрок сейчас офлайн.',operator,banned};
  const [health,food,inventory]=await Promise.all([
   rconCommand(meta,'data get entity '+name+' Health').catch(()=>''),
   rconCommand(meta,'data get entity '+name+' foodLevel').catch(()=>''),
   rconCommand(meta,'data get entity '+name+' Inventory').catch(()=>'')
  ]);
  const getNumber=value=>{const hit=String(value).match(/-?\d+(?:\.\d+)?/);return hit?Number(hit[0]):null;};
- return{name,online:true,health:getNumber(health),food:getNumber(food),inventory:String(inventory||'Инвентарь не получен.').slice(0,5000),operator};
+ return{name,online:true,health:getNumber(health),food:getNumber(food),inventory:String(inventory||'Инвентарь не получен.').slice(0,5000),operator,banned};
 });
 ipcMain.handle('server:player:action',async(_e,cfg={})=>{
  const {meta}=assertManagedServer(cfg.folder),name=safePlayerName(cfg.name),action=String(cfg.action||'');
- if(action==='op'||action==='deop')return{result:await rconCommand(meta,action+' '+name)};
+ if(action==='op'||action==='deop'||action==='ban'||action==='unban'){
+  if(!serverProcess||serverProcess.exitCode!==null)throw new Error('Запусти выбранный сервер, чтобы банить и разбанивать игроков.');
+  return{result:await rconCommand(meta,action+' '+name)};
+ }
  if(!serverProcess||serverProcess.exitCode!==null)throw new Error('Сервер должен быть запущен для изменения HP и еды.');
  const commands={
   damage:'damage '+name+' 2',
