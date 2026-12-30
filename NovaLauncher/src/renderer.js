@@ -392,7 +392,7 @@ $('serverManageSelect')?.addEventListener('change',async()=>{
   $('serverFolder').textContent=chosen.folder+' · '+(chosen.address||'');
   $('eula').checked=!chosen.needsEula;$('startServer').disabled=chosen.needsEula;
   $('serverLog').textContent='Выбран сервер '+chosen.name+'.\nЗапусти его, чтобы увидеть вывод консоли.';
-  renderCreatedServer(chosen);selectedServerPlayer='';renderServerPlayers();
+  renderCreatedServer(chosen);selectedServerPlayer='';renderServerPlayers();refreshServerBackups();refreshServerStats();refreshServerSchedule();
   if(chosen.type==='paper')loadPaperServers(chosen.folder);
  }catch(error){$('serverPlayersMessage').textContent=error.message;}
 });
@@ -815,6 +815,7 @@ async function suiteModeration(action){try{const x=await window.nova.moderateSer
 $('serverWhitelistAdd')?.addEventListener('click',()=>suiteModeration('whitelist-add'));$('serverWhitelistRemove')?.addEventListener('click',()=>suiteModeration('whitelist-remove'));$('serverMute')?.addEventListener('click',()=>suiteModeration('mute'));$('serverUnmute')?.addEventListener('click',()=>suiteModeration('unmute'));
 $('serverMapBlueMap')?.addEventListener('click',()=>window.nova.openLink('https://modrinth.com/plugin/bluemap'));$('serverMapDynmap')?.addEventListener('click',()=>window.nova.openLink('https://modrinth.com/plugin/dynmap'));
 
+setInterval(()=>{if(document.getElementById('page-server')?.classList.contains('active'))refreshServerStats();},10000);
 function getSavedServers(){try{const data=JSON.parse(localStorage.getItem('nova-saved-servers')||'[]');return Array.isArray(data)?data:[]}catch{return []}}
 function persistSavedServers(entries){localStorage.setItem('nova-saved-servers',JSON.stringify(entries));}
 // Paper plugin manager: catalog, installed JARs, and editable text configs.
