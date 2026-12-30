@@ -225,9 +225,18 @@ ipcMain.handle('links:open', async (_e,url) => {
 
 
 ipcMain.handle('friends:installMod', async () => {
-  const release = await getJson('https://api.github.com/repos/kym0n4/nova/releases/tags/nova-friends-forge-1.21.11');
-  const asset = (release.assets || []).find(item => item.name === 'nova-friends-forge-1.21.11.jar' && item.state === 'uploaded');
-  if (!asset?.browser_download_url) throw new Error('Релиз Nova Friends Forge пока не содержит JAR. Сначала дождись успешной сборки GitHub Actions.');
+  const bundledJar = app.isPackaged
+    ? path.join(process.resourcesPath, 'nova-friends-forge-1.21.11.jar')
+    : path.join(__dirname, '..', 'resources', 'nova-friends-forge-1.21.11.jar');
+  try { await fsp.access(bundledJar); }
+  catch { throw new Error('В этой сборке Nova Launcher ещё нет встроенного Nova Friends JAR. Обнови лаунчер до сборки с поддержкой мода.'); }
+  const stat = await fsp.stat(bundledJar);
+  if (stat.size < 1024) throw new Error('Встроенный Nova Friends JAR повреждён или пуст.');
+  const fd = await fsp.open(bundledJar, 'r');
+  try {
+    const head = Buffer.alloc(4); await fd.read(head, 0, 4, 0);
+    if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('Встроенный файл Nova Friends не является JAR-архивом.');
+  } finally { await fd.close(); }
   const root = mcDir();
   const targets = [path.join(root, 'mods')];
   const instancesRoot = path.join(root, 'instances', 'NovaLauncher');
@@ -243,22 +252,16 @@ ipcMain.handle('friends:installMod', async () => {
     const temp = dest + '.download';
     await fsp.rm(temp, { force: true });
     try {
-      await download(asset.browser_download_url, temp);
-      const stat = await fsp.stat(temp);
-      if (stat.size < 1024) throw new Error('Скачанный JAR слишком маленький.');
-      const fd = await fsp.open(temp, 'r');
-      try {
-        const head = Buffer.alloc(4); await fd.read(head, 0, 4, 0);
-        if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('Файл не является JAR-архивом.');
-      } finally { await fd.close(); }
-      await fsp.rm(dest, { force: true }); await fsp.rename(temp, dest);
+      await fsp.copyFile(bundledJar, temp);
+      await fsp.rm(dest, { force: true });
+      await fsp.rename(temp, dest);
       installed.push(dest);
     } catch (error) {
       await fsp.rm(temp, { force: true });
-      throw new Error('Не удалось установить Nova Friends: ' + error.message);
+      throw new Error('Не удалось установить встроенный Nova Friends: ' + error.message);
     }
   }
-  return { installed: true, files: installed, version: release.tag_name };
+  return { installed: true, files: installed, source: 'bundled' };
 });
 
 /* Nova Friends account/session bridge. The bearer token is encrypted with Electron safeStorage. */
