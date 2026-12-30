@@ -12,13 +12,13 @@ public final class HovaKeybindScreen extends Screen {
     private int waiting=-1;
     public HovaKeybindScreen(){super(Text.literal("Nova Keybinds"));}
     @Override protected void init(){
-        int x=width/2-155,y=height/2-105;
+        int x=width/2-155,y=height/2-145;
         for(int i=0;i<IDS.length;i++){
             final int index=i;
             addDrawableChild(ButtonWidget.builder(Text.literal(LABELS[i]+": "+(waiting==i?"НАЖМИ КЛАВИШУ":HovaKeybinds.name(HovaKeybinds.get(IDS[i])))),b->{waiting=index;clearAndInit();}).dimensions(x,y+i*32,310,24).build());
         }
-        addDrawableChild(ButtonWidget.builder(Text.literal("СБРОСИТЬ БИНДЫ"),b->{HovaKeybinds.set("menu",344);HovaKeybinds.set("toggle",299);HovaKeybinds.set("markers",295);HovaKeybinds.set("editor",297);HovaKeybinds.set("time",298);HovaKeybinds.set("social",75);waiting=-1;clearAndInit();}).dimensions(x,y+168,150,22).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("НАЗАД"),b->{if(client!=null)client.setScreen(new HovaClickGuiScreen());}).dimensions(x+160,y+168,150,22).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("СБРОСИТЬ БИНДЫ"),b->{HovaKeybinds.set("menu",344);HovaKeybinds.set("toggle",299);HovaKeybinds.set("markers",295);HovaKeybinds.set("editor",297);HovaKeybinds.set("time",298);HovaKeybinds.set("social",75);waiting=-1;clearAndInit();}).dimensions(x,y+200,150,22).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("НАЗАД"),b->{if(client!=null)client.setScreen(new HovaClickGuiScreen());}).dimensions(x+160,y+200,150,22).build());
     }
     @Override public boolean keyPressed(KeyInput input){
         if(waiting>=0){
