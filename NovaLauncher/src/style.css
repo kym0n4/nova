@@ -495,3 +495,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .addons-panel[hidden]{display:none!important}
 .addons-panel.active{animation:nv-enter .18s ease both}
 @media(max-width:520px){.addons-tabs{gap:4px}.addons-tab{min-width:92px;padding:10px 7px;font-size:9px}}
+
+/* Server workspace: switch between saved servers and the new-server form */
+.server-manage-bar{margin-bottom:14px}
+.server-manage-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.server-manage-actions select{min-width:230px;max-width:100%;padding:10px 12px;background:#142018;border:1px solid #2a3d30;border-radius:7px;color:var(--text);font:600 10px Inter}
+.server-manage-bar[hidden],#serverCreatePanel[hidden]{display:none!important}
+@media(max-width:700px){.server-manage-actions{width:100%}.server-manage-actions select{flex:1;min-width:150px}}
