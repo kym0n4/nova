@@ -4,6 +4,7 @@ import com.google.gson.*;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -98,13 +99,14 @@ public final class HovaSocialScreen extends Screen {
         synchronized(messages){int start=Math.max(0,messages.size()-6);for(int i=start;i<messages.size();i++){Message m=messages.get(i);String prefix=m.from.equals(selectedId)?"← ":"→ ";String line=prefix+m.text; if(line.length()>31)line=line.substring(0,28)+"…";c.drawTextWithShadow(textRenderer,line,x+195,myY,0xFFD4E3D7);myY+=22;}}
         super.render(c,mx,my,delta);
     }
-    @Override public boolean mouseClicked(double mouseX,double mouseY,int button){
+    @Override public boolean mouseClicked(Click click, boolean doubleClick){
+        double mouseX=click.x(), mouseY=click.y();
         int x=width/2-205,y=height/2-145;
         if(mouseX>=x+12&&mouseX<=x+180&&mouseY>=y+96&&mouseY<y+221){
             int index=(int)((mouseY-(y+96))/25);
             synchronized(friends){if(index>=0&&index<friends.size()){Friend f=friends.get(index);selectedId=f.id;selectedNick=f.nick;refreshMessages();}}
         }
-        return super.mouseClicked(mouseX,mouseY,button);
+        return super.mouseClicked(click,doubleClick);
     }
     @Override public void close(){if(poller!=null)poller.shutdownNow();super.close();}
     @Override public boolean shouldPause(){return false;}
