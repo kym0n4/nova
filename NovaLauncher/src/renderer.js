@@ -62,7 +62,7 @@ function saveNick(){
 function navigate(page){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
- if(page==='mods')loadFiles('mods');if(page==='visuals')loadVisuals();if(page==='packs')loadFiles('resourcepacks');if(page==='folder')loadMinecraftFolder();if(page==='servers')loadPaperServers();
+ if(page==='addons')loadFiles(document.querySelector('[data-addon-tab].active')?.dataset.addonTab||'mods');if(page==='visuals')loadVisuals();if(page==='folder')loadMinecraftFolder();if(page==='servers')loadPaperServers();
 }
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('saveNick').onclick=saveNick;$('saveSettingsNick').onclick=()=>{$('nickname').value=$('settingsNick').value;saveNick()};
@@ -85,7 +85,7 @@ $('loaderSelect').addEventListener('change',rememberGameChoice);
 async function loadVersions(){
  try{
   const data=await window.nova.listVersions();
-  for(const id of ['versionSelect','serverVersion','homeVersion','modsGameVersion','packsGameVersion']){
+  for(const id of ['versionSelect','serverVersion','homeVersion','modsGameVersion','packsGameVersion','shadersGameVersion']){
    const el=$(id);el.innerHTML='';
    const versions=data.versions.slice(0,100);
    versions.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.id;el.appendChild(o)});
@@ -157,25 +157,41 @@ window.nova.onGameState(state=>{
 window.nova.onGameLog(data=>{if(data.message)console.log('[Nova Minecraft]',data.step,data.message)});
 
 document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>window.nova.openLink(b.dataset.url));
+const addonUi={
+ mods:{list:'modsList',path:'modsPath',query:'modsQuery',version:'modsGameVersion',catalog:'modsCatalog',button:'addMods',folder:'mods',kind:'mod'},
+ resourcepacks:{list:'packsList',path:'packsPath',query:'packsQuery',version:'packsGameVersion',catalog:'packsCatalog',button:'addPacks',folder:'resourcepacks',kind:'resourcepack'},
+ shaderpacks:{list:'shadersList',path:'shadersPath',query:'shadersQuery',version:'shadersGameVersion',catalog:'shadersCatalog',button:'addShaders',folder:'shaderpacks',kind:'shader'}
+};
 async function loadFiles(kind){
- const names=await window.nova.listFiles(kind);const list=$(kind==='mods'?'modsList':'packsList');list.innerHTML='';
- if(!names.length){list.innerHTML='<div class="hint">Пока ничего не установлено.</div>'}
+ const ui=addonUi[kind];if(!ui)return;
+ const names=await window.nova.listFiles(kind),list=$(ui.list);list.innerHTML='';
+ if(!names.length)list.innerHTML='<div class="hint">Пока ничего не установлено.</div>';
  names.forEach(n=>{const d=document.createElement('div');d.className='file-item';d.textContent=n;list.appendChild(d)});
- const paths=await window.nova.paths();$(kind==='mods'?'modsPath':'packsPath').textContent=paths.minecraft+'\\'+kind;
- const mods=await window.nova.listFiles('mods'),packs=await window.nova.listFiles('resourcepacks');$('statFiles').textContent=mods.length+' / '+packs.length;
+ const paths=await window.nova.paths();$(ui.path).textContent=paths.minecraft+'\\'+kind;
+ const [mods,packs,shaders]=await Promise.all([window.nova.listFiles('mods'),window.nova.listFiles('resourcepacks'),window.nova.listFiles('shaderpacks')]);
+ $('statFiles').textContent=mods.length+' / '+packs.length+' / '+shaders.length;
 }
-$('addMods').onclick=async()=>{const r=await window.nova.pickInstall('mods');if(!r.cancelled){msg('modsPath',`Добавлено: ${r.copied.join(', ')}`);loadFiles('mods')}};
-$('addPacks').onclick=async()=>{const r=await window.nova.pickInstall('resourcepacks');if(!r.cancelled){msg('packsPath',`Добавлено: ${r.copied.join(', ')}`);loadFiles('resourcepacks')}};
-
+async function addLocalFiles(kind){
+ const ui=addonUi[kind];const r=await window.nova.pickInstall(kind);
+ if(!r.cancelled){msg(ui.path,'Добавлено: '+r.copied.join(', '));loadFiles(kind);}
+}
+$('addMods').onclick=()=>addLocalFiles('mods');
+$('addPacks').onclick=()=>addLocalFiles('resourcepacks');
+$('addShaders').onclick=()=>addLocalFiles('shaderpacks');
+document.querySelectorAll('[data-addon-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+ document.querySelectorAll('[data-addon-tab]').forEach(x=>x.classList.toggle('active',x===tab));
+ document.querySelectorAll('[data-addon-panel]').forEach(panel=>{
+  const active=panel.dataset.addonPanel===tab.dataset.addonTab;panel.hidden=!active;panel.classList.toggle('active',active);
+ });
+ const kind=tab.dataset.addonTab;loadFiles(kind);
+}));
 async function searchCatalog(kind){
- const isMod=kind==='mod';
- const query=$(isMod?'modsQuery':'packsQuery').value.trim();
- const gameVersion=$(isMod?'modsGameVersion':'packsGameVersion').value;
- const loader=isMod?$('modsLoader').value:'any';
- const target=$(isMod?'modsCatalog':'packsCatalog');
+ const ui=addonUi[kind];if(!ui)return;
+ const query=$(ui.query).value.trim(),gameVersion=$(ui.version).value;
+ const loader=kind==='mod'?$('modsLoader').value:'any',target=$(ui.catalog);
  target.innerHTML='<div class="hint">Ищем на Modrinth…</div>';
  try{
-  const hits=await window.nova.searchCatalog({kind,query,gameVersion,loader});
+  const hits=await window.nova.searchCatalog({kind:ui.kind,query,gameVersion,loader});
   target.innerHTML='';
   if(!hits.length){target.innerHTML='<div class="hint">Ничего не найдено для выбранных параметров.</div>';return}
   hits.forEach(hit=>{
@@ -183,20 +199,21 @@ async function searchCatalog(kind){
    if(hit.icon){const img=document.createElement('img');img.src=hit.icon;img.alt='';row.appendChild(img)}
    const meta=document.createElement('div');meta.className='meta';
    const title=document.createElement('b');title.textContent=hit.title;
-   const desc=document.createElement('small');desc.textContent=`${hit.description} · ${hit.downloads.toLocaleString()} загрузок`;
+   const desc=document.createElement('small');desc.textContent=hit.description+' · '+hit.downloads.toLocaleString()+' загрузок';
    meta.append(title,desc);row.appendChild(meta);
    const button=document.createElement('button');button.textContent='УСТАНОВИТЬ';
    button.onclick=async()=>{
     button.disabled=true;button.textContent='…';
-    try{const result=await window.nova.installCatalog({projectId:hit.id,kind,gameVersion,loader});button.textContent='ГОТОВО';button.title=result.filename;loadFiles(isMod?'mods':'resourcepacks')}
+    try{const result=await window.nova.installCatalog({projectId:hit.id,kind:ui.kind,gameVersion,loader});button.textContent='ГОТОВО';button.title=result.filename;loadFiles(kind)}
     catch(e){button.disabled=false;button.textContent='ПОВТОРИТЬ';button.title=e.message;alert(e.message)}
    };
    row.appendChild(button);target.appendChild(row);
   });
- }catch(e){target.innerHTML=`<div class="hint">Ошибка каталога: ${e.message}</div>`}
+ }catch(e){target.innerHTML='<div class="hint">Ошибка каталога: '+e.message+'</div>'}
 }
-$('searchMods').onclick=()=>searchCatalog('mod');
-$('searchPacks').onclick=()=>searchCatalog('resourcepack');
+$('searchMods').onclick=()=>searchCatalog('mods');
+$('searchPacks').onclick=()=>searchCatalog('resourcepacks');
+$('searchShaders').onclick=()=>searchCatalog('shaderpacks');
 
 async function checkJava(){
  const r=await window.nova.checkJava();$('javaTitle').textContent=r.installed?`Java ${r.version} обнаружена`:'Java не найдена';$('javaDetail').textContent=r.installed?'Среда выполнения доступна.':'Установи Java для запуска Minecraft и сервера.';
