@@ -263,7 +263,7 @@ ipcMain.handle('friends:api', async (_e, cfg) => {
   const saved = await readFriendsSession();
   if (!saved.baseUrl || !saved.token) throw new Error('Сначала войди в Nova Friends.');
   const route = String(cfg.path || '');
-  if (!/^\/v1\/(me|friends(?:\/.*)?|messages\/[^/]+|inbox)(?:\?.*)?$/.test(route)) throw new Error('Недопустимый маршрут Nova Friends.');
+  if (!/^\/v1\/(me|friends(?:\/.*)?|messages\/[^/]+|groups(?:\/.*)?|inbox)(?:\?.*)?$/.test(route)) throw new Error('Недопустимый маршрут Nova Friends.');
   const response = await fetch(saved.baseUrl + route, {
     method: cfg.method || 'GET',
     headers: { authorization: 'Bearer ' + saved.token, 'content-type': 'application/json' },
