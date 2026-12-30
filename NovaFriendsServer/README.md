@@ -1,6 +1,6 @@
 # Nova Friends Server
 
-Small Node.js REST relay for Nova Friends. It stores Nova accounts, friend requests and direct messages. No Minecraft server is started and no game-world hosting is involved.
+Node.js REST relay for Nova Friends. It stores Nova accounts, friend requests and direct messages. It does not start Minecraft servers or host game worlds.
 
 ## Run locally
 
@@ -9,14 +9,21 @@ cd NovaFriendsServer
 npm start
 ```
 
-The service listens on `0.0.0.0:47832`. Data is stored in `data/nova-friends.json`; set `NOVA_DATA_DIR` to move it.
+The service listens on `0.0.0.0:47832`. Data is stored in `data/nova-friends.json`; set `NOVA_DATA_DIR` to move it. For local testing, enter `http://localhost:47832` in NovaLauncher.
 
 ## Deploy for internet use
 
-Deploy this folder to a public VPS or container host. Put it behind HTTPS (Caddy, nginx, or a managed TLS proxy), persist `/app/data`, and set `PORT` as required by the host. Set `CORS_ORIGIN` to the exact launcher origin if browser clients are ever used. The desktop launcher uses HTTPS REST calls.
+1. Point a domain (for example `friends.example.com`) to your VPS public IP and allow inbound TCP 80/443 (UDP 443 is optional for HTTP/3).
+2. Copy `.env.example` to `.env` and set `NOVA_DOMAIN` and `ACME_EMAIL`.
+3. Run `docker compose up -d --build` from this folder. Caddy obtains and renews the HTTPS certificate automatically; account and message data are stored in a persistent Docker volume.
+4. Enter `https://your-domain` in NovaLauncher → Friends.
 
-Set the public endpoint in NovaLauncher under Nova Friends settings. Do not expose the service without HTTPS. Back up the data directory.
+Do not expose port 47832 directly to the public internet. Keep the Docker data volume backed up. The desktop launcher requires HTTPS for non-localhost servers.
 
-## Identity and limitations
+## Identity, privacy and limitations
 
-Nova account names are unique within this service but are not proof of ownership of a Mojang/Microsoft account. Minecraft UUID verification / Microsoft OAuth is not implemented. Passwords are scrypt-hashed and bearer tokens are held in memory; restarting the service invalidates active sessions, so users must sign in again. The launcher encrypts its saved token with Electron safeStorage, but also writes a local copy to `.minecraft/config/nova-social.json` so the Fabric mod can authenticate; protect that file and do not share it. The in-game chat opens with `K`. This initial service is intended for a small private community, not an audited public messaging platform.
+Nova account names are unique within this service but are not proof of ownership of a Mojang/Microsoft account. Minecraft UUID verification / Microsoft OAuth is not implemented. Passwords are scrypt-hashed. Messages are stored on this relay server and are not end-to-end encrypted; HTTPS protects them in transit. Bearer tokens are held in memory by the service, so restarting it invalidates active sessions and users must sign in again.
+
+The launcher encrypts its saved token with Electron safeStorage, but also writes a local copy to `.minecraft/config/nova-social.json` so the Fabric mod can authenticate; protect that file and do not share it. The in-game chat opens with `K`.
+
+This first release is intended for a small private community, not an audited public messaging platform.
