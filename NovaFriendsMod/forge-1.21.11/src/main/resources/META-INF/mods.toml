@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[61,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="novafriends"
+version="${file.jarVersion}"
+displayName="Nova Friends"
+description='''Nova Friends in-game messenger for NovaLauncher.'''
+displayTest="IGNORE_SERVER_VERSION"
+
+[[dependencies.novafriends]]
+modId="forge"
+mandatory=true
+versionRange="[61,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.novafriends]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.21.11,1.22)"
+ordering="NONE"
+side="CLIENT"
