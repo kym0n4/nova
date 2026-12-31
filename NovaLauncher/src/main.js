@@ -10,6 +10,8 @@ const { spawn, spawnSync } = require('node:child_process');
 const { pipeline } = require('node:stream/promises');
 
 let serverProcess = null;
+let friendsServerProcess = null;
+let friendsServerStarting = null;
 let serverLog = [];
 let mainWindow;
 let hiddenModeProcess = null;
@@ -74,7 +76,7 @@ app.whenReady().then(async () => {
   createWindow();
   await setHiddenMode(Boolean(settings.hiddenMode));
 });
-app.on('before-quit', () => { if (hiddenModeProcess) hiddenModeProcess.kill(); });
+app.on('before-quit', () => { if (hiddenModeProcess) hiddenModeProcess.kill(); if (friendsServerProcess) friendsServerProcess.kill(); });
 ipcMain.handle('app:memoryInfo', async () => {
   const totalGb = Math.floor(require('node:os').totalmem() / (1024 ** 3));
   return { totalGb, maxGb: Math.max(2, totalGb - 2) };
@@ -334,6 +336,79 @@ ipcMain.handle('links:open', async (_e,url) => {
   await shell.openExternal(url); return true;
 });
 
+
+/* Nova Friends local service. It starts on demand when the Friends page opens. */
+const friendsLocalUrl = 'http://127.0.0.1:47832';
+function friendsServerEntry() {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'NovaFriendsServer', 'src', 'server.js')
+    : path.resolve(__dirname, '..', '..', 'NovaFriendsServer', 'src', 'server.js');
+}
+async function friendsServerHealthy() {
+  try {
+    const response = await fetch(friendsLocalUrl + '/health', { signal: AbortSignal.timeout(1500) });
+    if (!response.ok) return false;
+    const data = await response.json();
+    return data?.ok === true && data?.service === 'Nova Friends';
+  } catch { return false; }
+}
+async function ensureFriendsServer() {
+  if (await friendsServerHealthy()) return { running: true, alreadyRunning: true, url: friendsLocalUrl };
+  if (friendsServerStarting) return friendsServerStarting;
+  friendsServerStarting = (async () => {
+    const entry = friendsServerEntry();
+    if (!fs.existsSync(entry)) throw new Error('Не найден встроенный Nova Friends Server. Переустанови NovaLauncher или проверь папку NovaFriendsServer.');
+    const dataDir = path.join(app.getPath('userData'), 'nova-friends-data');
+    await fsp.mkdir(dataDir, { recursive: true });
+    const child = spawn(process.execPath, [entry], {
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', HOST: '127.0.0.1', PORT: '47832', NOVA_DATA_DIR: dataDir }
+    });
+    friendsServerProcess = child;
+    let childError = '';
+    child.stderr?.setEncoding('utf8');
+    child.stderr?.on('data', chunk => { childError = (childError + chunk).slice(-3000); });
+    child.on('error', error => { childError = error.message; });
+    child.on('exit', () => { if (friendsServerProcess === child) friendsServerProcess = null; });
+    for (let attempt = 0; attempt < 40; attempt++) {
+      if (await friendsServerHealthy()) return { running: true, alreadyRunning: false, url: friendsLocalUrl };
+      if (child.exitCode !== null || child.signalCode) break;
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+    if (friendsServerProcess === child) { child.kill(); friendsServerProcess = null; }
+    throw new Error('Не удалось запустить Nova Friends Server на localhost:47832.' + (childError ? ' ' + childError.trim() : ' Проверь, не занят ли порт 47832.'));
+  })();
+  try { return await friendsServerStarting; }
+  finally { friendsServerStarting = null; }
+}
+ipcMain.handle('friends:ensureServer', async () => ensureFriendsServer());
+ipcMain.handle('friends:modsStatus', async () => {
+  const root = mcDir();
+  const folders = [path.join(root, 'mods')];
+  const instancesRoot = path.join(root, 'instances', 'NovaLauncher');
+  try {
+    for (const entry of await fsp.readdir(instancesRoot, { withFileTypes: true })) {
+      if (entry.isDirectory()) folders.push(path.join(instancesRoot, entry.name, 'mods'));
+    }
+  } catch {}
+  const found = { forge: null, fabric: null };
+  for (const folder of folders) {
+    let files = [];
+    try { files = await fsp.readdir(folder, { withFileTypes: true }); } catch { continue; }
+    for (const file of files) {
+      if (!file.isFile() || !/^nova-friends.*\.jar$/i.test(file.name)) continue;
+      const lower = file.name.toLowerCase();
+      const kind = lower.includes('forge') ? 'forge' : lower.includes('fabric') ? 'fabric' : null;
+      if (!kind || found[kind]) continue;
+      try {
+        const stat = await fsp.stat(path.join(folder, file.name));
+        if (stat.isFile() && stat.size > 0) found[kind] = { file: file.name, folder };
+      } catch {}
+    }
+  }
+  return { forge: found.forge, fabric: found.fabric };
+});
 
 /* Nova Friends account/session bridge. The bearer token is encrypted with Electron safeStorage. */
 const friendsSessionFile = () => path.join(app.getPath('userData'), 'nova-friends-session.json');
