@@ -936,7 +936,19 @@ ipcMain.handle('game:stop', async () => {
   send('game:state', { running: false });
   return { stopped: true };
 });
-,'m');
+
+ipcMain.handle('server:start',async(_e,cfg={})=>{
+ if(serverProcess||serverStarting)throw new Error('Сервер уже запущен или запускается.');
+ const folder=path.resolve(String(cfg.folder||''));if(!isInsideServerRoot(folder))throw new Error('Папка сервера находится вне каталога NovaLauncher.');
+ const jar=path.join(folder,'server.jar'),eulaFile=path.join(folder,'eula.txt');
+ if(!fs.existsSync(jar))throw new Error('server.jar не найден. Создай сервер заново.');
+ if(!fs.existsSync(eulaFile)||!/^\s*eula=true\s*$/mi.test(await fsp.readFile(eulaFile,'utf8')))throw new Error('Перед запуском необходимо принять Minecraft EULA.');
+ const version=(await fsp.readFile(path.join(folder,'server-version.txt'),'utf8').catch(()=> '1.21.11')).trim()||'1.21.11';
+ const ram=Number(cfg.ram??4);if(![2,3,4,6,8,10,12,16].includes(ram))throw new Error('Выбери допустимый объём RAM.');
+ const propertiesFile=path.join(folder,'server.properties');
+ let properties=await fsp.readFile(propertiesFile,'utf8').catch(()=> '');
+ const setServerProperty=(source,key,value)=>{
+  const line=new RegExp('^'+key+'=.*$','m');
   return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\s*$/,'')+'\r\n'+key+'='+value+'\r\n');
  };
  properties=setServerProperty(properties,'online-mode','false');
@@ -962,6 +974,7 @@ ipcMain.handle('game:stop', async () => {
   return{started:true,port:serverPort,java};
  }catch(error){serverStarting=false;if(serverProcess&&serverProcess.exitCode!==null)serverProcess=null;send('server:state',{running:false,error:error.message});throw error;}
 });
+
 ipcMain.handle('server:stop',async()=>{
  const child=serverProcess;if(!child)return{running:false};
  if(child.stdin?.writable){try{child.stdin.write('stop\n');}catch{child.kill();}}else child.kill();
