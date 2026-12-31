@@ -49,7 +49,7 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
 }
 app.setAppUserModelId('com.novalauncher.desktop');
-app.whenReady().then(async () => { Menu.setApplicationMenu(null); createWindow(); const settings = await readLauncherSettings(); await setHiddenMode(Boolean(settings.hiddenMode)); });
+app.whenReady().then(async () => { Menu.setApplicationMenu(null); createWindow(); const settings = await readLauncherSettings(); await setHiddenMode(Boolean(settings.hiddenMode)); ensureFriendsModInstalled().catch(error => console.warn('Nova Friends auto-install skipped:', error.message)); });
 app.on('before-quit', () => { if (hiddenModeProcess) hiddenModeProcess.kill(); });
 ipcMain.handle('app:hiddenMode:get', async () => ({ enabled: hiddenModeEnabled, supported: process.platform === 'win32' }));
 ipcMain.handle('app:hiddenMode:set', async (_event, enabled) => setHiddenMode(enabled));
@@ -272,61 +272,57 @@ ipcMain.handle('links:open', async (_e,url) => {
 });
 
 
-ipcMain.handle('friends:modStatus', async () => {
-  const root = mcDir();
-  const jarName = 'nova-friends-forge-1.21.11.jar';
-  const locations = [path.join(root, 'mods', jarName)];
-  const instancesRoot = path.join(root, 'instances', 'NovaLauncher');
-  try {
-    for (const entry of await fsp.readdir(instancesRoot, { withFileTypes: true })) {
-      if (entry.isDirectory() && entry.name.startsWith('1.21.11-forge')) {
-        locations.push(path.join(instancesRoot, entry.name, 'mods', jarName));
-      }
-    }
-  } catch {}
-  const installed = [];
-  for (const file of locations) { try { await fsp.access(file); installed.push(file); } catch {} }
-  return { installed: installed.length > 0, files: installed };
-});
-
-ipcMain.handle('friends:installMod', async () => {
-  const bundledJar = app.isPackaged
-    ? path.join(process.resourcesPath, 'nova-friends-forge-1.21.11.jar')
-    : path.join(__dirname, '..', 'resources', 'nova-friends-forge-1.21.11.jar');
-  try { await fsp.access(bundledJar); }
-  catch { throw new Error('В этой сборке Nova Launcher ещё нет встроенного Nova Friends JAR. Обнови лаунчер до сборки с поддержкой мода.'); }
-  const stat = await fsp.stat(bundledJar);
+const friendsModJarName = 'nova-friends-forge-1.21.11.jar';
+function friendsModBundledPath() {
+  return app.isPackaged ? path.join(process.resourcesPath, friendsModJarName) : path.join(__dirname, '..', 'resources', friendsModJarName);
+}
+async function friendsModFolders() {
+  const root = mcDir(), folders = [path.join(root, 'mods')], instancesRoot = path.join(root, 'instances', 'NovaLauncher');
+  try { for (const entry of await fsp.readdir(instancesRoot, { withFileTypes: true })) if (entry.isDirectory() && entry.name.startsWith('1.21.11-forge')) folders.push(path.join(instancesRoot, entry.name, 'mods')); } catch {}
+  return [...new Set(folders)];
+}
+async function validateFriendsBundledJar() {
+  const file = friendsModBundledPath(), stat = await fsp.stat(file);
   if (stat.size < 1024) throw new Error('Встроенный Nova Friends JAR повреждён или пуст.');
-  const fd = await fsp.open(bundledJar, 'r');
-  try {
-    const head = Buffer.alloc(4); await fd.read(head, 0, 4, 0);
-    if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('Встроенный файл Nova Friends не является JAR-архивом.');
-  } finally { await fd.close(); }
-  const root = mcDir();
-  const targets = [path.join(root, 'mods')];
-  const instancesRoot = path.join(root, 'instances', 'NovaLauncher');
-  try {
-    for (const entry of await fsp.readdir(instancesRoot, { withFileTypes: true })) {
-      if (entry.isDirectory() && entry.name.startsWith('1.21.11-forge')) targets.push(path.join(instancesRoot, entry.name, 'mods'));
-    }
-  } catch {}
-  const installed = [];
-  for (const folder of [...new Set(targets)]) {
+  const fd = await fsp.open(file, 'r');
+  try { const head = Buffer.alloc(4); await fd.read(head, 0, 4, 0); if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('Встроенный Nova Friends не является JAR-архивом.'); } finally { await fd.close(); }
+  return file;
+}
+async function ensureFriendsModInstalled() {
+  const source = await validateFriendsBundledJar(), installed = [];
+  for (const folder of await friendsModFolders()) {
     await fsp.mkdir(folder, { recursive: true });
-    const dest = path.join(folder, 'nova-friends-forge-1.21.11.jar');
-    const temp = dest + '.download';
-    await fsp.rm(temp, { force: true });
-    try {
-      await fsp.copyFile(bundledJar, temp);
-      await fsp.rm(dest, { force: true });
-      await fsp.rename(temp, dest);
-      installed.push(dest);
-    } catch (error) {
-      await fsp.rm(temp, { force: true });
-      throw new Error('Не удалось установить встроенный Nova Friends: ' + error.message);
+    const dest = path.join(folder, friendsModJarName), disabled = dest + '.disabled';
+    try { await fsp.access(dest); installed.push(dest); continue; } catch {}
+    try { await fsp.access(disabled); installed.push(disabled); continue; } catch {}
+    const temp = dest + '.download'; await fsp.copyFile(source, temp); await fsp.rename(temp, dest); installed.push(dest);
+  }
+  return installed;
+}
+ipcMain.handle('friends:modStatus', async () => {
+  const files = [];
+  for (const folder of await friendsModFolders()) {
+    const jar = path.join(folder, friendsModJarName);
+    try { await fsp.access(jar); files.push({ path: jar, enabled: true }); continue; } catch {}
+    try { await fsp.access(jar + '.disabled'); files.push({ path: jar + '.disabled', enabled: false }); } catch {}
+  }
+  return { installed: files.length > 0, enabled: files.some(file => file.enabled), files };
+});
+ipcMain.handle('friends:installMod', async () => ({ installed: true, files: await ensureFriendsModInstalled(), source: 'bundled' }));
+ipcMain.handle('friends:setModEnabled', async (_event, enabled) => {
+  await ensureFriendsModInstalled();
+  const changed = [];
+  for (const folder of await friendsModFolders()) {
+    const jar = path.join(folder, friendsModJarName), disabled = jar + '.disabled';
+    if (enabled) {
+      try { await fsp.access(disabled); await fsp.rm(jar, { force: true }); await fsp.rename(disabled, jar); changed.push(jar); }
+      catch { try { await fsp.access(jar); changed.push(jar); } catch {} }
+    } else {
+      try { await fsp.access(jar); await fsp.rm(disabled, { force: true }); await fsp.rename(jar, disabled); changed.push(disabled); }
+      catch { try { await fsp.access(disabled); changed.push(disabled); } catch {} }
     }
   }
-  return { installed: true, files: installed, source: 'bundled' };
+  return { enabled: Boolean(enabled), files: changed };
 });
 
 /* Nova Friends account/session bridge. The bearer token is encrypted with Electron safeStorage. */
