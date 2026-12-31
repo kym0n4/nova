@@ -314,8 +314,9 @@
  </div>
  <div class="panel">
   <div class="panel-head"><h3>Nova Friends для Minecraft</h3><span class="hint">Forge 1.21.11</span></div>
-  <p class="muted">Установи мод прямо из лаунчера. После входа в аккаунт переписка будет доступна и здесь, и в игре по клавише K.</p>
-  <div class="actions"><button class="primary" id="installNovaFriendsMod">УСТАНОВИТЬ NOVA FRIENDS</button><span class="hint" id="novaFriendsModStatus">Мод встроен в установщик Nova Launcher.</span></div>
+  <p class="muted">Мод устанавливается автоматически вместе с NovaLauncher. Включай или выключай его здесь; после изменения перезапусти Minecraft.</p>
+  <label class="toggle-row"><input type="checkbox" id="novaFriendsModToggle"> Включить Nova Friends в Minecraft</label>
+  <p class="hint" id="novaFriendsModStatus">Проверяем состояние мода…</p>
  </div>
  <div class="friends-layout">
   <div class="panel friends-sidebar"><div class="panel-head"><h3>Друзья</h3><span class="friends-count" id="friendsCount">0</span></div><div class="friends-add-row"><input id="novaFriendNick" maxlength="16" placeholder="Ник Nova"><button class="primary" id="novaFriendAdd">＋ ДОБАВИТЬ</button></div><div id="friendsRequests" class="friends-requests"></div><div class="friends-group-tools"><div class="panel-head"><h3>Группы</h3><button class="outline" type="button" id="friendsCreateGroup">＋ СОЗДАТЬ</button></div><div id="novaGroupsList" class="friends-list"><div class="friends-empty">Групп пока нет.</div></div><div id="friendsGroupForm" hidden><label>Название группы<input id="friendsGroupName" maxlength="40" placeholder="Например, Наша команда"></label><div id="friendsGroupMembers" class="friends-group-members"></div><div class="actions"><button class="primary" type="button" id="friendsGroupSave">СОЗДАТЬ ГРУППУ</button><button class="outline" type="button" id="friendsGroupCancel">ОТМЕНА</button></div></div></div><div id="novaFriendsList" class="friends-list"><div class="friends-empty"><span>♧</span><b>Войди в аккаунт</b><p>После входа здесь появятся друзья и входящие заявки.</p></div></div></div>
