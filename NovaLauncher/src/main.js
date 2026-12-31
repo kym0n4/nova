@@ -431,10 +431,11 @@ ipcMain.handle('friends:setServer', async (_e, baseUrl) => {
 ipcMain.handle('friends:auth', async (_e, cfg) => {
   const password = String(cfg.password || '');
   if (password.length < 6 || password.length > 128) throw new Error('Пароль должен содержать от 6 до 128 символов.');
-  const baseUrl = String(cfg.baseUrl || '').replace(/\/+$/, '');
-  const url = new URL(baseUrl);
+  let baseUrl = String(cfg.baseUrl || '').replace(/\/+$/, '');
+  let url = new URL(baseUrl);
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('Укажи HTTPS-адрес Nova Friends Server.');
-  if (url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname)) await ensureFriendsServer();
+  if (url.protocol === 'http:' && url.hostname === 'localhost' && url.port === '47832') { baseUrl = 'http://127.0.0.1:47832'; url = new URL(baseUrl); }
+  if (url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname) && url.port === '47832') await ensureFriendsServer();
   let response;
   try {
     response = await fetch(baseUrl + (cfg.register ? '/v1/register' : '/v1/login'), {
