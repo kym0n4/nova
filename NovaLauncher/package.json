@@ -53,7 +53,17 @@
       "installerHeader": "build/installerHeader.bmp",
       "installerSidebar": "build/installerSidebar.bmp",
       "include": "build/installer.nsh"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "../NovaFriendsServer",
+        "to": "NovaFriendsServer",
+        "filter": [
+          "src/**",
+          "package.json"
+        ]
+      }
+    ]
   },
   "author": "LINE TEAM",
   "dependencies": {
