@@ -63,6 +63,13 @@ app.setAppUserModelId('com.novalauncher.desktop');
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   const settings = await readLauncherSettings();
+  // One-time reset: older builds could leave hidden mode enabled with a broken preload.
+  if (!settings.hiddenModeMigrated) {
+    settings.hiddenMode = false;
+    settings.hiddenModeMigrated = true;
+    await fsp.mkdir(app.getPath('userData'), { recursive: true });
+    await fsp.writeFile(launcherSettingsFile(), JSON.stringify(settings, null, 2));
+  }
   launchHidden = process.platform === 'win32' && Boolean(settings.hiddenMode);
   createWindow();
   await setHiddenMode(Boolean(settings.hiddenMode));
