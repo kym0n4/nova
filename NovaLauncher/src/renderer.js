@@ -140,12 +140,19 @@ $('languageSelect').addEventListener('change',event=>{
  localStorage.setItem('nova-language',language);
  applyInterfaceLanguage(language);
 });
-/* Translate text added later by asynchronous screens, catalogs and chat updates. */
+/* Translate dynamically added UI without watching every text edit.
+   The previous whole-document observer rescanned the entire interface on every
+   progress/chat update and could make the renderer sluggish. */
+let languageApplyTimer=null;
 const languageObserver=new MutationObserver(records=>{
- if(!records.some(record=>record.type==='childList'||record.type==='characterData'))return;
- applyInterfaceLanguage(localStorage.getItem('nova-language')||'ru');
+ if(!records.some(record=>record.type==='childList' && record.addedNodes.length && record.target?.nodeName!=='OPTION'))return;
+ if(languageApplyTimer!==null)clearTimeout(languageApplyTimer);
+ languageApplyTimer=setTimeout(()=>{
+  languageApplyTimer=null;
+  applyInterfaceLanguage(localStorage.getItem('nova-language')||'ru');
+ },120);
 });
-languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+languageObserver.observe(document.body,{subtree:true,childList:true});
 
 function msg(id,text){$(id).textContent=text}
 function setNick(name){$('nickname').value=name;$('settingsNick').value=name;$('sideNick').textContent=name||'Игрок';$('statNick').textContent=name||'Игрок'}
@@ -311,8 +318,20 @@ $('searchPacks').onclick=()=>searchCatalog('resourcepacks');
 $('searchShaders').onclick=()=>searchCatalog('shaderpacks');
 
 async function checkJava(){
- const r=await window.nova.checkJava();$('javaTitle').textContent=r.installed?`Java ${r.version} обнаружена`:'Java не найдена';$('javaDetail').textContent=r.installed?'Среда выполнения доступна.':'Установи Java для запуска Minecraft и сервера.';
- $('statJava').textContent=r.installed?'Найдена':'Не найдена';$('statJavaDetail').textContent=r.version||'Нужна установка';
+ const title=$('javaTitle'),detail=$('javaDetail');
+ title.textContent='Проверяем Java…';detail.textContent='Проверка системной установки Java.';
+ try{
+  const r=await window.nova.checkJava();
+  title.textContent=r.installed?`Java ${r.version} обнаружена`:'Java не найдена';
+  detail.textContent=r.installed?'Среда выполнения доступна.':'Установи Java для запуска Minecraft и сервера.';
+  $('statJava').textContent=r.installed?'Найдена':'Не найдена';
+  $('statJavaDetail').textContent=r.version||'Нужна установка';
+ }catch(error){
+  title.textContent='Не удалось проверить Java';
+  detail.textContent='Проверка завершилась ошибкой: '+(error?.message||String(error));
+  $('statJava').textContent='Ошибка';
+  $('statJavaDetail').textContent='Нажми «Проверить», чтобы повторить.';
+ }
 }
 $('checkJava').onclick=checkJava;
 $('downloadJava').onclick=async()=>{
