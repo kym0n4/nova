@@ -908,6 +908,16 @@ ipcMain.handle('game:install', async (_e, cfg) => {
   send('game:progress', { stage: 'done', message: 'Minecraft установлен и готов к запуску.' });
   return { installed: true, version: String(cfg.version), folder: path.join(mcDir(), 'instances', 'NovaLauncher', String(cfg.version)) };
 });
+ipcMain.handle('game:installOptifine', async (_e, cfg) => {
+  const version = String(cfg?.version || '');
+  const loader = String(cfg?.loader || 'vanilla');
+  const modloader = await resolveModloader(version, loader);
+  if (modloader?.name !== 'forge') throw new Error('Для OptiFine выбери Forge в поле «Тип установки». Fabric, NeoForge и Vanilla не поддерживаются.');
+  const instancePath = path.join(mcDir(), 'instances', 'NovaLauncher', `${version}-forge-${modloader.version}`);
+  send('game:progress', { stage: 'optifine', message: 'Скачиваем OptiFine с официального сайта…' });
+  const installed = await installOptiFine(version, modloader.version, instancePath);
+  return { installed: true, file: path.basename(installed) };
+});
 ipcMain.handle('game:launch', async (_e, cfg) => {
   if (gameProcess && !gameProcess.killed) throw new Error('Minecraft уже запущен.');
   const instance = await createOfflineGame(cfg);
