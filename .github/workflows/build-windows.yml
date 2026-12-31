@@ -54,14 +54,18 @@ jobs:
         working-directory: NovaFriendsMod/forge-1.21.11
         shell: pwsh
         run: |
-          $maxAttempts = 3
+          # ForgeGradle downloads and remaps large Minecraft artifacts from remote
+          # Maven endpoints; transient HTTP timeouts can occur on hosted runners.
+          # Keep the Gradle cache between attempts and retry with a longer backoff.
+          $maxAttempts = 5
           for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
             Write-Host "Nova Friends Forge build attempt $attempt of $maxAttempts"
-            gradle clean build --no-daemon --stacktrace
+            gradle build --no-daemon --stacktrace
             if ($LASTEXITCODE -eq 0) { exit 0 }
             if ($attempt -lt $maxAttempts) {
-              Write-Warning "ForgeGradle build failed; retrying in 20 seconds."
-              Start-Sleep -Seconds 20
+              $delay = 30 * $attempt
+              Write-Warning "ForgeGradle build failed (often a transient Maven timeout); retrying in $delay seconds."
+              Start-Sleep -Seconds $delay
             }
           }
           exit 1
