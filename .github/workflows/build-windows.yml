@@ -36,7 +36,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.2.0'
+          gradle-version: '9.3.0'
 
       - name: Build Nova Visuals Fabric mod
         working-directory: HovaVisuals/fabric-1.21.11
