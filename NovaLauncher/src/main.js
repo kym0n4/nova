@@ -69,7 +69,7 @@ app.whenReady().then(async () => {
   ensureFriendsModInstalled().catch(error => console.warn('Nova Friends auto-install skipped:', error.message));
 });
 app.on('before-quit', () => { if (hiddenModeProcess) hiddenModeProcess.kill(); });
-ipcMain.handle('app:hiddenMode:get', async () => ({ enabled: hiddenModeEnabled, supported: process.platform === 'win32' }));
+ipcMain.handle('app:memoryInfo', async () => {\n  const totalGb = Math.floor(require('node:os').totalmem() / (1024 ** 3));\n  return { totalGb, maxGb: Math.max(2, totalGb - 2) };\n});\nipcMain.handle('app:hiddenMode:get', async () => ({ enabled: hiddenModeEnabled, supported: process.platform === 'win32' }));
 ipcMain.handle('app:hiddenMode:set', async (_event, enabled) => setHiddenMode(enabled));
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
@@ -842,10 +842,14 @@ async function createOfflineGame(cfg) {
   }
   const modloader = await resolveModloader(version, cfg.loader || 'vanilla');
   const serverTarget = cfg.serverAddress ? parseMinecraftServerAddress(cfg.serverAddress) : null;
+  const instancePath = path.join(root, 'instances', 'NovaLauncher', modloader ? `${version}-${modloader.name}-${modloader.version}` : version);
+  const maxMemory = Math.max(1024, Math.min(32768, Math.round(Number(cfg.maxMemory) || 4096)));
   const instance = new Instance({
     version,
+    minMemory: 512,
+    maxMemory,
     auth: offlineAuth(nickname),
-    paths: { root, instance: path.join(root, 'instances', 'NovaLauncher', modloader ? `${version}-${modloader.name}-${modloader.version}` : version) },
+    paths: { root, instance: instancePath },
     javaExecutable,
     ...(serverTarget ? { args: { game: ['--server',serverTarget.host,...(serverTarget.port?['--port',String(serverTarget.port)]:[])].join(' ') } } : {}),
     ...(modloader ? { modloader } : {})
@@ -866,6 +870,29 @@ ipcMain.handle('game:launch', async (_e, cfg) => {
   const instance = await createOfflineGame(cfg);
   send('game:progress', { stage: 'install', message: 'Проверяем и докачиваем файлы игры…' });
   await instance.install();
+  if (cfg.fpsBoost) {
+    const optionsFile = path.join(instancePath, 'options.txt');
+    let options = '';
+    try { options = await fsp.readFile(optionsFile, 'utf8'); } catch {}
+    const optimizations = {
+      graphics: 'fast',
+      renderDistance: '8',
+      simulationDistance: '5',
+      entityDistanceScaling: '0.75',
+      particles: '2',
+      biomeBlendRadius: '0',
+      clouds: 'false',
+      entityShadows: 'false'
+    };
+    const lines = options.split(/\\r?\\n/).filter(Boolean);
+    for (const [key, value] of Object.entries(optimizations)) {
+      const index = lines.findIndex(line => line.startsWith(key + ':'));
+      if (index >= 0) lines[index] = key + ':' + value;
+      else lines.push(key + ':' + value);
+    }
+    await fsp.mkdir(instancePath, { recursive: true });
+    await fsp.writeFile(optionsFile, lines.join('\\n') + '\\n', 'utf8');
+  }
   send('game:progress', { stage: 'launch', message: 'Запускаем Minecraft Java Edition…' });
   gameProcess = await instance.launch();
   gameProcess.stdout?.on('data', data => send('game:log', { step: 'stdout', message: data.toString() }));
