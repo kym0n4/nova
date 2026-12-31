@@ -88,25 +88,60 @@ function mcDir() {
   if (process.platform === 'darwin') return path.join(app.getPath('home'), 'Library', 'Application Support', 'minecraft');
   return path.join(app.getPath('home'), '.minecraft');
 }
-function getJson(url) {
+function getJson(url, redirects = 0) {
   return new Promise((resolve, reject) => {
-    https.get(url, {headers:{'User-Agent':'NovaLauncher/0.6.0 (https://github.com/kym0n4/nova)'}}, res => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) return getJson(res.headers.location).then(resolve,reject);
-      let data=''; res.setEncoding('utf8'); res.on('data',d=>data+=d); res.on('end',()=> {
-        try { resolve(JSON.parse(data)); } catch(e) { reject(e); }
+    let target;
+    try { target = new URL(url); } catch { reject(new Error('Некорректная ссылка загрузки: ' + url)); return; }
+    if (target.protocol !== 'https:') { reject(new Error('Разрешены только HTTPS-ссылки загрузки.')); return; }
+    if (redirects > 8) { reject(new Error('Слишком много перенаправлений при обращении к серверу загрузки.')); return; }
+    const request = https.get(target, {headers:{'User-Agent':'NovaLauncher/0.6.0 (https://github.com/kym0n4/nova)','Accept':'application/json'}}, response => {
+      if ([301,302,303,307,308].includes(response.statusCode) && response.headers.location) {
+        response.resume();
+        return getJson(new URL(response.headers.location, target).toString(), redirects + 1).then(resolve, reject);
+      }
+      if (response.statusCode !== 200) {
+        response.resume();
+        return reject(new Error('Сервер загрузки вернул HTTP ' + response.statusCode + ' (' + target.hostname + ').'));
+      }
+      let data = '';
+      response.setEncoding('utf8');
+      response.on('data', chunk => { data += chunk; if (data.length > 10 * 1024 * 1024) request.destroy(new Error('Ответ сервера слишком большой.')); });
+      response.on('end', () => {
+        try { resolve(JSON.parse(data)); }
+        catch { reject(new Error('Сервер загрузки вернул некорректный JSON (' + target.hostname + ').')); }
       });
-    }).on('error',reject);
+      response.on('error', reject);
+    });
+    request.setTimeout(30000, () => request.destroy(new Error('Тайм-аут ответа от ' + target.hostname + '. Проверь интернет и попробуй снова.')));
+    request.on('error', reject);
   });
 }
-function download(url, dest) {
-  return new Promise((resolve,reject) => {
-    const request = https.get(url, {headers:{'User-Agent':'NovaLauncher/0.6.0 (https://github.com/kym0n4/nova)'}}, response => {
-      if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) return download(response.headers.location,dest).then(resolve,reject);
-      if (response.statusCode !== 200) return reject(new Error(`HTTP ${response.statusCode}`));
+function download(url, dest, redirects = 0) {
+  return new Promise((resolve, reject) => {
+    let target;
+    try { target = new URL(url); } catch { reject(new Error('Некорректная ссылка скачивания.')); return; }
+    if (target.protocol !== 'https:') { reject(new Error('Скачивание разрешено только по HTTPS.')); return; }
+    if (redirects > 8) { reject(new Error('Слишком много перенаправлений при скачивании файла сервера.')); return; }
+    const request = https.get(target, {headers:{'User-Agent':'NovaLauncher/0.6.0 (https://github.com/kym0n4/nova)','Accept':'*/*'}}, response => {
+      if ([301,302,303,307,308].includes(response.statusCode) && response.headers.location) {
+        response.resume();
+        return download(new URL(response.headers.location, target).toString(), dest, redirects + 1).then(resolve, reject);
+      }
+      if (response.statusCode !== 200) {
+        response.resume();
+        return reject(new Error('Не удалось скачать файл сервера: HTTP ' + response.statusCode + ' (' + target.hostname + ').'));
+      }
       const file = fs.createWriteStream(dest);
-      pipeline(response,file).then(resolve).catch(reject);
+      pipeline(response, file).then(resolve).catch(async error => {
+        try { await fsp.rm(dest, {force:true}); } catch {}
+        reject(new Error('Ошибка записи скачанного файла: ' + error.message));
+      });
     });
-    request.on('error',reject);
+    request.setTimeout(30000, () => request.destroy(new Error('Загрузка с ' + target.hostname + ' прервалась: нет ответа 30 секунд. Проверь интернет и повтори попытку.')));
+    request.on('error', async error => {
+      try { await fsp.rm(dest, {force:true}); } catch {}
+      reject(new Error('Ошибка соединения с ' + target.hostname + ': ' + error.message));
+    });
   });
 }
 
