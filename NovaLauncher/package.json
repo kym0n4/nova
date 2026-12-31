@@ -1,6 +1,6 @@
 {
   "name": "novalauncher",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "NovaLauncher Minecraft Java launcher by LINE TEAM",
   "main": "src/main.js",
   "scripts": {
