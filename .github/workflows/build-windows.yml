@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - "NovaLauncher/**"
+      - "NovaFriendsMod/**"
       - "NovaVisualsApp/**"
       - "HovaVisuals/**"
       - ".github/workflows/build-windows.yml"
@@ -51,7 +52,19 @@ jobs:
 
       - name: Build Nova Friends Forge mod
         working-directory: NovaFriendsMod/forge-1.21.11
-        run: gradle clean build --no-daemon
+        shell: pwsh
+        run: |
+          $maxAttempts = 3
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+            Write-Host "Nova Friends Forge build attempt $attempt of $maxAttempts"
+            gradle clean build --no-daemon --stacktrace
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            if ($attempt -lt $maxAttempts) {
+              Write-Warning "ForgeGradle build failed; retrying in 20 seconds."
+              Start-Sleep -Seconds 20
+            }
+          }
+          exit 1
 
       - name: Bundle Nova Friends JAR into NovaLauncher
         working-directory: .
