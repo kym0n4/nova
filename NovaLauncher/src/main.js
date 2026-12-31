@@ -567,11 +567,11 @@ ipcMain.handle('server:start',async(_e,cfg={})=>{
  // This is only applied to servers stored inside NovaLauncher's managed server folder.
  const setServerProperty=(source,key,value)=>{
   const line=new RegExp('^'+key+'=.*$','m');
-  return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\\s*$/,'')+'\\r\\n'+key+'='+value+'\\r\\n');
+  return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\s*$/,'')+'\r\n'+key+'='+value+'\r\n');
  };
  properties=setServerProperty(properties,'online-mode','false');
  await fsp.writeFile(propertiesFile,properties,'utf8');
- const portMatch=properties.match(/^server-port=(\\d+)$/m);serverPort=validateServerPort(portMatch?portMatch[1]:25565);
+ const portMatch=properties.match(/^server-port=(\d+)$/m);serverPort=validateServerPort(portMatch?portMatch[1]:25565);
  serverStarting=true;send('server:state',{running:false,starting:true});
  try{
   const {RuntimeManager,getJavaComponent}=require('node-launcher-kit'),manager=new RuntimeManager(path.join(mcDir(),'java'));
