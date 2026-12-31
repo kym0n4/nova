@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('nova', {
   setHiddenMode: enabled => ipcRenderer.invoke('app:hiddenMode:set', enabled),
   checkUpdates: () => ipcRenderer.invoke('app:checkUpdates'),
 
+  ensureFriendsServer: () => ipcRenderer.invoke('friends:ensureServer'),
+  friendsModsStatus: () => ipcRenderer.invoke('friends:modsStatus'),
   friendsAuth: cfg => ipcRenderer.invoke('friends:auth', cfg),
   friendsApi: cfg => ipcRenderer.invoke('friends:api', cfg),
   friendsSession: () => ipcRenderer.invoke('friends:session'),
