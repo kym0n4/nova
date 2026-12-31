@@ -560,7 +560,382 @@ ipcMain.handle('server:start',async(_e,cfg={})=>{
  if(!fs.existsSync(eulaFile)||!/^\s*eula=true\s*$/mi.test(await fsp.readFile(eulaFile,'utf8')))throw new Error('Перед запуском необходимо принять Minecraft EULA.');
  const version=(await fsp.readFile(path.join(folder,'server-version.txt'),'utf8').catch(()=> '1.21.11')).trim()||'1.21.11';
  const ram=Number(cfg.ram??4);if(![2,3,4,6,8,10,12,16].includes(ram))throw new Error('Выбери допустимый объём RAM.');
- const properties=await fsp.readFile(path.join(folder,'server.properties'),'utf8').catch(()=> '');
+ const propertiesFile=path.join(folder,'server.properties');
+ let properties=await fsp.readFile(propertiesFile,'utf8').catch(()=> '');
+ // NovaLauncher starts Minecraft with offlineAuth(nickname), so its own managed
+ // private server must use offline mode as well or Minecraft rejects the session.
+ // This is only applied to servers stored inside NovaLauncher's managed server folder.
+ const setServerProperty=(source,key,value)=>{
+  const line=new RegExp('^'+key+'=.*
+ serverStarting=true;send('server:state',{running:false,starting:true});
+ try{
+  const {RuntimeManager,getJavaComponent}=require('node-launcher-kit'),manager=new RuntimeManager(path.join(mcDir(),'java'));
+  manager.on('progress',progress=>send('server:log','Подготовка Java: '+JSON.stringify(progress)+'\n'));
+  send('server:log','Подготавливаем Java для Minecraft '+version+'…\n');
+  const java=await manager.use(await getJavaComponent(version));if(!java)throw new Error('Не удалось получить путь к Java.');
+  const child=spawn(java,['-Xms'+ram+'G','-Xmx'+ram+'G','-jar','server.jar','nogui'],{cwd:folder,windowsHide:true,stdio:['pipe','pipe','pipe']});
+  serverProcess=child;serverProcess._novaStartedAt=Date.now();serverLog=[];
+  const savedSchedule=JSON.parse(await fsp.readFile(path.join(folder,'nova-schedule.json'),'utf8').catch(()=> '[]'));activateScheduledTasks(savedSchedule);
+  const onData=data=>{const chunk=data.toString();serverLog.push(chunk);if(serverLog.length>300)serverLog.splice(0,serverLog.length-300);send('server:log',chunk);};
+  child.stdout.on('data',onData);child.stderr.on('data',onData);
+  child.on('close',(code,signal)=>{if(serverProcess===child)serverProcess=null;serverStarting=false;send('server:state',{running:false,code,signal});});
+  await new Promise((resolve,reject)=>{
+   const onSpawn=()=>{child.removeListener('error',onError);serverStarting=false;send('server:state',{running:true,port:serverPort});resolve();};
+   const onError=error=>{child.removeListener('spawn',onSpawn);if(serverProcess===child)serverProcess=null;serverStarting=false;send('server:state',{running:false,error:error.message});reject(new Error('Не удалось запустить Java: '+error.message));};
+   child.once('spawn',onSpawn);child.once('error',onError);
+  });
+  return{started:true,port:serverPort,java};
+ }catch(error){serverStarting=false;if(serverProcess&&serverProcess.exitCode!==null)serverProcess=null;send('server:state',{running:false,error:error.message});throw error;}
+});
+ipcMain.handle('server:stop',async()=>{
+ const child=serverProcess;if(!child)return{running:false};
+ if(child.stdin?.writable){try{child.stdin.write('stop\n');}catch{child.kill();}}else child.kill();
+ const timer=setTimeout(()=>{if(serverProcess===child&&child.exitCode===null&&child.signalCode===null)child.kill();},10000);
+ child.once('close',()=>clearTimeout(timer));return{stopping:true};
+});
+
+function assertManagedServer(folder){
+ const resolved=path.resolve(String(folder||''));
+ if(!isInsideServerRoot(resolved))throw new Error('Папка сервера находится вне каталога NovaLauncher.');
+ let meta;try{meta=JSON.parse(fs.readFileSync(path.join(resolved,'nova-server.json'),'utf8'));}catch{throw new Error('Данные сервера не найдены.');}
+ if(!Number.isInteger(meta.rconPort)||!meta.rconPassword)throw new Error('Для этого сервера не настроен RCON. Пересоздай сервер, чтобы включить управление игроками.');
+ return{folder:resolved,meta};
+}
+function rconCommand(meta,command){
+ return new Promise((resolve,reject)=>{
+  const socket=net.createConnection({host:'127.0.0.1',port:meta.rconPort});
+  let buffer=Buffer.alloc(0),stage='auth',done=false;
+  const finish=(error,value)=>{if(done)return;done=true;socket.destroy();if(error)reject(error);else resolve(value);};
+  const packet=(id,type,payload)=>{const body=Buffer.concat([Buffer.from(payload,'utf8'),Buffer.from([0,0])]);const out=Buffer.alloc(12+body.length);out.writeInt32LE(8+body.length,0);out.writeInt32LE(id,4);out.writeInt32LE(type,8);body.copy(out,12);return out;};
+  socket.setTimeout(5000,()=>finish(new Error('RCON не отвечает. Убедись, что сервер полностью запущен.')));
+  socket.on('error',error=>finish(new Error('RCON: '+error.message)));
+  socket.on('connect',()=>socket.write(packet(1,3,meta.rconPassword)));
+  socket.on('data',chunk=>{
+   buffer=Buffer.concat([buffer,chunk]);
+   while(buffer.length>=4){
+    const length=buffer.readInt32LE(0);
+    if(length<10||length>1048576){finish(new Error('Некорректный ответ RCON.'));return;}
+    if(buffer.length<length+4)return;
+    const id=buffer.readInt32LE(4),body=buffer.subarray(12,length+2).toString('utf8');
+    buffer=buffer.subarray(length+4);
+    if(stage==='auth'&&id===-1){finish(new Error('RCON отклонил пароль. Перезапусти сервер.'));return;}
+    if(stage==='auth'&&id===1){stage='command';socket.write(packet(2,2,command));continue;}
+    if(stage==='command'&&id===2){finish(null,body);return;}
+   }
+  });
+ });
+}
+function safePlayerName(value){
+ const name=String(value||'').trim();
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(name))throw new Error('Некорректный ник игрока.');
+ return name;
+}
+ipcMain.handle('server:players',async(_e,folder)=>{
+ const {folder:root,meta}=assertManagedServer(folder);
+ let online=[];
+ if(serverProcess&&serverProcess.exitCode===null){
+  try{const response=await rconCommand(meta,'list');const match=response.match(/: (.*)$/m);online=match&&match[1]?match[1].split(',').map(x=>x.trim()).filter(Boolean):[];}catch{}
+ }
+ let cache=[];try{cache=JSON.parse(await fsp.readFile(path.join(root,'usercache.json'),'utf8'));}catch{}
+ const onlineSet=new Set(online.map(x=>x.toLowerCase()));
+ const history=cache.map(x=>({name:String(x.name||''),online:onlineSet.has(String(x.name||'').toLowerCase()),lastSeen:x.expiresOn||''})).filter(x=>/^[A-Za-z0-9_]{3,16}$/.test(x.name));
+ for(const name of online)if(!history.some(x=>x.name.toLowerCase()===name.toLowerCase()))history.unshift({name,online:true,lastSeen:''});
+ return{online:online.map(name=>({name,online:true})),history:history.sort((a,b)=>Number(b.online)-Number(a.online))};
+});
+ipcMain.handle('server:player:details',async(_e,cfg={})=>{
+ const {folder,meta}=assertManagedServer(cfg.folder),name=safePlayerName(cfg.name);
+ const ops=JSON.parse(await fsp.readFile(path.join(folder,'ops.json'),'utf8').catch(()=> '[]'));
+ const bans=JSON.parse(await fsp.readFile(path.join(folder,'banned-players.json'),'utf8').catch(()=> '[]'));
+ const operator=ops.some(x=>String(x.name).toLowerCase()===name.toLowerCase());
+ const banned=bans.some(x=>String(x.name).toLowerCase()===name.toLowerCase());
+ if(!cfg.online)return{name,online:false,health:null,food:null,inventory:'Игрок сейчас офлайн.',operator,banned};
+ const [health,food,inventory]=await Promise.all([
+  rconCommand(meta,'data get entity '+name+' Health').catch(()=>''),
+  rconCommand(meta,'data get entity '+name+' foodLevel').catch(()=>''),
+  rconCommand(meta,'data get entity '+name+' Inventory').catch(()=>'')
+ ]);
+ const getNumber=value=>{const hit=String(value).match(/-?\d+(?:\.\d+)?/);return hit?Number(hit[0]):null;};
+ return{name,online:true,health:getNumber(health),food:getNumber(food),inventory:String(inventory||'Инвентарь не получен.').slice(0,5000),operator,banned};
+});
+ipcMain.handle('server:player:action',async(_e,cfg={})=>{
+ const {meta}=assertManagedServer(cfg.folder),name=safePlayerName(cfg.name),action=String(cfg.action||'');
+ if(action==='op'||action==='deop'||action==='ban'||action==='unban'){
+  if(!serverProcess||serverProcess.exitCode!==null)throw new Error('Запусти выбранный сервер, чтобы банить и разбанивать игроков.');
+  return{result:await rconCommand(meta,action+' '+name)};
+ }
+ if(!serverProcess||serverProcess.exitCode!==null)throw new Error('Сервер должен быть запущен для изменения HP и еды.');
+ const commands={
+  damage:'damage '+name+' 2',
+  heal:'effect give '+name+' minecraft:instant_health 1 10 true',
+  hunger:'effect give '+name+' minecraft:hunger 5 1 true',
+  feed:'effect give '+name+' minecraft:saturation 5 5 true'
+ };
+ if(!commands[action])throw new Error('Неизвестное действие.');
+ return{result:await rconCommand(meta,commands[action])};
+});
+
+ipcMain.handle('server:broadcastTitle',async(_e,cfg={})=>{
+ const {meta}=assertManagedServer(cfg.folder);
+ const title=String(cfg.title||'').trim().slice(0,180);
+ const subtitle=String(cfg.subtitle||'').trim().slice(0,180);
+ const color=String(cfg.color||'gold');
+ const seconds=Math.max(1,Math.min(10,Number(cfg.seconds)||5));
+ if(!title)throw new Error('Введи текст объявления.');
+ if(!['gold','white','green','red','aqua','light_purple'].includes(color))throw new Error('Недопустимый цвет объявления.');
+ const component=value=>JSON.stringify({text:value,color});
+ await rconCommand(meta,'title @a times 10 '+(seconds*20)+' 10');
+ if(subtitle)await rconCommand(meta,'title @a subtitle '+component(subtitle));
+ await rconCommand(meta,'title @a title '+component(title));
+ return{sent:true};
+});
+
+ipcMain.handle('server:command',async(_e,command)=>{
+ const child=serverProcess;
+ if(!child||child.exitCode!==null||!child.stdin?.writable)throw new Error('Сервер ещё не готов принимать команды или уже остановлен.');
+ const safe=String(command??'').replace(/[\r\n]/g,'').trim().replace(/^\/+/, '').slice(0,200);
+ if(!safe)throw new Error('Введите команду.');
+ await new Promise((resolve,reject)=>child.stdin.write(safe+'\n',error=>error?reject(error):resolve()));
+ send('server:log','> '+safe+'\n');
+ return{sent:true,command:safe};
+});
+
+
+/* Nova server suite */
+const schedulerTimers=new Map();
+function safeSuiteServer(folder){const x=assertManagedServer(folder);return{root:x.folder,meta:x.meta};}
+ipcMain.handle('server:backups:list',async(_e,folder)=>{const {root}=safeSuiteServer(folder),base=path.join(root,'backups');await fsp.mkdir(base,{recursive:true});const out=[];for(const e of await fsp.readdir(base,{withFileTypes:true})){if(!e.isDirectory())continue;const full=path.join(base,e.name),st=await fsp.stat(full);out.push({name:e.name,path:full,created:st.mtime.toISOString()});}return out.sort((a,b)=>b.created.localeCompare(a.created));});
+ipcMain.handle('server:backups:create',async(_e,folder)=>{const {root}=safeSuiteServer(folder);if(serverProcess&&serverProcess.exitCode===null)throw new Error('Для целостной копии сначала останови сервер.');const names=['world','world_nether','world_the_end'].filter(n=>fs.existsSync(path.join(root,n)));if(!names.length)throw new Error('Папки мира ещё нет. Сначала запусти сервер хотя бы один раз.');const base=path.join(root,'backups');await fsp.mkdir(base,{recursive:true});const name='backup-'+new Date().toISOString().replace(/[:.]/g,'-'),dest=path.join(base,name);await fsp.mkdir(dest);try{for(const n of names)await fsp.cp(path.join(root,n),path.join(dest,n),{recursive:true,dereference:false,errorOnExist:true});}catch(e){await fsp.rm(dest,{recursive:true,force:true});throw new Error('Ошибка копирования: '+e.message);}return{name,path:dest,worlds:names};});
+ipcMain.handle('server:backups:restore',async(_e,cfg={})=>{const {root}=safeSuiteServer(cfg.folder);if(serverProcess||serverStarting)throw new Error('Останови сервер перед восстановлением.');const base=path.join(root,'backups'),backup=path.resolve(String(cfg.backup||''));if(path.dirname(backup)!==base||!fs.existsSync(backup))throw new Error('Резервная копия не найдена.');const names=['world','world_nether','world_the_end'].filter(n=>fs.existsSync(path.join(backup,n)));if(!names.length)throw new Error('В копии нет папок мира.');const safety=path.join(base,'before-restore-'+Date.now());await fsp.mkdir(safety);for(const n of names){const cur=path.join(root,n);if(fs.existsSync(cur))await fsp.rename(cur,path.join(safety,n));}try{for(const n of names)await fsp.cp(path.join(backup,n),path.join(root,n),{recursive:true,dereference:false,errorOnExist:true});}catch(e){throw new Error('Восстановление прервано. Старые миры сохранены в '+safety+'. '+e.message);}return{restored:true,safety};});
+ipcMain.handle('server:stats',async(_e,folder)=>{const {root,meta}=safeSuiteServer(folder);let online=0,tps=null,tpsText='TPS зависит от движка; команда обычно доступна на Paper.';if(serverProcess&&serverProcess.exitCode===null){try{const x=await rconCommand(meta,'list'),m=x.match(/There are\s+(\d+)\s+of a max/i);if(m)online=Number(m[1]);}catch{}if(meta.type==='paper'){try{const x=await rconCommand(meta,'tps'),m=x.match(/(?:1m|1 minute)[^0-9]*([0-9]+(?:\.[0-9]+)?)/i)||x.match(/([0-9]+(?:\.[0-9]+)?)\s*TPS/i);if(m)tps=Number(m[1]);tpsText=x.slice(0,250);}catch{tpsText='Paper не вернул TPS через RCON.';}}}let ramBytes=null;if(serverProcess?.pid){try{if(process.platform==='win32'){const x=spawnSync('powershell.exe',['-NoProfile','-Command','(Get-Process -Id '+Number(serverProcess.pid)+' -ErrorAction Stop).WorkingSet64'],{encoding:'utf8',windowsHide:true,timeout:3000});const n=Number(String(x.stdout||'').trim());if(n>0)ramBytes=n;}else{const x=await fsp.readFile('/proc/'+Number(serverProcess.pid)+'/status','utf8'),m=x.match(/^VmRSS:\s+(\d+)\s+kB$/m);if(m)ramBytes=Number(m[1])*1024;}}catch{}}async function size(dir){let total=0;for(const e of await fsp.readdir(dir,{withFileTypes:true}).catch(()=>[])){const f=path.join(dir,e.name);if(e.isSymbolicLink())continue;if(e.isDirectory())total+=await size(f);else if(e.isFile()){try{total+=(await fsp.stat(f)).size;}catch{}}}return total;}let worldBytes=0;for(const n of ['world','world_nether','world_the_end'])worldBytes+=await size(path.join(root,n));return{running:!!serverProcess&&serverProcess.exitCode===null,online,tps,tpsText,ramBytes,worldBytes,uptimeSeconds:serverProcess?Math.floor((Date.now()-(serverProcess._novaStartedAt||Date.now()))/1000):0};});
+ipcMain.handle('server:moderation',async(_e,cfg={})=>{const {meta}=safeSuiteServer(cfg.folder),name=safePlayerName(cfg.name),action=String(cfg.action||'');if(!serverProcess||serverProcess.exitCode!==null)throw new Error('Запусти сервер для управления.');if(action==='whitelist-add'||action==='whitelist-remove')return{result:await rconCommand(meta,(action==='whitelist-add'?'whitelist add ':'whitelist remove ')+name)};if(action==='mute'||action==='unmute'){if(meta.type!=='paper')throw new Error('Мут требует Paper и плагин модерации, например EssentialsX.');const duration=String(cfg.duration||'10m').replace(/[^0-9smhd]/g,'').slice(0,12)||'10m',reason=String(cfg.reason||'Нарушение правил').replace(/[\r\n]/g,' ').slice(0,100);return{result:await rconCommand(meta,action==='mute'?'mute '+name+' '+duration+' '+reason:'unmute '+name)};}throw new Error('Неизвестное действие.');});
+function activateScheduledTasks(tasks){for(const t of schedulerTimers.values())clearInterval(t);schedulerTimers.clear();for(const task of tasks){if(!task.enabled||!Number.isInteger(task.intervalMinutes)||task.intervalMinutes<1)continue;const timer=setInterval(()=>{if(serverProcess&&serverProcess.exitCode===null&&serverProcess.stdin?.writable){const command=String(task.command).replace(/[\r\n]/g,'').slice(0,200);serverProcess.stdin.write(command+'\n');send('server:log','[Планировщик] '+command+'\n');}},task.intervalMinutes*60000);schedulerTimers.set(task.id,timer);}}
+ipcMain.handle('server:schedule:list',async(_e,folder)=>{const {root}=safeSuiteServer(folder);return JSON.parse(await fsp.readFile(path.join(root,'nova-schedule.json'),'utf8').catch(()=> '[]'));});
+ipcMain.handle('server:schedule:add',async(_e,cfg={})=>{const {root}=safeSuiteServer(cfg.folder),label=String(cfg.label||'').trim().slice(0,50),command=String(cfg.command||'').replace(/[\r\n]/g,'').trim().replace(/^\/+/, '').slice(0,200),intervalMinutes=Number(cfg.intervalMinutes);if(!label||!command)throw new Error('Укажи название и команду.');if(!Number.isInteger(intervalMinutes)||intervalMinutes<1||intervalMinutes>10080)throw new Error('Интервал: от 1 до 10080 минут.');const file=path.join(root,'nova-schedule.json'),tasks=JSON.parse(await fsp.readFile(file,'utf8').catch(()=> '[]')),task={id:crypto.randomUUID(),label,command,intervalMinutes,enabled:true};tasks.push(task);await fsp.writeFile(file,JSON.stringify(tasks,null,2));activateScheduledTasks(tasks);return task;});
+ipcMain.handle('server:schedule:delete',async(_e,cfg={})=>{const {root}=safeSuiteServer(cfg.folder),file=path.join(root,'nova-schedule.json'),tasks=JSON.parse(await fsp.readFile(file,'utf8').catch(()=> '[]')),next=tasks.filter(t=>t.id!==cfg.id);await fsp.writeFile(file,JSON.stringify(next,null,2));activateScheduledTasks(next);return{deleted:next.length!==tasks.length};});
+
+// --- NovaLauncher Minecraft Java runtime (offline profile) ---
+let gameProcess = null;
+function getText(url) {
+  return new Promise((resolve, reject) => {
+    https.get(url, {headers:{'User-Agent':'NovaLauncher/0.6.0 (https://github.com/kym0n4/nova)'}}, res => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) return getText(res.headers.location).then(resolve,reject);
+      if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode} while reading loader metadata`));
+      let data=''; res.setEncoding('utf8'); res.on('data', d => data += d); res.on('end', () => resolve(data));
+    }).on('error', reject);
+  });
+}
+async function installOptiFine(gameVersion, forgeVersion, instancePath) {
+  if (!forgeVersion) throw new Error('Для OptiFine выбери Forge. OptiFine не устанавливается поверх Fabric или NeoForge.');
+  const downloadsPage = await getText('https://optifine.net/downloads');
+  const escapedVersion = gameVersion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const fileMatch = downloadsPage.match(new RegExp('OptiFine_' + escapedVersion + '_HD_U_[A-Za-z0-9_]+\\.jar'));
+  if (!fileMatch) throw new Error('На официальном сайте OptiFine пока нет сборки для Minecraft ' + gameVersion + '.');
+  const fileName = fileMatch[0];
+  const rowStart = downloadsPage.lastIndexOf('<tr', fileMatch.index);
+  const rowEnd = downloadsPage.indexOf('</tr>', fileMatch.index);
+  const row = rowStart >= 0 && rowEnd >= 0 ? downloadsPage.slice(rowStart, rowEnd) : downloadsPage;
+  const forgeMatch = row.match(/Forge\s+([0-9.]+)/i);
+  if (!forgeMatch || forgeMatch[1] !== forgeVersion) {
+    throw new Error('OptiFine найден (' + fileName + '), но он рассчитан на Forge ' + (forgeMatch?.[1] || 'другой версии') + ', а выбран Forge ' + forgeVersion + '.');
+  }
+  const mirrorMatch = row.match(/href=["']([^"']*adloadx\?f=[^"']*OptiFine_[^"']+\.jar[^"']*)["']/i);
+  if (!mirrorMatch) throw new Error('Не удалось получить официальную ссылку OptiFine. Попробуй позже.');
+  const landing = await getText(new URL(mirrorMatch[1].replace(/&amp;/g, '&'), 'https://optifine.net/').toString());
+  const downloadMatch = landing.match(/href=["']([^"']*downloadx\?f=[^"']+OptiFine_[^"']+\.jar[^"']*)["']/i);
+  if (!downloadMatch) throw new Error('Официальный сайт OptiFine не выдал прямую ссылку на файл.');
+  const targetDir = path.join(instancePath, 'mods');
+  await fsp.mkdir(targetDir, { recursive: true });
+  const target = path.join(targetDir, fileName);
+  if (fs.existsSync(target) && fs.statSync(target).size > 100000) return target;
+  const temp = target + '.part';
+  try {
+    await download(new URL(downloadMatch[1].replace(/&amp;/g, '&'), 'https://optifine.net/').toString(), temp);
+    const header = await fsp.open(temp, 'r');
+    const magic = Buffer.alloc(2);
+    await header.read(magic, 0, 2, 0);
+    await header.close();
+    if (magic.toString('hex') !== '504b' || (await fsp.stat(temp)).size < 100000) throw new Error('Загруженный файл не похож на JAR OptiFine.');
+    await fsp.rename(temp, target);
+    return target;
+  } catch (error) {
+    try { await fsp.unlink(temp); } catch {}
+    throw error;
+  }
+}
+async function resolveModloader(gameVersion, selected) {
+  if (!selected || selected === 'vanilla') return undefined;
+  if (selected === 'optifine' || selected === 'forgeoptifine') {
+    throw new Error('Автоматическая установка OptiFine пока не поддерживается. Vanilla, Forge, Fabric и NeoForge доступны отдельно.');
+  }
+  if (selected === 'fabric') {
+    const versions = await getJson(`https://meta.fabricmc.net/v2/versions/loader/${encodeURIComponent(gameVersion)}`);
+    const chosen = versions.find(item => item.loader?.stable) || versions[0];
+    if (!chosen?.loader?.version) throw new Error('Для этой версии Minecraft не найден Fabric Loader.');
+    return { name: 'fabric', version: chosen.loader.version };
+  }
+  if (selected === 'forge') {
+    const xml = await getText('https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml');
+    const matches = [...xml.matchAll(/<version>([^<]+)<\/version>/g)].map(m => m[1]).filter(v => v.startsWith(gameVersion + '-'));
+    const latest = matches[matches.length - 1];
+    if (!latest) throw new Error('Для этой версии Minecraft не найден Forge.');
+    return { name: 'forge', version: latest.slice(gameVersion.length + 1) };
+  }
+  if (selected === 'neoforge') {
+    const xml = await getText('https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml');
+    const parts = gameVersion.split('.');
+    const prefix = parts.length >= 3 ? `${parts[1]}.${parts[2]}.` : `${parts[1]}.`;
+    const matches = [...xml.matchAll(/<version>([^<]+)<\/version>/g)].map(m => m[1]).filter(v => v.startsWith(prefix));
+    const latest = matches[matches.length - 1];
+    if (!latest) throw new Error('Для этой версии Minecraft не найден NeoForge.');
+    return { name: 'neoforge', version: latest };
+  }
+  throw new Error('Неизвестный загрузчик модов.');
+}
+function requiredJavaMajor(version) {
+  const parts = version.split('.').map(Number);
+  if (parts[1] >= 20 && (parts[1] > 20 || (parts[1] === 20 && (parts[2] || 0) >= 5))) return 21;
+  if (parts[1] >= 18) return 17;
+  if (parts[1] === 17) return 16;
+  return 8;
+}
+function findCompatibleSystemJava(version) {
+  const result = spawnSync('java', ['-version'], { encoding: 'utf8', windowsHide: true });
+  if (result.error || result.status !== 0) return null;
+  const output = String(result.stderr || result.stdout || '');
+  const match = output.match(/version "([^"]+)"/i);
+  if (!match) return null;
+  const raw = match[1];
+  const major = raw.startsWith('1.') ? Number(raw.split('.')[1]) : Number(raw.split('.')[0]);
+  return Number.isFinite(major) && major >= requiredJavaMajor(version) ? 'java' : null;
+}
+function parseMinecraftServerAddress(value){
+  const raw=String(value||'').trim();
+  if(!raw||raw.length>253)throw new Error('Укажи корректный адрес сервера.');
+  let host=raw,port=null;
+  const colon=raw.lastIndexOf(':');
+  if(colon>0&&raw.indexOf(':')===colon){
+    host=raw.slice(0,colon);
+    const parsed=Number(raw.slice(colon+1));
+    if(!Number.isInteger(parsed)||parsed<1||parsed>65535)throw new Error('Порт сервера должен быть от 1 до 65535.');
+    port=parsed;
+  }
+  const labels=host.split('.');
+  const valid=labels.length>0&&labels.every(part=>part.length>=1&&part.length<=63&&/^[A-Za-z0-9-]+$/.test(part)&&!part.startsWith('-')&&!part.endsWith('-'));
+  if(!valid)throw new Error('Адрес должен быть доменом или IPv4, например nova.mc или 192.168.1.10:25565.');
+  return {host,port};
+}
+async function createOfflineGame(cfg) {
+  const nickname = String(cfg.nickname || '').trim();
+  const version = String(cfg.version || '').trim();
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(nickname)) throw new Error('Ник должен содержать 3–16 латинских букв, цифр или _.');
+  if (!/^\d+\.\d+(?:\.\d+)?$/.test(version)) throw new Error('Выбери корректную версию Minecraft.');
+  const { Instance, offlineAuth, RuntimeManager, getJavaComponent } = require('node-launcher-kit');
+  const root = mcDir();
+  let javaExecutable = findCompatibleSystemJava(version);
+  if (javaExecutable) {
+    send('game:progress', { stage: 'java', message: 'Найдена подходящая Java в системе — повторная загрузка не нужна.' });
+  } else {
+    send('game:progress', { stage: 'java', message: 'Подходящая Java не найдена. Загружаем нужную версию…' });
+    const runtimeManager = new RuntimeManager(path.join(root, 'java'));
+    runtimeManager.on('progress', progress => send('game:progress', { stage: 'java', progress }));
+    javaExecutable = await runtimeManager.use(await getJavaComponent(version));
+  }
+  const modloader = await resolveModloader(version, cfg.loader || 'vanilla');
+  const serverTarget = cfg.serverAddress ? parseMinecraftServerAddress(cfg.serverAddress) : null;
+  const instancePath = path.join(root, 'instances', 'NovaLauncher', modloader ? `${version}-${modloader.name}-${modloader.version}` : version);
+  const maxMemory = Math.max(1024, Math.min(32768, Math.round(Number(cfg.maxMemory) || 4096)));
+  const instance = new Instance({
+    version,
+    minMemory: 512,
+    maxMemory,
+    auth: offlineAuth(nickname),
+    paths: { root, instance: instancePath },
+    javaExecutable,
+    ...(serverTarget ? { args: { game: ['--server',serverTarget.host,...(serverTarget.port?['--port',String(serverTarget.port)]:[])].join(' ') } } : {}),
+    ...(modloader ? { modloader } : {})
+  });
+  instance.on('progress', (type, done, total, doneSize, totalSize) => send('game:progress', { stage: type, done, total, doneSize, totalSize }));
+  instance.novaInstancePath = instancePath;
+  instance.novaForgeVersion = modloader?.name === 'forge' ? modloader.version : '';
+  instance.on('log', (step, message) => send('game:log', { step, message: String(message) }));
+  return instance;
+}
+ipcMain.handle('game:install', async (_e, cfg) => {
+  const instance = await createOfflineGame(cfg);
+  send('game:progress', { stage: 'install', message: 'Подготавливаем файлы Minecraft…' });
+  await instance.install();
+  send('game:progress', { stage: 'done', message: 'Minecraft установлен и готов к запуску.' });
+  return { installed: true, version: String(cfg.version), folder: path.join(mcDir(), 'instances', 'NovaLauncher', String(cfg.version)) };
+});
+ipcMain.handle('game:installOptifine', async (_e, cfg) => {
+  const version = String(cfg?.version || '');
+  const loader = String(cfg?.loader || 'vanilla');
+  const modloader = await resolveModloader(version, loader);
+  if (modloader?.name !== 'forge') throw new Error('Для OptiFine выбери Forge в поле «Тип установки». Fabric, NeoForge и Vanilla не поддерживаются.');
+  const instancePath = path.join(mcDir(), 'instances', 'NovaLauncher', `${version}-forge-${modloader.version}`);
+  send('game:progress', { stage: 'optifine', message: 'Скачиваем OptiFine с официального сайта…' });
+  const installed = await installOptiFine(version, modloader.version, instancePath);
+  return { installed: true, file: path.basename(installed) };
+});
+ipcMain.handle('game:launch', async (_e, cfg) => {
+  if (gameProcess && !gameProcess.killed) throw new Error('Minecraft уже запущен.');
+  const instance = await createOfflineGame(cfg);
+  send('game:progress', { stage: 'install', message: 'Проверяем и докачиваем файлы игры…' });
+  await instance.install();
+  if (cfg.fpsBoost) {
+    send('game:progress', { stage: 'optifine', message: 'Скачиваем и проверяем OptiFine с официального сайта…' });
+    await installOptiFine(String(cfg.version), String(instance.novaForgeVersion || ''), instance.novaInstancePath);
+    const optionsFile = path.join(instance.novaInstancePath, 'options.txt');
+    let options = '';
+    try { options = await fsp.readFile(optionsFile, 'utf8'); } catch {}
+    const optimizations = {
+      graphics: 'fast',
+      renderDistance: '8',
+      simulationDistance: '5',
+      entityDistanceScaling: '0.75',
+      particles: '2',
+      biomeBlendRadius: '0',
+      clouds: 'false',
+      entityShadows: 'false'
+    };
+    const lines = options.split(/\r?\n/).filter(Boolean);
+    for (const [key, value] of Object.entries(optimizations)) {
+      const index = lines.findIndex(line => line.startsWith(key + ':'));
+      if (index >= 0) lines[index] = key + ':' + value;
+      else lines.push(key + ':' + value);
+    }
+    await fsp.mkdir(instance.novaInstancePath, { recursive: true });
+    await fsp.writeFile(optionsFile, lines.join('\n') + '\n', 'utf8');
+  }
+  send('game:progress', { stage: 'launch', message: 'Запускаем Minecraft Java Edition…' });
+  gameProcess = await instance.launch();
+  gameProcess.stdout?.on('data', data => send('game:log', { step: 'stdout', message: data.toString() }));
+  gameProcess.stderr?.on('data', data => send('game:log', { step: 'stderr', message: data.toString() }));
+  gameProcess.once('close', code => {
+    send('game:state', { running: false, code });
+    gameProcess = null;
+  });
+  gameProcess.once('error', error => {
+    send('game:log', { step: 'launch', message: `Не удалось запустить Minecraft: ${error.message}` });
+    send('game:state', { running: false, error: error.message });
+    gameProcess = null;
+  });
+  send('game:state', { running: true });
+  // Оставляем NovaLauncher открытым во время игры. Minecraft получает фокус при запуске,
+  // Клавиша меню обрабатывается Fabric-модом внутри игрового окна.
+  return { started: true };
+});
+ipcMain.handle('game:stop', async () => {
+  if (gameProcess && !gameProcess.killed) gameProcess.kill();
+  gameProcess = null;
+  send('game:state', { running: false });
+  return { stopped: true };
+});
+,'m');
+  return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\s*$/,'')+'\r\n'+key+'='+value+'\r\n');
+ };
+ properties=setServerProperty(properties,'online-mode','false');
+ await fsp.writeFile(propertiesFile,properties,'utf8');
  const portMatch=properties.match(/^server-port=(\d+)$/m);serverPort=validateServerPort(portMatch?portMatch[1]:25565);
  serverStarting=true;send('server:state',{running:false,starting:true});
  try{
