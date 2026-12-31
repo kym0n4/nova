@@ -56,6 +56,8 @@ function download(url, dest) {
   });
 }
 
+ipcMain.handle('app:version', () => app.getVersion());
+
 ipcMain.handle('app:checkUpdates', async () => {
   const currentVersion = app.getVersion();
   const releases = await getJson('https://api.github.com/repos/kym0n4/nova/releases?per_page=30');
