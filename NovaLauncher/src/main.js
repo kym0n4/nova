@@ -69,7 +69,10 @@ app.whenReady().then(async () => {
   ensureFriendsModInstalled().catch(error => console.warn('Nova Friends auto-install skipped:', error.message));
 });
 app.on('before-quit', () => { if (hiddenModeProcess) hiddenModeProcess.kill(); });
-ipcMain.handle('app:memoryInfo', async () => {\n  const totalGb = Math.floor(require('node:os').totalmem() / (1024 ** 3));\n  return { totalGb, maxGb: Math.max(2, totalGb - 2) };\n});\nipcMain.handle('app:hiddenMode:get', async () => ({ enabled: hiddenModeEnabled, supported: process.platform === 'win32' }));
+ipcMain.handle('app:memoryInfo', async () => {
+  const totalGb = Math.floor(require('node:os').totalmem() / (1024 ** 3));
+  return { totalGb, maxGb: Math.max(2, totalGb - 2) };
+});\nipcMain.handle('app:hiddenMode:get', async () => ({ enabled: hiddenModeEnabled, supported: process.platform === 'win32' }));
 ipcMain.handle('app:hiddenMode:set', async (_event, enabled) => setHiddenMode(enabled));
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
@@ -855,6 +858,7 @@ async function createOfflineGame(cfg) {
     ...(modloader ? { modloader } : {})
   });
   instance.on('progress', (type, done, total, doneSize, totalSize) => send('game:progress', { stage: type, done, total, doneSize, totalSize }));
+  instance.novaInstancePath = instancePath;
   instance.on('log', (step, message) => send('game:log', { step, message: String(message) }));
   return instance;
 }
@@ -871,7 +875,7 @@ ipcMain.handle('game:launch', async (_e, cfg) => {
   send('game:progress', { stage: 'install', message: 'Проверяем и докачиваем файлы игры…' });
   await instance.install();
   if (cfg.fpsBoost) {
-    const optionsFile = path.join(instancePath, 'options.txt');
+    const optionsFile = path.join(instance.novaInstancePath, 'options.txt');
     let options = '';
     try { options = await fsp.readFile(optionsFile, 'utf8'); } catch {}
     const optimizations = {
@@ -884,14 +888,14 @@ ipcMain.handle('game:launch', async (_e, cfg) => {
       clouds: 'false',
       entityShadows: 'false'
     };
-    const lines = options.split(/\\r?\\n/).filter(Boolean);
+    const lines = options.split(/\r?\n/).filter(Boolean);
     for (const [key, value] of Object.entries(optimizations)) {
       const index = lines.findIndex(line => line.startsWith(key + ':'));
       if (index >= 0) lines[index] = key + ':' + value;
       else lines.push(key + ':' + value);
     }
-    await fsp.mkdir(instancePath, { recursive: true });
-    await fsp.writeFile(optionsFile, lines.join('\\n') + '\\n', 'utf8');
+    await fsp.mkdir(instance.novaInstancePath, { recursive: true });
+    await fsp.writeFile(optionsFile, lines.join('\n') + '\n', 'utf8');
   }
   send('game:progress', { stage: 'launch', message: 'Запускаем Minecraft Java Edition…' });
   gameProcess = await instance.launch();
