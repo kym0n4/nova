@@ -50,21 +50,40 @@ jobs:
           New-Item -ItemType Directory -Force NovaVisualsApp | Out-Null
           Copy-Item HovaVisuals/fabric-1.21.11/build/libs/hova-visuals-1.21.11-0.3.0.jar NovaVisualsApp/hova-visuals-1.21.11.jar
 
-      - name: Download prebuilt Nova Friends Forge mod
+      - name: Set up Java 21 for Nova Friends
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle for Nova Friends
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+
+      - name: Build Nova Friends Forge mod for installer
+        working-directory: NovaFriendsMod/forge-1.21.11
+        shell: pwsh
+        run: |
+          $built = $false
+          for ($attempt = 1; $attempt -le 5; $attempt++) {
+            Write-Host "Nova Friends build attempt $attempt of 5"
+            gradle build --no-daemon --stacktrace
+            if ($LASTEXITCODE -eq 0) { $built = $true; break }
+            if ($attempt -lt 5) { Start-Sleep -Seconds (30 * $attempt) }
+          }
+          if (-not $built) { throw 'Nova Friends Forge build failed after 5 attempts; refusing to publish an installer without the mod.' }
+
+      - name: Bundle Nova Friends into NovaLauncher installer
         working-directory: .
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force NovaLauncher/resources | Out-Null
-          $url = 'https://github.com/kym0n4/nova/releases/download/nova-friends-forge-1.21.11/nova-friends-forge-1.21.11.jar'
-          $target = 'NovaLauncher/resources/nova-friends-forge-1.21.11.jar'
-          try {
-            Invoke-WebRequest -Uri $url -OutFile $target -MaximumRedirection 10
-            if ((Get-Item $target).Length -lt 10000) { throw 'Downloaded mod JAR is unexpectedly small.' }
-            Write-Host 'Downloaded prebuilt Nova Friends Forge mod.'
-          } catch {
-            if (Test-Path $target) { Remove-Item $target -Force }
-            Write-Warning 'Prebuilt Nova Friends JAR is not published yet. Continuing launcher build; the mod build runs separately.'
-          }
+          $jar = Get-ChildItem NovaFriendsMod/forge-1.21.11/build/libs -Filter '*.jar' | Where-Object { $_.Name -notlike '*-sources.jar' } | Select-Object -First 1
+          if (-not $jar) { throw 'Nova Friends JAR was not produced.' }
+          Copy-Item $jar.FullName NovaLauncher/resources/nova-friends-forge-1.21.11.jar -Force
+          if ((Get-Item NovaLauncher/resources/nova-friends-forge-1.21.11.jar).Length -lt 10000) { throw 'Nova Friends JAR is unexpectedly small.' }
+          Write-Host 'Nova Friends JAR bundled; the launcher will auto-install it on first start.'
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
