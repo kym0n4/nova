@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "novafriends",
+  "version": "${version}",
+  "name": "Nova Friends",
+  "description": "Client-side Nova Friends messenger for Minecraft 1.21.11.",
+  "authors": ["LINE TEAM"],
+  "environment": "client",
+  "entrypoints": { "client": ["team.lineteam.novafriends.fabric.NovaFriendsFabricClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
