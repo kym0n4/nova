@@ -768,21 +768,21 @@ function getText(url) {
 async function installOptiFine(gameVersion, forgeVersion, instancePath) {
   if (!forgeVersion) throw new Error('Для OptiFine выбери Forge. OptiFine не устанавливается поверх Fabric или NeoForge.');
   const downloadsPage = await getText('https://optifine.net/downloads');
-  const escapedVersion = gameVersion.replace(/[.*+?^${}()|[\]\\]/g, '\\async function resolveModloader(gameVersion, selected) {');
+  const escapedVersion = gameVersion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const fileMatch = downloadsPage.match(new RegExp('OptiFine_' + escapedVersion + '_HD_U_[A-Za-z0-9_]+\\.jar'));
   if (!fileMatch) throw new Error('На официальном сайте OptiFine пока нет сборки для Minecraft ' + gameVersion + '.');
   const fileName = fileMatch[0];
   const rowStart = downloadsPage.lastIndexOf('<tr', fileMatch.index);
   const rowEnd = downloadsPage.indexOf('</tr>', fileMatch.index);
   const row = rowStart >= 0 && rowEnd >= 0 ? downloadsPage.slice(rowStart, rowEnd) : downloadsPage;
-  const forgeMatch = row.match(/Forge\\s+([0-9.]+)/i);
+  const forgeMatch = row.match(/Forge\s+([0-9.]+)/i);
   if (!forgeMatch || forgeMatch[1] !== forgeVersion) {
     throw new Error('OptiFine найден (' + fileName + '), но он рассчитан на Forge ' + (forgeMatch?.[1] || 'другой версии') + ', а выбран Forge ' + forgeVersion + '.');
   }
-  const mirrorMatch = row.match(/href=["']([^"']*adloadx\\?f=[^"']*OptiFine_[^"']+\\.jar[^"']*)["']/i);
+  const mirrorMatch = row.match(/href=["']([^"']*adloadx\?f=[^"']*OptiFine_[^"']+\.jar[^"']*)["']/i);
   if (!mirrorMatch) throw new Error('Не удалось получить официальную ссылку OptiFine. Попробуй позже.');
   const landing = await getText(new URL(mirrorMatch[1].replace(/&amp;/g, '&'), 'https://optifine.net/').toString());
-  const downloadMatch = landing.match(/href=["']([^"']*downloadx\\?f=[^"']+OptiFine_[^"']+\\.jar[^"']*)["']/i);
+  const downloadMatch = landing.match(/href=["']([^"']*downloadx\?f=[^"']+OptiFine_[^"']+\.jar[^"']*)["']/i);
   if (!downloadMatch) throw new Error('Официальный сайт OptiFine не выдал прямую ссылку на файл.');
   const targetDir = path.join(instancePath, 'mods');
   await fsp.mkdir(targetDir, { recursive: true });
