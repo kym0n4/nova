@@ -46,7 +46,7 @@ public final class NovaFriendsScreen extends Screen {
         } else {
             refreshLists();
         }
-        rebuildWidgets();
+        rebuildNovaWidgets();
     }
 
     private void loadConfig() {
@@ -95,16 +95,16 @@ public final class NovaFriendsScreen extends Screen {
                     ownId = userId; friends.clear(); friends.addAll(nextFriends);
                     groups.clear(); groups.addAll(nextGroups);
                     status = "Друзей: " + friends.size() + " · групп: " + groups.size();
-                    rebuildWidgets();
+                    rebuildNovaWidgets();
                     if (!selectedId.isBlank()) refreshMessages();
                 });
             } catch (Exception e) {
-                Minecraft.getInstance().execute(() -> { status = e.getMessage(); rebuildWidgets(); });
+                Minecraft.getInstance().execute(() -> { status = e.getMessage(); rebuildNovaWidgets(); });
             }
         });
     }
 
-    private void rebuildWidgets() {
+    private void rebuildNovaWidgets() {
         clearWidgets();
         int left = width / 2 - 210, top = height / 2 - 145;
         addRenderableWidget(Button.builder(Component.literal("Обновить"), b -> refreshLists()).bounds(left + 8, top + 8, 92, 20).build());
