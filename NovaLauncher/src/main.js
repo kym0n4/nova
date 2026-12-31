@@ -434,6 +434,7 @@ ipcMain.handle('friends:auth', async (_e, cfg) => {
   const baseUrl = String(cfg.baseUrl || '').replace(/\/+$/, '');
   const url = new URL(baseUrl);
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('Укажи HTTPS-адрес Nova Friends Server.');
+  if (url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname)) await ensureFriendsServer();
   let response;
   try {
     response = await fetch(baseUrl + (cfg.register ? '/v1/register' : '/v1/login'), {
