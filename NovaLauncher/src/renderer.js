@@ -1125,25 +1125,38 @@ $('savePaperPluginFile').onclick=async()=>{
 
 (function initLauncherUpdates(){
  const version=document.getElementById('launcherCurrentVersion');
+ const sidebar=document.getElementById('launcherSidebarVersion');
  const status=document.getElementById('launcherUpdateStatus');
  const button=document.getElementById('checkLauncherUpdates');
- if(!version||!status||!button||!window.nova?.checkUpdates)return;
+ if(!window.nova?.getVersion)return;
  let releaseUrl=null;
- button.addEventListener('click',async()=>{
-  if(releaseUrl){window.nova.openLink(releaseUrl);return;}
-  button.disabled=true;status.textContent='Проверяем GitHub Releases…';
+ const showInstalledVersion=async()=>{
+  const installed=await window.nova.getVersion();
+  if(version)version.textContent='v'+installed;
+  if(sidebar)sidebar.textContent='NovaLauncher '+installed+' BETA';
+ };
+ const check=async()=>{
+  if(!window.nova?.checkUpdates||!status)return;
+  if(button)button.disabled=true;
+  status.textContent='Проверяем GitHub Releases…';
   try{
    const result=await window.nova.checkUpdates();
-   version.textContent='v'+result.currentVersion;
+   if(version)version.textContent='v'+result.currentVersion;
    if(result.updateAvailable){
     releaseUrl=result.releaseUrl;
     status.textContent='Доступна версия v'+result.latestVersion+'. Открой страницу релиза и скачай установщик.';
-    button.textContent='СКАЧАТЬ ОБНОВЛЕНИЕ';
+    if(button)button.textContent='СКАЧАТЬ ОБНОВЛЕНИЕ';
    }else{
     status.textContent=result.message;
-    button.textContent='ПРОВЕРИТЬ ОБНОВЛЕНИЯ';
+    if(button)button.textContent='ПРОВЕРИТЬ ОБНОВЛЕНИЯ';
    }
   }catch(error){status.textContent='Не удалось проверить обновления: '+error.message;}
-  finally{button.disabled=false;}
+  finally{if(button)button.disabled=false;}
+ };
+ showInstalledVersion().catch(()=>{});
+ if(button)button.addEventListener('click',()=>{
+  if(releaseUrl){window.nova.openLink(releaseUrl);return;}
+  check();
  });
+ check();
 })();
