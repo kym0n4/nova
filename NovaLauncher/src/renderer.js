@@ -22,7 +22,27 @@ function saveNick(){
 function navigate(page){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
- if(page==='addons')loadFiles(document.querySelector('[data-addon-tab].active')?.dataset.addonTab||'mods');if(page==='visuals')loadVisuals();if(page==='folder')loadMinecraftFolder();if(page==='servers')loadPaperServers();
+ if(page==='addons')loadFiles(document.querySelector('[data-addon-tab].active')?.dataset.addonTab||'mods');if(page==='visuals')loadVisuals();if(page==='folder')loadMinecraftFolder();if(page==='servers')loadPaperServers();if(page==='friends')loadFriendsPage();
+}
+async function loadFriendsPage(){
+ const status=$('friendsServerStatus'),mods=$('friendsModsStatus');
+ if(status)status.textContent='Запускаем и проверяем Nova Friends Server…';
+ if(mods)mods.textContent='Проверяем установку модов…';
+ const checks=await Promise.allSettled([window.nova.ensureFriendsServer(),window.nova.friendsModsStatus()]);
+ if(checks[0].status==='fulfilled'){
+  if(status)status.textContent='✓ Nova Friends Server работает: '+checks[0].value.url;
+ }else{
+  if(status)status.textContent='Ошибка запуска Nova Friends Server: '+checks[0].reason.message;
+  if($('friendsAuthMessage')){ $('friendsAuthMessage').textContent='Сначала не удалось запустить локальный сервер: '+checks[0].reason.message; $('friendsAuthMessage').style.color='#ff9b86'; }
+ }
+ if(checks[1].status==='fulfilled'){
+  const result=checks[1].value;
+  const forge=document.querySelector('[data-download-url*="nova-friends-forge"]');
+  const fabric=document.querySelector('[data-download-url*="nova-friends-fabric"]');
+  if(forge){forge.disabled=!!result.forge;forge.textContent=result.forge?'✓ УСТАНОВЛЕНО ДЛЯ FORGE':'⬇ СКАЧАТЬ ДЛЯ FORGE';}
+  if(fabric){fabric.disabled=!!result.fabric;fabric.textContent=result.fabric?'✓ УСТАНОВЛЕНО ДЛЯ FABRIC':'⬇ СКАЧАТЬ ДЛЯ FABRIC';}
+  if(mods)mods.textContent='Forge: '+(result.forge?'установлен ('+result.forge.file+')':'не найден')+' · Fabric: '+(result.fabric?'установлен ('+result.fabric.file+')':'не найден');
+ }else if(mods){mods.textContent='Не удалось проверить моды: '+checks[1].reason.message;}
 }
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('saveNick').onclick=saveNick;$('saveSettingsNick').onclick=()=>{$('nickname').value=$('settingsNick').value;saveNick()};
