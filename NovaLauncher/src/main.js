@@ -8,7 +8,6 @@ const net = require('node:net');
 const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const { pipeline } = require('node:stream/promises');
-const { spawn } = require('node:child_process');
 
 let serverProcess = null;
 let serverLog = [];
