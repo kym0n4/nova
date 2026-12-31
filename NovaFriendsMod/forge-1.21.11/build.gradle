@@ -15,7 +15,7 @@ minecraft {
     mappings channel: 'official', version: minecraft_version
     runs {
         configureEach {
-            workingDir project.file('run')
+            workingDirectory project.file('run')
             systemProperty 'forge.logging.console.level', 'info'
             systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
         }
