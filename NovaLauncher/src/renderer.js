@@ -140,6 +140,12 @@ $('languageSelect').addEventListener('change',event=>{
  localStorage.setItem('nova-language',language);
  applyInterfaceLanguage(language);
 });
+/* Translate text added later by asynchronous screens, catalogs and chat updates. */
+const languageObserver=new MutationObserver(records=>{
+ if(!records.some(record=>record.type==='childList'||record.type==='characterData'))return;
+ applyInterfaceLanguage(localStorage.getItem('nova-language')||'ru');
+});
+languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 
 function msg(id,text){$(id).textContent=text}
 function setNick(name){$('nickname').value=name;$('settingsNick').value=name;$('sideNick').textContent=name||'Игрок';$('statNick').textContent=name||'Игрок'}
