@@ -50,16 +50,16 @@ jobs:
           New-Item -ItemType Directory -Force NovaVisualsApp | Out-Null
           Copy-Item HovaVisuals/fabric-1.21.11/build/libs/hova-visuals-1.21.11-0.3.0.jar NovaVisualsApp/hova-visuals-1.21.11.jar
 
+      - name: Set up Gradle for Nova Friends
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+
       - name: Set up Java 21 for Nova Friends
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
-      - name: Set up Gradle for Nova Friends
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.9.4'
 
       - name: Build Nova Friends Forge mod for installer
         working-directory: NovaFriendsMod/forge-1.21.11
