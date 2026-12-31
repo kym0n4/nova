@@ -609,17 +609,28 @@ ipcMain.handle('server:start',async(_e,cfg={})=>{
  const portMatch=properties.match(/^server-port=(\d+)$/m);serverPort=validateServerPort(portMatch?portMatch[1]:25565);
  serverStarting=true;send('server:state',{running:false,starting:true});
  try{
-  const {RuntimeManager,getJavaComponent}=require('node-launcher-kit'),manager=new RuntimeManager(path.join(mcDir(),'java'));
-  manager.on('progress',progress=>send('server:log','Подготовка Java: '+JSON.stringify(progress)+'\n'));
-  send('server:log','Подготавливаем Java для Minecraft '+version+'…\n');
-  // Minecraft 1.21.11 requires Java 21. Prevent a stalled runtime download
-  // from leaving the renderer's invoke() pending indefinitely.
-  let javaTimeout;
-  const java=await Promise.race([
-   Promise.resolve().then(async()=>manager.use(await getJavaComponent(version))),
-   new Promise((_,reject)=>{javaTimeout=setTimeout(()=>reject(new Error('Загрузка Java 21 зависла. Проверь интернет и повтори запуск сервера.')),180000);})
-  ]).finally(()=>clearTimeout(javaTimeout));
-  if(!java)throw new Error('Не удалось получить путь к Java 21.');
+  // Reuse a compatible Java already installed on the computer before downloading another runtime.
+  let java=findCompatibleSystemJava(version);
+  if(java){
+   send('server:log','Найдена установленная Java '+requiredJavaMajor(version)+'. Используем её: '+java+'\\n');
+  }else{
+   const {RuntimeManager,getJavaComponent}=require('node-launcher-kit');
+   const manager=new RuntimeManager(path.join(mcDir(),'java'));
+   manager.on('progress',progress=>send('server:log','Подготовка Java: '+JSON.stringify(progress)+'\\n'));
+   send('server:log','Java '+requiredJavaMajor(version)+' не найдена. Скачиваем runtime для Minecraft '+version+'…\\n');
+   try{
+    let javaTimeout;
+    java=await Promise.race([
+     Promise.resolve().then(async()=>manager.use(await getJavaComponent(version))),
+     new Promise((_,reject)=>{javaTimeout=setTimeout(()=>reject(new Error('Загрузка Java '+requiredJavaMajor(version)+' длится дольше 3 минут. Проверь интернет и повтори попытку.')),180000);})
+    ]).finally(()=>clearTimeout(javaTimeout));
+   }catch(javaError){
+    const detail=javaError&&javaError.message?javaError.message:String(javaError);
+    send('server:log','ОШИБКА ПОДГОТОВКИ JAVA: '+detail+'\\n');
+    throw new Error('Не удалось подготовить Java '+requiredJavaMajor(version)+': '+detail);
+   }
+  }
+  if(!java)throw new Error('Не удалось получить путь к Java '+requiredJavaMajor(version)+'.');
   const child=spawn(java,['-Xms'+ram+'G','-Xmx'+ram+'G','-jar','server.jar','nogui'],{cwd:folder,windowsHide:true,stdio:['pipe','pipe','pipe']});
   serverProcess=child;serverProcess._novaStartedAt=Date.now();serverLog=[];
   const savedSchedule=JSON.parse(await fsp.readFile(path.join(folder,'nova-schedule.json'),'utf8').catch(()=> '[]'));activateScheduledTasks(savedSchedule);
