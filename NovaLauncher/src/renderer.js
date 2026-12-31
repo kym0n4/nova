@@ -1065,35 +1065,6 @@ $('savePaperPluginFile').onclick=async()=>{
   }catch(e){note(e.message,true);}
  }
  function startPolling(){if(pollHandle)clearInterval(pollHandle);pollHandle=setInterval(()=>refreshInbox().catch(()=>{}),5000);}
- const friendsModToggle=el('novaFriendsModToggle'),friendsModStatus=el('novaFriendsModStatus');
- async function refreshFriendsModToggle(){
-  try{
-   const state=await window.nova.friendsModStatus();
-   friendsModToggle.checked=Boolean(state.enabled);
-   friendsModStatus.textContent=state.installed
-    ? (state.enabled?'Nova Friends включён. Перезапусти Minecraft, если игра была открыта.':'Nova Friends выключен. Мод сохранён и может быть включён снова.')
-    : 'Встроенный мод пока недоступен в этой сборке.';
-   friendsModStatus.style.color=state.enabled?'#75e58b':'';
-  }catch(error){friendsModStatus.textContent='Не удалось проверить мод: '+error.message;}
- }
- refreshFriendsModToggle();
- friendsModToggle.addEventListener('change',async()=>{
-  const desired=friendsModToggle.checked;
-  friendsModToggle.disabled=true;
-  friendsModStatus.textContent=desired?'Включаем Nova Friends…':'Выключаем Nova Friends…';
-  try{
-   const result=await window.nova.setFriendsModEnabled(desired);
-   friendsModToggle.checked=result.enabled;
-   friendsModStatus.textContent=result.enabled
-    ? 'Nova Friends включён. Перезапусти Minecraft, чтобы загрузить мод.'
-    : 'Nova Friends выключен. Перезапусти Minecraft, чтобы выгрузить мод.';
-   friendsModStatus.style.color=result.enabled?'#75e58b':'';
-  }catch(error){
-   friendsModToggle.checked=!desired;
-   friendsModStatus.textContent='Ошибка переключения: '+error.message;
-   friendsModStatus.style.color='#ff9b86';
-  }finally{friendsModToggle.disabled=false;}
- });
  el('friendsRegister').onclick=()=>auth(true);el('friendsLogin').onclick=()=>auth(false);
  el('novaFriendAdd').onclick=async()=>{try{const nick=el('novaFriendNick').value.trim();await api('/v1/friends/request','POST',{nick});el('novaFriendNick').value='';note('Заявка отправлена.');await refreshFriends();}catch(e){note(e.message,true);}};
  el('friendsSend').onclick=async()=>{try{if(!selectedFriend)return;const input=el('friendsMessageInput'),text=input.value.trim();if(!text)return;await api(selectedFriend.type==='group'?'/v1/groups/'+selectedFriend.id+'/messages':'/v1/messages/'+selectedFriend.id,'POST',{text});input.value='';await refreshMessages();}catch(e){note(e.message,true);}};
