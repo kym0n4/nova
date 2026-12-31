@@ -1151,7 +1151,18 @@ $('savePaperPluginFile').onclick=async()=>{
  const savedMemory=Number(localStorage.getItem('nova-memory-gb')||4);
  const renderMemory=()=>{value.textContent=slider.value+' ГБ';localStorage.setItem('nova-memory-gb',slider.value);};
  fps.checked=localStorage.getItem('nova-fps-boost')==='true';
- fps.addEventListener('change',()=>localStorage.setItem('nova-fps-boost',String(fps.checked)));
+ fps.addEventListener('change',async()=>{
+  localStorage.setItem('nova-fps-boost',String(fps.checked));
+  if(!fps.checked){hint.textContent='FPS Boost выключен. OptiFine останется установленным, но оптимизация не будет применяться лаунчером.';return;}
+  hint.textContent='Скачиваем OptiFine с официального сайта…';
+  try{
+   const result=await window.nova.installOptifine({version:document.getElementById('homeVersion')?.value||document.getElementById('versionSelect')?.value,loader:document.getElementById('loaderSelect')?.value||'vanilla'});
+   hint.textContent='OptiFine установлен ('+result.file+'). Перезапусти Minecraft, чтобы применить.';
+  }catch(error){
+   fps.checked=false;localStorage.setItem('nova-fps-boost','false');
+   hint.textContent='Не удалось установить OptiFine: '+error.message;
+  }
+ });
  slider.addEventListener('input',renderMemory);
  const fallbackMax=Math.max(2,Math.floor((navigator.deviceMemory||8)-2));
  const applyMemoryLimit=max=>{
