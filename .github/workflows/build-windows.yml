@@ -49,6 +49,19 @@ jobs:
           New-Item -ItemType Directory -Force NovaVisualsApp | Out-Null
           Copy-Item HovaVisuals/fabric-1.21.11/build/libs/hova-visuals-1.21.11-0.3.0.jar NovaVisualsApp/hova-visuals-1.21.11.jar
 
+      - name: Build Nova Friends Forge mod
+        working-directory: NovaFriendsMod/forge-1.21.11
+        run: gradle clean build --no-daemon
+
+      - name: Bundle Nova Friends JAR into NovaLauncher
+        working-directory: .
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force NovaLauncher/resources | Out-Null
+          $jar = Get-ChildItem NovaFriendsMod/forge-1.21.11/build/libs/novafriends-*.jar | Where-Object { $_.Name -notmatch 'sources|javadoc' } | Select-Object -First 1
+          if (-not $jar) { throw 'Nova Friends Forge JAR was not produced.' }
+          Copy-Item $jar.FullName NovaLauncher/resources/nova-friends-forge-1.21.11.jar -Force
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
