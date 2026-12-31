@@ -935,51 +935,6 @@ ipcMain.handle('game:stop', async () => {
   return { stopped: true };
 });
 
-ipcMain.handle('server:start',async(_e,cfg={})=>{
- if(serverProcess||serverStarting)throw new Error('Сервер уже запущен или запускается.');
- const folder=path.resolve(String(cfg.folder||''));if(!isInsideServerRoot(folder))throw new Error('Папка сервера находится вне каталога NovaLauncher.');
- const jar=path.join(folder,'server.jar'),eulaFile=path.join(folder,'eula.txt');
- if(!fs.existsSync(jar))throw new Error('server.jar не найден. Создай сервер заново.');
- if(!fs.existsSync(eulaFile)||!/^\s*eula=true\s*$/mi.test(await fsp.readFile(eulaFile,'utf8')))throw new Error('Перед запуском необходимо принять Minecraft EULA.');
- const version=(await fsp.readFile(path.join(folder,'server-version.txt'),'utf8').catch(()=> '1.21.11')).trim()||'1.21.11';
- const ram=Number(cfg.ram??4);if(![2,3,4,6,8,10,12,16].includes(ram))throw new Error('Выбери допустимый объём RAM.');
- const propertiesFile=path.join(folder,'server.properties');
- let properties=await fsp.readFile(propertiesFile,'utf8').catch(()=> '');
- const setServerProperty=(source,key,value)=>{
-  const line=new RegExp('^'+key+'=.*$','m');
-  return line.test(source)?source.replace(line,key+'='+value):(source.replace(/\s*$/,'')+'\r\n'+key+'='+value+'\r\n');
- };
- properties=setServerProperty(properties,'online-mode','false');
- await fsp.writeFile(propertiesFile,properties,'utf8');
- const portMatch=properties.match(/^server-port=(\d+)$/m);serverPort=validateServerPort(portMatch?portMatch[1]:25565);
- serverStarting=true;send('server:state',{running:false,starting:true});
- try{
-  const {RuntimeManager,getJavaComponent}=require('node-launcher-kit'),manager=new RuntimeManager(path.join(mcDir(),'java'));
-  manager.on('progress',progress=>send('server:log','Подготовка Java: '+JSON.stringify(progress)+'\n'));
-  send('server:log','Подготавливаем Java для Minecraft '+version+'…\n');
-  const java=await manager.use(await getJavaComponent(version));if(!java)throw new Error('Не удалось получить путь к Java.');
-  const child=spawn(java,['-Xms'+ram+'G','-Xmx'+ram+'G','-jar','server.jar','nogui'],{cwd:folder,windowsHide:true,stdio:['pipe','pipe','pipe']});
-  serverProcess=child;serverProcess._novaStartedAt=Date.now();serverLog=[];
-  const savedSchedule=JSON.parse(await fsp.readFile(path.join(folder,'nova-schedule.json'),'utf8').catch(()=> '[]'));activateScheduledTasks(savedSchedule);
-  const onData=data=>{const chunk=data.toString();serverLog.push(chunk);if(serverLog.length>300)serverLog.splice(0,serverLog.length-300);send('server:log',chunk);};
-  child.stdout.on('data',onData);child.stderr.on('data',onData);
-  child.on('close',(code,signal)=>{if(serverProcess===child)serverProcess=null;serverStarting=false;send('server:state',{running:false,code,signal});});
-  await new Promise((resolve,reject)=>{
-   const onSpawn=()=>{child.removeListener('error',onError);serverStarting=false;send('server:state',{running:true,port:serverPort});resolve();};
-   const onError=error=>{child.removeListener('spawn',onSpawn);if(serverProcess===child)serverProcess=null;serverStarting=false;send('server:state',{running:false,error:error.message});reject(new Error('Не удалось запустить Java: '+error.message));};
-   child.once('spawn',onSpawn);child.once('error',onError);
-  });
-  return{started:true,port:serverPort,java};
- }catch(error){serverStarting=false;if(serverProcess&&serverProcess.exitCode!==null)serverProcess=null;send('server:state',{running:false,error:error.message});throw error;}
-});
-
-ipcMain.handle('server:stop',async()=>{
- const child=serverProcess;if(!child)return{running:false};
- if(child.stdin?.writable){try{child.stdin.write('stop\n');}catch{child.kill();}}else child.kill();
- const timer=setTimeout(()=>{if(serverProcess===child&&child.exitCode===null&&child.signalCode===null)child.kill();},10000);
- child.once('close',()=>clearTimeout(timer));return{stopping:true};
-});
-
 function assertManagedServer(folder){
  const resolved=path.resolve(String(folder||''));
  if(!isInsideServerRoot(resolved))throw new Error('Папка сервера находится вне каталога NovaLauncher.');
