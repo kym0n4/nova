@@ -14,6 +14,7 @@ let serverLog = [];
 let mainWindow;
 let hiddenModeProcess = null;
 let hiddenModeEnabled = false;
+let launchHidden = false;
 const launcherSettingsFile = () => path.join(app.getPath('userData'), 'launcher-settings.json');
 async function readLauncherSettings() {
   try { return JSON.parse(await fsp.readFile(launcherSettingsFile(), 'utf8')); } catch { return {}; }
@@ -24,6 +25,13 @@ async function setHiddenMode(enabled) {
   settings.hiddenMode = hiddenModeEnabled;
   await fsp.mkdir(app.getPath('userData'), { recursive: true });
   await fsp.writeFile(launcherSettingsFile(), JSON.stringify(settings, null, 2));
+  if (process.platform === 'win32') {
+    app.setLoginItemSettings({
+      openAtLogin: hiddenModeEnabled,
+      path: process.execPath,
+      args: ['--hidden-startup']
+    });
+  }
   if (hiddenModeProcess) { hiddenModeProcess.kill(); hiddenModeProcess = null; }
   if (hiddenModeEnabled) {
     const ps = `$src = 'using System; using System.Runtime.InteropServices; public static class NovaKeys { [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int key); }'; Add-Type -TypeDefinition $src; $wasDown = $false; while ($true) { $down = (([NovaKeys]::GetAsyncKeyState(0xA1) -band 0x8000) -ne 0); if ($down -and -not $wasDown) { [Console]::WriteLine('NOVA_TOGGLE'); [Console]::Out.Flush() }; $wasDown = $down; Start-Sleep -Milliseconds 25 }`;
@@ -33,7 +41,8 @@ async function setHiddenMode(enabled) {
     hiddenModeProcess.stdout.on('data', chunk => { if (String(chunk).includes('NOVA_TOGGLE') && hiddenModeEnabled && mainWindow && !mainWindow.isDestroyed()) { if (mainWindow.isVisible()) mainWindow.hide(); else { mainWindow.show(); mainWindow.focus(); } } });
     hiddenModeProcess.on('exit', () => { hiddenModeProcess = null; });
   }
-  return { enabled: hiddenModeEnabled, supported: process.platform === 'win32' };
+  if (hiddenModeEnabled && mainWindow && !mainWindow.isDestroyed()) mainWindow.hide();
+  return { enabled: hiddenModeEnabled, supported: process.platform === 'win32', autostart: hiddenModeEnabled };
 }
 
 function send(channel, payload) {
@@ -42,14 +51,24 @@ function send(channel, payload) {
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280, height: 820, minWidth: 980, minHeight: 680,
+    show: !launchHidden,
     backgroundColor: '#080d0a', title: 'NovaLauncher',
     icon: path.join(__dirname, '..', 'build', 'icon.ico'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
+  mainWindow.once('ready-to-show', () => { if (!launchHidden && mainWindow && !mainWindow.isDestroyed()) mainWindow.show(); });
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
 }
 app.setAppUserModelId('com.novalauncher.desktop');
-app.whenReady().then(async () => { Menu.setApplicationMenu(null); createWindow(); const settings = await readLauncherSettings(); await setHiddenMode(Boolean(settings.hiddenMode)); ensureFriendsModInstalled().catch(error => console.warn('Nova Friends auto-install skipped:', error.message)); });
+app.whenReady().then(async () => {
+  Menu.setApplicationMenu(null);
+  const settings = await readLauncherSettings();
+  launchHidden = process.platform === 'win32' && Boolean(settings.hiddenMode) &&
+    (process.argv.includes('--hidden-startup') || app.getLoginItemSettings().wasOpenedAtLogin);
+  createWindow();
+  await setHiddenMode(Boolean(settings.hiddenMode));
+  ensureFriendsModInstalled().catch(error => console.warn('Nova Friends auto-install skipped:', error.message));
+});
 app.on('before-quit', () => { if (hiddenModeProcess) hiddenModeProcess.kill(); });
 ipcMain.handle('app:hiddenMode:get', async () => ({ enabled: hiddenModeEnabled, supported: process.platform === 'win32' }));
 ipcMain.handle('app:hiddenMode:set', async (_event, enabled) => setHiddenMode(enabled));
