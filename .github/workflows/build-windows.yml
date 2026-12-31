@@ -1,5 +1,4 @@
 name: Build NovaLauncher Windows installer
-# Build Nova Visuals as a separate app and offer it as an optional install from the launcher setup.
 
 on:
   workflow_dispatch:
@@ -7,8 +6,6 @@ on:
     paths:
       - "NovaLauncher/**"
       - "NovaFriendsMod/**"
-      - "NovaVisualsApp/**"
-      - "HovaVisuals/**"
       - ".github/workflows/build-windows.yml"
 
 permissions:
@@ -38,17 +35,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.0'
-
-      - name: Build Nova Visuals Fabric mod
-        working-directory: HovaVisuals/fabric-1.21.11
-        run: gradle clean build --no-daemon
-
-      - name: Bundle mod into standalone Nova Visuals app
-        working-directory: .
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force NovaVisualsApp | Out-Null
-          Copy-Item HovaVisuals/fabric-1.21.11/build/libs/hova-visuals-1.21.11-0.3.0.jar NovaVisualsApp/hova-visuals-1.21.11.jar
 
       - name: Set up Gradle for Nova Friends
         uses: gradle/actions/setup-gradle@v4
@@ -90,23 +76,6 @@ jobs:
         with:
           node-version: 22
 
-      - name: Build standalone Nova Visuals installer
-        working-directory: NovaVisualsApp
-        run: |
-          npm install
-          npm run dist:win
-
-      - name: Publish standalone Nova Visuals installer for opt-in download
-        continue-on-error: true
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: nova-visuals-latest
-          name: Nova Visuals — latest
-          body: Standalone Nova Visuals Windows installer. Downloaded by NovaLauncher only when the user opts in.
-          files: NovaVisualsApp/release/Nova-Visuals-Setup-0.1.0.exe
-          overwrite_files: true
-          make_latest: false
-
       - name: Install launcher dependencies
         run: npm install
 
@@ -141,10 +110,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload standalone Nova Visuals installer
-        uses: actions/upload-artifact@v4
-        with:
-          name: Nova-Visuals-Windows
-          path: NovaVisualsApp/release/*.exe
-          if-no-files-found: error
-          retention-days: 30
