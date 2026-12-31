@@ -6,11 +6,13 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
 import team.lineteam.novafriends.client.NovaFriendsScreen;
 
 public final class NovaFriendsFabricClient implements ClientModInitializer {
     private static KeyMapping openChat;
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath("novafriends", "main"));
 
     @Override
     public void onInitializeClient() {
@@ -18,7 +20,7 @@ public final class NovaFriendsFabricClient implements ClientModInitializer {
                 "key.novafriends.open",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_K,
-                "key.categories.novafriends"
+                CATEGORY
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openChat.consumeClick()) {
