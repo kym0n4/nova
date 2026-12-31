@@ -1207,27 +1207,34 @@ $('savePaperPluginFile').onclick=async()=>{
   }catch(e){note(e.message,true);}
  }
  function startPolling(){if(pollHandle)clearInterval(pollHandle);pollHandle=setInterval(()=>refreshInbox().catch(()=>{}),5000);}
- const friendsModButton=el('installNovaFriendsMod'),friendsModStatus=el('novaFriendsModStatus');
- function showFriendsModInstalled(message='Мод уже установлен. Перезапусти Minecraft, если игра была открыта.'){
-  friendsModButton.textContent='УСТАНОВЛЕНО';
-  friendsModButton.disabled=true;
-  friendsModButton.classList.add('installed');
-  friendsModStatus.textContent=message;
-  friendsModStatus.style.color='#75e58b';
- }
- window.nova.friendsModStatus().then(state=>{
-  if(state.installed)showFriendsModInstalled();
-  else{friendsModButton.textContent='УСТАНОВИТЬ NOVA FRIENDS';friendsModButton.disabled=false;friendsModStatus.textContent='Мод будет скопирован из встроенных файлов лаунчера.';}
- }).catch(()=>{});
- friendsModButton?.addEventListener('click',async()=>{
-  friendsModButton.disabled=true;friendsModStatus.textContent='Устанавливаем встроенный мод…';
+ const friendsModToggle=el('novaFriendsModToggle'),friendsModStatus=el('novaFriendsModStatus');
+ async function refreshFriendsModToggle(){
   try{
-   const result=await window.nova.installFriendsMod();
-   showFriendsModInstalled('Установлено в '+result.files.length+' папке(ах). Перезапусти Minecraft.');
+   const state=await window.nova.friendsModStatus();
+   friendsModToggle.checked=Boolean(state.enabled);
+   friendsModStatus.textContent=state.installed
+    ? (state.enabled?'Nova Friends включён. Перезапусти Minecraft, если игра была открыта.':'Nova Friends выключен. Мод сохранён и может быть включён снова.')
+    : 'Встроенный мод пока недоступен в этой сборке.';
+   friendsModStatus.style.color=state.enabled?'#75e58b':'';
+  }catch(error){friendsModStatus.textContent='Не удалось проверить мод: '+error.message;}
+ }
+ refreshFriendsModToggle();
+ friendsModToggle.addEventListener('change',async()=>{
+  const desired=friendsModToggle.checked;
+  friendsModToggle.disabled=true;
+  friendsModStatus.textContent=desired?'Включаем Nova Friends…':'Выключаем Nova Friends…';
+  try{
+   const result=await window.nova.setFriendsModEnabled(desired);
+   friendsModToggle.checked=result.enabled;
+   friendsModStatus.textContent=result.enabled
+    ? 'Nova Friends включён. Перезапусти Minecraft, чтобы загрузить мод.'
+    : 'Nova Friends выключен. Перезапусти Minecraft, чтобы выгрузить мод.';
+   friendsModStatus.style.color=result.enabled?'#75e58b':'';
   }catch(error){
-   friendsModStatus.textContent=error.message;friendsModStatus.style.color='#ff9b86';
-   friendsModButton.textContent='ПОВТОРИТЬ УСТАНОВКУ';friendsModButton.disabled=false;
-  }
+   friendsModToggle.checked=!desired;
+   friendsModStatus.textContent='Ошибка переключения: '+error.message;
+   friendsModStatus.style.color='#ff9b86';
+  }finally{friendsModToggle.disabled=false;}
  });
  el('friendsRegister').onclick=()=>auth(true);el('friendsLogin').onclick=()=>auth(false);
  el('novaFriendAdd').onclick=async()=>{try{const nick=el('novaFriendNick').value.trim();await api('/v1/friends/request','POST',{nick});el('novaFriendNick').value='';note('Заявка отправлена.');await refreshFriends();}catch(e){note(e.message,true);}};
