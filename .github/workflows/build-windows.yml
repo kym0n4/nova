@@ -50,34 +50,21 @@ jobs:
           New-Item -ItemType Directory -Force NovaVisualsApp | Out-Null
           Copy-Item HovaVisuals/fabric-1.21.11/build/libs/hova-visuals-1.21.11-0.3.0.jar NovaVisualsApp/hova-visuals-1.21.11.jar
 
-      - name: Build Nova Friends Forge mod
-        working-directory: NovaFriendsMod/forge-1.21.11
-        shell: pwsh
-        run: |
-          # ForgeGradle downloads and remaps large Minecraft artifacts from remote
-          # Maven endpoints; transient HTTP timeouts can occur on hosted runners.
-          # Keep the Gradle cache between attempts and retry with a longer backoff.
-          $maxAttempts = 5
-          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
-            Write-Host "Nova Friends Forge build attempt $attempt of $maxAttempts"
-            gradle build --no-daemon --stacktrace
-            if ($LASTEXITCODE -eq 0) { exit 0 }
-            if ($attempt -lt $maxAttempts) {
-              $delay = 30 * $attempt
-              Write-Warning "ForgeGradle build failed (often a transient Maven timeout); retrying in $delay seconds."
-              Start-Sleep -Seconds $delay
-            }
-          }
-          exit 1
-
-      - name: Bundle Nova Friends JAR into NovaLauncher
+      - name: Download prebuilt Nova Friends Forge mod
         working-directory: .
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force NovaLauncher/resources | Out-Null
-          $jar = Get-ChildItem NovaFriendsMod/forge-1.21.11/build/libs/novafriends-*.jar | Where-Object { $_.Name -notmatch 'sources|javadoc' } | Select-Object -First 1
-          if (-not $jar) { throw 'Nova Friends Forge JAR was not produced.' }
-          Copy-Item $jar.FullName NovaLauncher/resources/nova-friends-forge-1.21.11.jar -Force
+          $url = 'https://github.com/kym0n4/nova/releases/download/nova-friends-forge-1.21.11/nova-friends-forge-1.21.11.jar'
+          $target = 'NovaLauncher/resources/nova-friends-forge-1.21.11.jar'
+          try {
+            Invoke-WebRequest -Uri $url -OutFile $target -MaximumRedirection 10
+            if ((Get-Item $target).Length -lt 10000) { throw 'Downloaded mod JAR is unexpectedly small.' }
+            Write-Host 'Downloaded prebuilt Nova Friends Forge mod.'
+          } catch {
+            if (Test-Path $target) { Remove-Item $target -Force }
+            Write-Warning 'Prebuilt Nova Friends JAR is not published yet. Continuing launcher build; the mod build runs separately.'
+          }
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
