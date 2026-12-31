@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('nova', {
   installVisuals: cfg => ipcRenderer.invoke('visuals:install', cfg),
   installGame: cfg => ipcRenderer.invoke('game:install', cfg),
   launchGame: cfg => ipcRenderer.invoke('game:launch', cfg),
+  installOptifine: cfg => ipcRenderer.invoke('game:installOptifine', cfg),
   stopGame: () => ipcRenderer.invoke('game:stop'),
   onGameProgress: cb => ipcRenderer.on('game:progress', (_e, data) => cb(data)),
   onGameLog: cb => ipcRenderer.on('game:log', (_e, data) => cb(data)),
