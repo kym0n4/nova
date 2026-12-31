@@ -32,6 +32,12 @@ jobs:
       - name: Install launcher dependencies
         run: npm install
 
+      - name: Check JavaScript syntax
+        run: |
+          node --check src/main.js
+          node --check src/preload.js
+          node --check src/renderer.js
+
       - name: Generate neon Nova icon
         run: node build/generate-icon.cjs
 
