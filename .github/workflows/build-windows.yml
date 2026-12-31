@@ -5,7 +5,6 @@ on:
   push:
     paths:
       - "NovaLauncher/**"
-      - "NovaFriendsMod/**"
       - ".github/workflows/build-windows.yml"
 
 permissions:
@@ -24,52 +23,6 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3.0'
-
-      - name: Set up Gradle for Nova Friends
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.9.4'
-
-      - name: Set up Java 21 for Nova Friends
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Build Nova Friends Forge mod for installer
-        working-directory: NovaFriendsMod/forge-1.21.11
-        shell: pwsh
-        run: |
-          $built = $false
-          for ($attempt = 1; $attempt -le 5; $attempt++) {
-            Write-Host "Nova Friends build attempt $attempt of 5"
-            gradle build --no-daemon --stacktrace
-            if ($LASTEXITCODE -eq 0) { $built = $true; break }
-            if ($attempt -lt 5) { Start-Sleep -Seconds (30 * $attempt) }
-          }
-          if (-not $built) { throw 'Nova Friends Forge build failed after 5 attempts; refusing to publish an installer without the mod.' }
-
-      - name: Bundle Nova Friends into NovaLauncher installer
-        working-directory: .
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force NovaLauncher/resources | Out-Null
-          $jar = Get-ChildItem NovaFriendsMod/forge-1.21.11/build/libs -Filter '*.jar' | Where-Object { $_.Name -notlike '*-sources.jar' } | Select-Object -First 1
-          if (-not $jar) { throw 'Nova Friends JAR was not produced.' }
-          Copy-Item $jar.FullName NovaLauncher/resources/nova-friends-forge-1.21.11.jar -Force
-          if ((Get-Item NovaLauncher/resources/nova-friends-forge-1.21.11.jar).Length -lt 10000) { throw 'Nova Friends JAR is unexpectedly small.' }
-          Write-Host 'Nova Friends JAR bundled; the launcher will auto-install it on first start.'
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
