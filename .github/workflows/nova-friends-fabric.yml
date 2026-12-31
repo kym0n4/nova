@@ -1,0 +1,50 @@
+name: Nova Friends Fabric 1.21.11
+
+on:
+  push:
+    paths:
+      - 'NovaFriendsMod/fabric-1.21.11/**'
+      - '.github/workflows/nova-friends-fabric.yml'
+  pull_request:
+    paths:
+      - 'NovaFriendsMod/fabric-1.21.11/**'
+      - '.github/workflows/nova-friends-fabric.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: NovaFriendsMod/fabric-1.21.11
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+      - name: Build Fabric mod
+        run: gradle build --no-daemon --stacktrace
+      - name: Publish Fabric release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="nova-friends-fabric-1.21.11"
+          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$JAR"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Nova Friends Fabric 1.21.11" --notes "Nova Friends in-game messenger for Fabric 1.21.11."
+          fi
+          gh release upload "$TAG" "$JAR#nova-friends-fabric-1.21.11.jar" --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NovaFriends-Fabric-1.21.11
+          path: NovaFriendsMod/fabric-1.21.11/build/libs/*.jar
+          if-no-files-found: error
