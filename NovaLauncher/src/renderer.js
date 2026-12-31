@@ -94,7 +94,7 @@ $('playBtn').onclick=async()=>{
  const version=$('homeVersion').value;
  if(!version){msg('homeMessage','Сначала выбери версию Minecraft.');return}
  $('playBtn').disabled=true;rememberGameChoice();setGameProgress(0,'Подготавливаем запуск Minecraft '+version+'…');msg('homeMessage',`Подготавливаем запуск Minecraft ${version}…`);
- try{await window.nova.launchGame({version,loader:$('loaderSelect').value,nickname:$('nickname').value.trim()});msg('homeMessage','Minecraft запускается. Приятной игры!')}
+ try{await window.nova.launchGame({version,loader:$('loaderSelect').value,nickname:$('nickname').value.trim(),maxMemory:Number(localStorage.getItem('nova-memory-gb')||4)*1024,fpsBoost:localStorage.getItem('nova-fps-boost')==='true'});msg('homeMessage','Minecraft запускается. Приятной игры!')}
  catch(e){msg('homeMessage',`Не удалось запустить игру: ${e.message}`);$('playBtn').disabled=false}
 };
 function setGameProgress(percent,label){
@@ -1141,6 +1141,31 @@ $('savePaperPluginFile').onclick=async()=>{
 })();
 
 
+(function initPerformanceSettings(){
+ const fps=document.getElementById('fpsBoostToggle');
+ const slider=document.getElementById('memorySlider');
+ const value=document.getElementById('memoryValue');
+ const maxLabel=document.getElementById('memoryMaxLabel');
+ const hint=document.getElementById('memoryHint');
+ if(!fps||!slider||!value)return;
+ const savedMemory=Number(localStorage.getItem('nova-memory-gb')||4);
+ const renderMemory=()=>{value.textContent=slider.value+' ГБ';localStorage.setItem('nova-memory-gb',slider.value);};
+ fps.checked=localStorage.getItem('nova-fps-boost')==='true';
+ fps.addEventListener('change',()=>localStorage.setItem('nova-fps-boost',String(fps.checked)));
+ slider.addEventListener('input',renderMemory);
+ const fallbackMax=Math.max(2,Math.floor((navigator.deviceMemory||8)-2));
+ const applyMemoryLimit=max=>{
+  const safeMax=Math.max(2,Math.min(32,Number(max)||fallbackMax));
+  slider.max=String(safeMax);
+  maxLabel.textContent=safeMax+' ГБ';
+  slider.value=String(Math.max(1,Math.min(safeMax,Number.isFinite(savedMemory)?savedMemory:4)));
+  renderMemory();
+ };
+ if(window.nova?.memoryInfo){
+  window.nova.memoryInfo().then(info=>applyMemoryLimit(info.maxGb)).catch(()=>applyMemoryLimit(fallbackMax));
+ }else applyMemoryLimit(fallbackMax);
+ hint.textContent='Оставляй системе не менее 2 ГБ свободной памяти. Изменение вступит в силу при следующем запуске.';
+})();
 (function initHiddenMode(){
  const toggle=document.getElementById('hiddenModeToggle');
  const status=document.getElementById('hiddenModeStatus');
