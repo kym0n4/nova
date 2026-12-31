@@ -71,7 +71,8 @@ app.on('before-quit', () => { if (hiddenModeProcess) hiddenModeProcess.kill(); }
 ipcMain.handle('app:memoryInfo', async () => {
   const totalGb = Math.floor(require('node:os').totalmem() / (1024 ** 3));
   return { totalGb, maxGb: Math.max(2, totalGb - 2) };
-});\nipcMain.handle('app:hiddenMode:get', async () => ({ enabled: hiddenModeEnabled, supported: process.platform === 'win32' }));
+});
+ipcMain.handle('app:hiddenMode:get', async () => ({ enabled: hiddenModeEnabled, supported: process.platform === 'win32' }));
 ipcMain.handle('app:hiddenMode:set', async (_event, enabled) => setHiddenMode(enabled));
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
