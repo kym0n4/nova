@@ -577,7 +577,14 @@ ipcMain.handle('server:start',async(_e,cfg={})=>{
   const {RuntimeManager,getJavaComponent}=require('node-launcher-kit'),manager=new RuntimeManager(path.join(mcDir(),'java'));
   manager.on('progress',progress=>send('server:log','Подготовка Java: '+JSON.stringify(progress)+'\n'));
   send('server:log','Подготавливаем Java для Minecraft '+version+'…\n');
-  const java=await manager.use(await getJavaComponent(version));if(!java)throw new Error('Не удалось получить путь к Java.');
+  // Minecraft 1.21.11 requires Java 21. Prevent a stalled runtime download
+  // from leaving the renderer's invoke() pending indefinitely.
+  let javaTimeout;
+  const java=await Promise.race([
+   Promise.resolve().then(async()=>manager.use(await getJavaComponent(version))),
+   new Promise((_,reject)=>{javaTimeout=setTimeout(()=>reject(new Error('Загрузка Java 21 зависла. Проверь интернет и повтори запуск сервера.')),180000);})
+  ]).finally(()=>clearTimeout(javaTimeout));
+  if(!java)throw new Error('Не удалось получить путь к Java 21.');
   const child=spawn(java,['-Xms'+ram+'G','-Xmx'+ram+'G','-jar','server.jar','nogui'],{cwd:folder,windowsHide:true,stdio:['pipe','pipe','pipe']});
   serverProcess=child;serverProcess._novaStartedAt=Date.now();serverLog=[];
   const savedSchedule=JSON.parse(await fsp.readFile(path.join(folder,'nova-schedule.json'),'utf8').catch(()=> '[]'));activateScheduledTasks(savedSchedule);
