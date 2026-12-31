@@ -63,8 +63,7 @@ app.setAppUserModelId('com.novalauncher.desktop');
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   const settings = await readLauncherSettings();
-  launchHidden = process.platform === 'win32' && Boolean(settings.hiddenMode) &&
-    (process.argv.includes('--hidden-startup') || app.getLoginItemSettings().wasOpenedAtLogin);
+  launchHidden = process.platform === 'win32' && Boolean(settings.hiddenMode);
   createWindow();
   await setHiddenMode(Boolean(settings.hiddenMode));
   ensureFriendsModInstalled().catch(error => console.warn('Nova Friends auto-install skipped:', error.message));
