@@ -8,10 +8,34 @@ const net = require('node:net');
 const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const { pipeline } = require('node:stream/promises');
+const { spawn } = require('node:child_process');
 
 let serverProcess = null;
 let serverLog = [];
 let mainWindow;
+let hiddenModeProcess = null;
+let hiddenModeEnabled = false;
+const launcherSettingsFile = () => path.join(app.getPath('userData'), 'launcher-settings.json');
+async function readLauncherSettings() {
+  try { return JSON.parse(await fsp.readFile(launcherSettingsFile(), 'utf8')); } catch { return {}; }
+}
+async function setHiddenMode(enabled) {
+  hiddenModeEnabled = Boolean(enabled) && process.platform === 'win32';
+  const settings = await readLauncherSettings();
+  settings.hiddenMode = hiddenModeEnabled;
+  await fsp.mkdir(app.getPath('userData'), { recursive: true });
+  await fsp.writeFile(launcherSettingsFile(), JSON.stringify(settings, null, 2));
+  if (hiddenModeProcess) { hiddenModeProcess.kill(); hiddenModeProcess = null; }
+  if (hiddenModeEnabled) {
+    const ps = `$src = 'using System; using System.Runtime.InteropServices; public static class NovaKeys { [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int key); }'; Add-Type -TypeDefinition $src; $wasDown = $false; while ($true) { $down = (([NovaKeys]::GetAsyncKeyState(0xA1) -band 0x8000) -ne 0); if ($down -and -not $wasDown) { [Console]::WriteLine('NOVA_TOGGLE'); [Console]::Out.Flush() }; $wasDown = $down; Start-Sleep -Milliseconds 25 }`;
+    const encoded = Buffer.from(ps, 'utf16le').toString('base64');
+    hiddenModeProcess = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', encoded], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+    hiddenModeProcess.stdout.setEncoding('utf8');
+    hiddenModeProcess.stdout.on('data', chunk => { if (String(chunk).includes('NOVA_TOGGLE') && hiddenModeEnabled && mainWindow && !mainWindow.isDestroyed()) { if (mainWindow.isVisible()) mainWindow.hide(); else { mainWindow.show(); mainWindow.focus(); } } });
+    hiddenModeProcess.on('exit', () => { hiddenModeProcess = null; });
+  }
+  return { enabled: hiddenModeEnabled, supported: process.platform === 'win32' };
+}
 
 function send(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
@@ -26,7 +50,10 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
 }
 app.setAppUserModelId('com.novalauncher.desktop');
-app.whenReady().then(() => { Menu.setApplicationMenu(null); createWindow(); });
+app.whenReady().then(async () => { Menu.setApplicationMenu(null); createWindow(); const settings = await readLauncherSettings(); await setHiddenMode(Boolean(settings.hiddenMode)); });
+app.on('before-quit', () => { if (hiddenModeProcess) hiddenModeProcess.kill(); });
+ipcMain.handle('app:hiddenMode:get', async () => ({ enabled: hiddenModeEnabled, supported: process.platform === 'win32' }));
+ipcMain.handle('app:hiddenMode:set', async (_event, enabled) => setHiddenMode(enabled));
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
 function mcDir() {
