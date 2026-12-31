@@ -53,13 +53,7 @@
       "installerHeader": "build/installerHeader.bmp",
       "installerSidebar": "build/installerSidebar.bmp",
       "include": "build/installer.nsh"
-    },
-    "extraResources": [
-      {
-        "from": "resources/nova-friends-forge-1.21.11.jar",
-        "to": "nova-friends-forge-1.21.11.jar"
-      }
-    ]
+    }
   },
   "author": "LINE TEAM",
   "dependencies": {
