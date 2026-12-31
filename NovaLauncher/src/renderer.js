@@ -116,7 +116,7 @@ window.nova.onGameState(state=>{
 });
 window.nova.onGameLog(data=>{if(data.message)console.log('[Nova Minecraft]',data.step,data.message)});
 
-document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>window.nova.openLink(b.dataset.url));
+document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>{window.nova.openLink(b.dataset.url);if(b.dataset.downloadUrl)setTimeout(()=>window.nova.openLink(b.dataset.downloadUrl),700);});
 const addonUi={
  mods:{list:'modsList',path:'modsPath',query:'modsQuery',version:'modsGameVersion',catalog:'modsCatalog',button:'addMods',folder:'mods',kind:'mod'},
  resourcepacks:{list:'packsList',path:'packsPath',query:'packsQuery',version:'packsGameVersion',catalog:'packsCatalog',button:'addPacks',folder:'resourcepacks',kind:'resourcepack'},
