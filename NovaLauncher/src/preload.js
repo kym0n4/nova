@@ -1,7 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('nova', {
   paths: () => ipcRenderer.invoke('app:paths'),
-  getVersion: () => ipcRenderer.invoke('app:version'),\n  memoryInfo: () => ipcRenderer.invoke('app:memoryInfo'),
+  getVersion: () => ipcRenderer.invoke('app:version'),
+  memoryInfo: () => ipcRenderer.invoke('app:memoryInfo'),
   getHiddenMode: () => ipcRenderer.invoke('app:hiddenMode:get'),
   setHiddenMode: enabled => ipcRenderer.invoke('app:hiddenMode:set', enabled),
   checkUpdates: () => ipcRenderer.invoke('app:checkUpdates'),
