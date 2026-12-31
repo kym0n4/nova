@@ -1160,3 +1160,12 @@ $('savePaperPluginFile').onclick=async()=>{
  });
  check();
 })();
+
+
+(function initHiddenMode(){
+ const toggle=document.getElementById('hiddenModeToggle');
+ const status=document.getElementById('hiddenModeStatus');
+ if(!toggle||!window.nova?.getHiddenMode||!window.nova?.setHiddenMode)return;
+ window.nova.getHiddenMode().then(result=>{toggle.checked=Boolean(result.enabled);status.textContent=result.supported?'Правый Shift скрывает и снова показывает лаунчер.':'Скрытый режим доступен только в Windows.';toggle.disabled=!result.supported;}).catch(error=>{status.textContent='Не удалось загрузить настройку: '+error.message;});
+ toggle.addEventListener('change',async()=>{toggle.disabled=true;try{const result=await window.nova.setHiddenMode(toggle.checked);toggle.checked=result.enabled;status.textContent=result.enabled?'Включено. Нажми правый Shift, чтобы скрыть или показать лаунчер.':'Выключено.';}catch(error){toggle.checked=!toggle.checked;status.textContent='Ошибка: '+error.message;}finally{toggle.disabled=false;}});
+})();
