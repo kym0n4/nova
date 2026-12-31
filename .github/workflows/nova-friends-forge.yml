@@ -30,7 +30,20 @@ jobs:
         with:
           gradle-version: '9.9.4'
       - name: Build Forge mod
-        run: gradle build --no-daemon
+        shell: bash
+        run: |
+          # Build independently from the launcher so Maven timeouts cannot block
+          # NovaLauncher. Preserve the Gradle cache and retry transient downloads.
+          for attempt in 1 2 3 4 5; do
+            echo "Nova Friends Forge build attempt $attempt of 5"
+            if gradle build --no-daemon --stacktrace; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 5 ]; then
+              sleep $((attempt * 30))
+            fi
+          done
+          exit 1
       - name: Bundle mod into Nova Launcher
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         working-directory: .
