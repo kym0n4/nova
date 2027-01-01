@@ -1191,12 +1191,42 @@ $('savePaperPluginFile').onclick=async()=>{
  function paint(e){const [x,y]=pos(e);if(!allowed(x,y))return;if(tool==='fill'){const image=ctx.getImageData(0,0,64,64),d=image.data,idx=(y*64+x)*4,target=[d[idx],d[idx+1],d[idx+2],d[idx+3]],hex=color.value.slice(1),replacement=[parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16),255];if(target.some((v,i)=>v!==replacement[i])){const stack=[[x,y]],seen=new Uint8Array(4096);while(stack.length){const [px,py]=stack.pop(),pi=py*64+px;if(seen[pi])continue;seen[pi]=1;const k=pi*4;if(d[k]!==target[0]||d[k+1]!==target[1]||d[k+2]!==target[2]||d[k+3]!==target[3])continue;d[k]=replacement[0];d[k+1]=replacement[1];d[k+2]=replacement[2];d[k+3]=255;if(px>0)stack.push([px-1,py]);if(px<63)stack.push([px+1,py]);if(py>0)stack.push([px,py-1]);if(py<63)stack.push([px,py+1])}ctx.putImageData(image,0,0)}}else{ctx.fillStyle=tool==='eraser'?'rgba(0,0,0,0)':color.value;if(tool==='eraser')ctx.clearRect(x,y,1,1);else ctx.fillRect(x,y,1,1)}render()}
  canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);paint(e)});canvas.addEventListener('pointermove',e=>{if(drawing&&tool!=='fill')paint(e)});canvas.addEventListener('pointerup',()=>drawing=false);canvas.addEventListener('pointercancel',()=>drawing=false);
  document.querySelectorAll('[data-skin-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.skinTool;document.querySelectorAll('[data-skin-tool]').forEach(x=>x.classList.toggle('active',x===b))}));
- document.getElementById('nvSkinPart').addEventListener('change',e=>{part=e.target.value;say('Выбрана область: '+e.target.options[e.target.selectedIndex].text)});
+ document.getElementById('nvSkinPart').addEventListener('change',e=>{part=e.target.value;say('Выбрана область: '+e.target.options[e.target.selectedIndex].text);syncModel()});
  document.querySelectorAll('[data-skin-layer]').forEach(b=>b.addEventListener('click',()=>{layer=b.dataset.skinLayer;document.querySelectorAll('[data-skin-layer]').forEach(x=>x.classList.toggle('active',x===b));say(layer==='base'?'Редактируется основной слой.':'Редактируется внешний слой (оверлей).')}));
- document.getElementById('nvSkinClear').addEventListener('click',()=>{ctx.clearRect(0,0,64,64);render();say('Холст очищен.')});
- function loadImage(file){if(!file||file.type!=='image/png'){say('Выбери PNG-файл.');return}if(file.size>5*1024*1024){say('Файл больше 5 МБ.');return}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{if(img.width!==64||img.height!==64){URL.revokeObjectURL(url);say('Нужен PNG размером ровно 64×64 пикселя.');return}ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0);render();URL.revokeObjectURL(url);say('Скин загружен. Не забудь сохранить его.')};img.onerror=()=>{URL.revokeObjectURL(url);say('Не удалось открыть PNG.')};img.src=url}
+ document.getElementById('nvSkinClear').addEventListener('click',()=>{ctx.clearRect(0,0,64,64);render();syncModel();say('Холст очищен.')});
+ function loadImage(file){if(!file||file.type!=='image/png'){say('Выбери PNG-файл.');return}if(file.size>5*1024*1024){say('Файл больше 5 МБ.');return}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{if(img.width!==64||img.height!==64){URL.revokeObjectURL(url);say('Нужен PNG размером ровно 64×64 пикселя.');return}ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0);render();syncModel();URL.revokeObjectURL(url);say('Скин загружен. Не забудь сохранить его.')};img.onerror=()=>{URL.revokeObjectURL(url);say('Не удалось открыть PNG.')};img.src=url}
  document.getElementById('nvSkinUpload').addEventListener('change',e=>loadImage(e.target.files[0]));
  function data(){return canvas.toDataURL('image/png')}
+ const model=document.getElementById('nvSkinModel'),stage=document.getElementById('nvSkinModelStage');
+ let yaw=-24,pitch=-8,rotating=false,lastX=0,lastY=0;
+ const faceRects={head:[8,8,8,8],body:[20,20,8,12],rightArm:[44,20,4,12],leftArm:[36,52,4,12],rightLeg:[4,20,4,12],leftLeg:[20,52,4,12]};
+ const dims={head:[8,8,8],body:[8,12,4],rightArm:[4,12,4],leftArm:[4,12,4],rightLeg:[4,12,4],leftLeg:[4,12,4]};
+ function syncModel(){
+  Object.entries(faceRects).forEach(([name,rect])=>{
+   const cube=model.querySelector('[data-part="'+name+'"]'),face=cube.querySelector('canvas'),fctx=face.getContext('2d');
+   const [u,v,w,h]=rect;face.width=w*8;face.height=h*8;fctx.imageSmoothingEnabled=false;
+   fctx.clearRect(0,0,face.width,face.height);fctx.drawImage(canvas,u,v,w,h,0,0,face.width,face.height);
+   cube.classList.toggle('selected',part===name);
+  });
+  model.style.transform='rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
+ }
+ function modelPaint(e){
+  const cube=e.target.closest('.nv-skin-cuboid');if(!cube||tool==='fill')return;
+  const name=cube.dataset.part;if(part!=='all'&&part!==name)return;
+  const rect=faceRects[name],r=cube.querySelector('canvas').getBoundingClientRect();
+  const px=Math.max(0,Math.min(r.width-.001,e.clientX-r.left)),py=Math.max(0,Math.min(r.height-.001,e.clientY-r.top));
+  const x=rect[0]+Math.floor(px/r.width*rect[2]),y=rect[1]+Math.floor(py/r.height*rect[3]);
+  if(tool==='eraser')ctx.clearRect(x,y,1,1);else{ctx.fillStyle=color.value;ctx.fillRect(x,y,1,1)}
+  render();syncModel();
+ }
+ stage.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.nv-skin-cuboid')){modelPaint(e);return}
+  rotating=true;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId);
+ });
+ stage.addEventListener('pointermove',e=>{if(!rotating)return;yaw+=(e.clientX-lastX)*.65;pitch=Math.max(-65,Math.min(65,pitch-(e.clientY-lastY)*.55));lastX=e.clientX;lastY=e.clientY;syncModel()});
+ stage.addEventListener('pointerup',()=>rotating=false);stage.addEventListener('pointercancel',()=>rotating=false);
+ document.querySelectorAll('.nv-skin-cuboid').forEach(c=>c.addEventListener('pointerdown',e=>{if(e.target===c.querySelector('canvas')){e.stopPropagation();modelPaint(e)}}));
+
  document.getElementById('nvSkinSave').addEventListener('click',async()=>{try{localStorage.setItem(storageKey,data());if(!window.nova?.saveLocalSkin){say('Скин сохранён в лаунчере, но запись в Minecraft недоступна.');return}const result=await window.nova.saveLocalSkin(data());say('Скин сохранён для '+result.files+' профилей Minecraft. Перезапусти игру, чтобы обновить текстуру.')}catch(error){say('Не удалось применить скин: '+(error.message||error))}});
  document.getElementById('nvSkinInstallMod').addEventListener('click',async e=>{
   const button=e.currentTarget;
@@ -1212,5 +1242,5 @@ $('savePaperPluginFile').onclick=async()=>{
   finally{button.disabled=false}
  });
  document.getElementById('nvSkinExport').addEventListener('click',()=>{const a=document.createElement('a');a.href=data();a.download='nova-skin.png';a.click();say('PNG подготовлен для экспорта.')});
- try{const saved=localStorage.getItem(storageKey);if(saved){const img=new Image();img.onload=()=>{ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0);render()};img.src=saved}else grid()}catch{grid()}render();
+ try{const saved=localStorage.getItem(storageKey);if(saved){const img=new Image();img.onload=()=>{ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0);render()};img.src=saved}else grid()}catch{grid()}render();syncModel();
 })();
