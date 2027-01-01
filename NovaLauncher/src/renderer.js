@@ -1203,8 +1203,8 @@ $('savePaperPluginFile').onclick=async()=>{
   group.style.cssText='position:absolute;left:'+p.pos[0]*8+'px;top:'+p.pos[1]*8+'px;width:'+p.size[0]*8+'px;height:'+p.size[1]*8+'px;transform-style:preserve-3d;';
   faceDefs.forEach(faceName=>{
    const el=document.createElement('canvas');el.className='nv-skin-face '+faceName;el.dataset.face=faceName;el.dataset.part=name;
-   const horizontal=['front','back','left','right'].includes(faceName),fw=horizontal?p.size[0]:p.size[2],fh=faceName==='top'||faceName==='bottom'?p.size[2]:p.size[1];
-   el.width=fw*8;el.height=fh*8;
+   const fw=(faceName==='front'||faceName==='back')?p.size[0]:p.size[2],fh=(faceName==='top'||faceName==='bottom')?p.size[2]:p.size[1];
+   el.width=fw;el.height=fh;
    const depth=p.size[2]*8,width=p.size[0]*8,height=p.size[1]*8;
    const transforms={front:'translateZ('+(depth/2)+'px)',back:'rotateY(180deg) translateZ('+(depth/2)+'px)',right:'rotateY(90deg) translateZ('+(width/2)+'px)',left:'rotateY(-90deg) translateZ('+(width/2)+'px)',top:'rotateX(90deg) translateZ('+(height/2)+'px)',bottom:'rotateX(-90deg) translateZ('+(height/2)+'px)'};
    const faceLeft=(faceName==='right'||faceName==='left')?(p.size[0]-p.size[2])*4:0,faceTop=(faceName==='top'||faceName==='bottom')?(p.size[1]-p.size[2])*4:0;
@@ -1228,9 +1228,11 @@ $('savePaperPluginFile').onclick=async()=>{
     fctx.drawImage(canvas,u,v,w,h,0,0,el.width,el.height);
    });
   });
-  model.style.transform='scale('+zoom+') rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
+  model.style.transform='rotateX('+pitch+'deg) rotateY('+yaw+'deg) scale('+zoom+')';
  }
  function setZoom(value){zoom=Math.max(.5,Math.min(2.5,Number(value)||1));if(zoomInput)zoomInput.value=String(Math.round(zoom*100));if(zoomValue)zoomValue.textContent=Math.round(zoom*100)+'%';syncModel()}
+ if(zoomInput)zoomInput.addEventListener('input',e=>setZoom(Number(e.target.value)/100));
+ stage.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom+(e.deltaY<0?.1:-.1));},{passive:false});
  function paintPixel(x,y){
   if(!allowed(x,y))return;
   if(tool==='eraser')ctx.clearRect(x,y,1,1);
