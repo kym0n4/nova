@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const defaultFolder = 'C:\\Users\\Public\\Programs\\NovaLauncher';
+const defaultFolder = '';
 let installedExecutable = '';
 let installedFolder = '';
 let busy = false;
