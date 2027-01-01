@@ -1,0 +1,45 @@
+{
+  "name": "nova-installer",
+  "version": "0.6.8",
+  "description": "Фирменный установщик Nova Launcher",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.novalauncher.installer",
+    "productName": "NOVA Установщик",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../NovaLauncher/release/win-unpacked",
+        "to": "payload"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "../NovaLauncher/build/icon.ico",
+      "artifactName": "NOVA-Установщик-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "NOVA-Установщик-${version}.${ext}"
+    }
+  }
+}
