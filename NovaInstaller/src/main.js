@@ -219,13 +219,29 @@ ipcMain.handle('installer:uninstall', async (_event, options = {}) => {
   }
 
   report(8, 'Подготавливаем удаление…', 'Проверяем файлы и настройки NOVA');
-  const desktopLink = path.join(app.getPath('desktop'), 'Nova Launcher.lnk');
-  const startMenu = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Nova Launcher');
+  const desktop = app.getPath('desktop');
+  const appData = app.getPath('appData');
+  const userStartMenu = path.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs');
+  const commonStartMenu = path.join(process.env.ProgramData || 'C:\\ProgramData', 'Microsoft', 'Windows', 'Start Menu', 'Programs');
+  const commonDesktop = path.join(process.env.PUBLIC || 'C:\\Users\\Public', 'Desktop');
+  const shortcutNames = ['Nova Launcher.lnk', 'NovaLauncher.lnk', 'NOVA.lnk'];
+  const shortcutFiles = [
+    ...shortcutNames.map(name => path.join(desktop, name)),
+    ...shortcutNames.map(name => path.join(commonDesktop, name)),
+    ...shortcutNames.map(name => path.join(userStartMenu, name)),
+    ...shortcutNames.map(name => path.join(commonStartMenu, name)),
+    path.join(userStartMenu, 'Nova Launcher', 'Nova Launcher.lnk'),
+    path.join(commonStartMenu, 'Nova Launcher', 'Nova Launcher.lnk')
+  ];
   const registryResult = spawnSync('reg.exe', ['delete', uninstallKey, '/f'], { windowsHide: true, encoding: 'utf8' });
   if (registryResult.status !== 0 && registryResult.status !== 1) throw new Error('Не удалось удалить запись NOVA из списка приложений.');
   report(25, 'Удаляем ярлыки…', 'Убираем ярлыки NOVA с рабочего стола и из меню Пуск');
-  await fs.rm(desktopLink, { force: true });
-  await fs.rm(startMenu, { recursive: true, force: true });
+  // Remove both the normal user shortcuts and possible all-users shortcuts.
+  await Promise.all(shortcutFiles.map(file => fs.rm(file, { force: true }).catch(() => {})));
+  await Promise.all([
+    fs.rm(path.join(userStartMenu, 'Nova Launcher'), { recursive: true, force: true }).catch(() => {}),
+    fs.rm(path.join(commonStartMenu, 'Nova Launcher'), { recursive: true, force: true }).catch(() => {})
+  ]);
 
   report(45, 'Закрываем NOVA…', 'Завершаем работу лаунчера перед удалением');
   // The launcher may still be running from its install folder and lock its own EXE.
