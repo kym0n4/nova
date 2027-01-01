@@ -563,3 +563,19 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .nv-skin-face{pointer-events:auto;cursor:crosshair;background-color:#526457;outline:1px solid #ffffff18;outline-offset:-1px}
 .nv-skin-part.selected .nv-skin-face.front{outline:2px solid #7de99a;outline-offset:-2px}
 .nv-skin-model-stage{user-select:none;-webkit-user-select:none}
+
+/* Skin editor improvements: focused model, zoom, continuous painting, and saved designs. */
+.nv-skin-layout-single{display:block;max-width:1050px;margin:0 auto}
+.nv-skin-layout-single .nv-skin-editor-card{width:100%;box-sizing:border-box}
+.nv-skin-layout-single .nv-skin-canvas-wrap{padding:18px}
+.nv-skin-layout-single .nv-skin-model-stage{height:620px;min-height:420px;overflow:hidden;touch-action:none}
+.nv-skin-layout-single .nv-skin-model{transform-origin:center center;will-change:transform}
+.nv-skin-part[hidden]{display:none!important}
+.nv-skin-collection{display:flex;align-items:end;gap:9px;flex-wrap:wrap;margin:0 0 14px}
+.nv-skin-collection label{display:grid;gap:6px;min-width:220px;flex:1;color:var(--muted);font-size:10px}
+.nv-skin-collection select{width:100%;padding:10px;background:#142018;color:#e8f1e9;border:1px solid var(--line);border-radius:6px;font:600 10px Inter}
+.nv-skin-zoom{display:flex;align-items:center;gap:18px;margin:14px 2px 4px;color:var(--muted);font-size:10px}
+.nv-skin-zoom label{min-width:180px}.nv-skin-zoom strong{color:var(--accent);margin-left:6px}
+.nv-skin-zoom input{flex:1;min-width:100px;accent-color:var(--accent)}
+.nv-skin-model-stage .nv-skin-face{touch-action:none}
+@media(max-width:700px){.nv-skin-layout-single .nv-skin-model-stage{height:470px}.nv-skin-zoom{align-items:stretch;flex-direction:column;gap:7px}}
