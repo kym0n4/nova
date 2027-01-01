@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('nova', {
   friendsSetServer: url => ipcRenderer.invoke('friends:setServer', url),
   friendsLogout: () => ipcRenderer.invoke('friends:logout'),
   saveLocalSkin: dataUrl => ipcRenderer.invoke('skin:saveLocal', dataUrl),
+  installLocalSkinMod: () => ipcRenderer.invoke('skin:installMod'),
   getVisualsConfig: () => ipcRenderer.invoke('visuals:getConfig'),
   saveVisualsConfig: cfg => ipcRenderer.invoke('visuals:saveConfig', cfg),
   installVisuals: cfg => ipcRenderer.invoke('visuals:install', cfg),
