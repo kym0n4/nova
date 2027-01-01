@@ -15,6 +15,24 @@ function showScreen(name, step) {
 $('minimize').addEventListener('click', () => window.novaSetup.minimize());
 $('close').addEventListener('click', () => window.novaSetup.close());
 $('toOptions').addEventListener('click', () => showScreen('optionsScreen', 2));
+$('toUninstall').addEventListener('click', () => showScreen('uninstallScreen', 2));
+$('backWelcomeUninstall').addEventListener('click', () => showScreen('welcomeScreen', 1));
+$('startUninstall').addEventListener('click', async () => {
+  if (busy) return;
+  if (!confirm('Удалить Nova Launcher с этого компьютера?')) return;
+  busy = true;
+  $('startUninstall').disabled = true;
+  $('uninstallStatus').textContent = 'Удаляем файлы NOVA и ярлыки…';
+  try {
+    await window.novaSetup.uninstall();
+    $('uninstallStatus').textContent = 'Nova Launcher полностью удалена.';
+    $('startUninstall').textContent = 'Удалено ✓';
+  } catch (error) {
+    $('uninstallStatus').textContent = error.message || 'Не удалось удалить NOVA.';
+    $('startUninstall').disabled = false;
+    busy = false;
+  }
+});
 $('backWelcome').addEventListener('click', () => showScreen('welcomeScreen', 1));
 $('browseFolder').addEventListener('click', async () => {
   const selected = await window.novaSetup.chooseFolder();
