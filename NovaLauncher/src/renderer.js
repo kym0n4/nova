@@ -1197,7 +1197,9 @@ $('savePaperPluginFile').onclick=async()=>{
   leftLeg:{size:[4,12,4],pos:[8,20,0],base:[16,48],overlay:[0,48]}
  };
  const faceDefs=['front','back','right','left','top','bottom'],modelFaces={};
+ function buildModel(){
  model.innerHTML='';
+  Object.keys(modelFaces).forEach(key=>delete modelFaces[key]);
  Object.entries(parts).forEach(([name,p])=>{
   const group=document.createElement('div');group.className='nv-skin-part';group.dataset.part=name;
   group.style.cssText='position:absolute;left:'+p.pos[0]*8+'px;top:'+p.pos[1]*8+'px;width:'+p.size[0]*8+'px;height:'+p.size[1]*8+'px;transform-style:preserve-3d;backface-visibility:hidden;';
@@ -1213,6 +1215,8 @@ $('savePaperPluginFile').onclick=async()=>{
   });
   model.appendChild(group);
  });
+ }
+ buildModel();
  function uvFor(p,face,layerName=layer){
   const [u,v]=p[layerName],[w,h,d]=p.size;
   return {right:[u,v+d,d,h],front:[u+d,v+d,w,h],left:[u+d+w,v+d,d,h],back:[u+2*d+w,v+d,w,h],top:[u+d,v,d,d],bottom:[u+d+w,v,d,d]}[face];
@@ -1220,57 +1224,30 @@ $('savePaperPluginFile').onclick=async()=>{
 
  function applyBasePreset(kind){
   ctx.clearRect(0,0,64,64);
-  if(kind==='empty'){syncModel();say('Пустой скин выбран. Это чистый холст 64×64 — рисуй с нуля.');return;}
+  if(kind==='empty'){
+   parts.rightArm.size[0]=4;parts.leftArm.size[0]=4;parts.rightArm.pos[0]=0;parts.leftArm.pos[0]=12;buildModel();syncModel();
+   say('Пустой скин выбран. Это чистый холст 64×64 — рисуй с нуля.');return;
+  }
   const alex=kind==='alex';
-  const skin=alex?'#c98b68':'#bd815e';
-  const skinLight=alex?'#e0a27c':'#d99a72';
-  const hair=alex?'#c96a32':'#493027';
-  const shirt=alex?'#55a66a':'#3976b8';
-  const shirtDark=alex?'#34794d':'#28558c';
-  const pants=alex?'#765039':'#344b83';
-  const pantsDark=alex?'#543a30':'#26365f';
-  const shoe='#292d31';
-  function face(partName,faceName,base,shade){
-   const [u,v,w,h]=uvFor(parts[partName],faceName);
-   ctx.fillStyle=base;ctx.fillRect(u,v,w,h);
-   if(shade){ctx.fillStyle=shade;ctx.fillRect(u,v,w,1);ctx.fillRect(u,v+h-1,w,1);}
-  }
-  for(const name of Object.keys(parts)){
-   const isHead=name==='head',isBody=name==='body',isArm=name.toLowerCase().includes('arm');
-   const base=isHead?skin:isBody||isArm?shirt:pants;
-   for(const side of faceDefs)face(name,side,base,isHead?skinLight:isBody||isArm?shirtDark:pantsDark);
-  }
-  function px(partName,side,x,y,c){
-   const [u,v,w,h]=uvFor(parts[partName],side);
-   if(x>=0&&x<w&&y>=0&&y<h){ctx.fillStyle=c;ctx.fillRect(u+x,v+y,1,1);}
-  }
-  // Волосы и лицо на передней стороне головы.
-  for(let x=0;x<8;x++){px('head','front',x,0,hair);px('head','front',x,1,hair);}
-  for(let x=0;x<8;x++){px('head','top',x,0,hair);px('head','back',x,0,hair);}
-  for(let x=0;x<8;x++){px('head','front',x,2,hair);}
-  for(const x of [2,5]){px('head','front',x,4,'#f2eee0');px('head','front',x+ (x===2?1:-1),4,'#f2eee0');px('head','front',x,4+0,'#263b58');}
-  px('head','front',3,6,'#754637');px('head','front',4,6,'#754637');
-  // Передняя часть торса: ворот, ремень и небольшие детали одежды.
-  for(let x=2;x<6;x++)px('body','front',x,0,skin);
-  px('body','front',3,1,skin);px('body','front',4,1,skin);
-  for(let y=3;y<10;y++){px('body','front',2,y,shirtDark);px('body','front',5,y,shirtDark);}
-  for(let x=0;x<8;x++)px('body','front',x,11,shirtDark);
-  // Руки и ноги получают рукава, кисти и обувь.
-  for(const arm of ['rightArm','leftArm']){
-   for(let y=0;y<8;y++)for(let x=0;x<parts[arm].size[0];x++)if(y<2)px(arm,'front',x,y,skin);
-   for(let y=8;y<12;y++)for(let x=0;x<parts[arm].size[0];x++)px(arm,'front',x,y,skin);
-  }
-  for(const leg of ['rightLeg','leftLeg']){
-   for(let x=0;x<4;x++){px(leg,'front',x,10,pantsDark);px(leg,'front',x,11,shoe);}
-  }
-  if(alex){
-   // Характерная рыжая причёска и зелёная одежда Алекса.
-   for(let x=0;x<8;x++){px('head','front',x,0,'#e17a35');px('head','front',x,1,'#d66b2e');}
-   for(let y=2;y<5;y++)px('head','front',0,y,'#d66b2e');
-   px('head','front',7,2,'#d66b2e');
-  }
-  syncModel();
-  say(alex?'Основа Алекс загружена. Теперь можно раскрашивать любую часть модели.':'Основа Стив загружена. Теперь можно раскрашивать любую часть модели.');
+  parts.rightArm.size[0]=alex?3:4;parts.leftArm.size[0]=alex?3:4;
+  parts.rightArm.pos[0]=alex?1:0;parts.leftArm.pos[0]=12;
+  buildModel();
+  const url=alex
+   ? 'https://assets.mojang.com/SkinTemplates/alex.png'
+   : 'https://assets.mojang.com/SkinTemplates/steve.png';
+  const image=new Image();
+  image.crossOrigin='anonymous';
+  image.onload=()=>{
+   if(image.naturalWidth!==64||image.naturalHeight!==64){say('Официальный шаблон скина имеет неожиданный размер.');return;}
+   ctx.clearRect(0,0,64,64);
+   ctx.drawImage(image,0,0,64,64);
+   syncModel();
+   say(alex?'Оригинальный скин Алекс загружен из шаблонов Mojang (тонкие руки).':'Оригинальный скин Стив загружен из шаблонов Mojang.');
+  };
+  image.onerror=()=>{
+   say('Не удалось загрузить официальный шаблон Mojang. Проверь подключение к интернету и попробуй ещё раз.');
+  };
+  image.src=url;
  }
  document.getElementById('nvSkinChooseBase').addEventListener('click',()=>{
   const panel=document.getElementById('nvSkinBaseOptions');
