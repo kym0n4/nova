@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "nova_local_skin",
+  "version": "${version}",
+  "name": "Nova Local Skin",
+  "description": "Applies a local PNG skin only to the local Minecraft player.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.nova.skin.NovaLocalSkin"
+    ]
+  },
+  "mixins": [
+    "nova_local_skin.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}
