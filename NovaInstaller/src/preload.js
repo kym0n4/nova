@@ -3,6 +3,7 @@ contextBridge.exposeInMainWorld('novaSetup', {
   minimize: () => ipcRenderer.invoke('window:minimize'),
   close: () => ipcRenderer.invoke('window:close'),
   defaultPath: () => ipcRenderer.invoke('installer:defaultPath'),
+  isUninstallMode: () => ipcRenderer.invoke('installer:isUninstallMode'),
   chooseFolder: () => ipcRenderer.invoke('installer:chooseFolder'),
   openFolder: folder => ipcRenderer.invoke('installer:openFolder', folder),
   install: options => ipcRenderer.invoke('installer:install', options),
