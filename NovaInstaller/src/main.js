@@ -18,7 +18,7 @@ function createWindow() {
     resizable: true,
     maximizable: false,
     backgroundColor: '#07100b',
-    show: false,
+    show: true,
     title: 'Установщик NOVA',
     autoHideMenuBar: true,
     webPreferences: {
@@ -29,7 +29,6 @@ function createWindow() {
       backgroundThrottling: false
     }
   });
-  windowRef.once('ready-to-show', () => windowRef.show());
   windowRef.loadFile(path.join(__dirname, 'index.html')).catch(error => {
     dialog.showErrorBox('Не удалось открыть установщик NOVA', error.message);
     app.quit();
@@ -228,8 +227,33 @@ ipcMain.handle('installer:uninstall', async (_event, options = {}) => {
   await fs.rm(desktopLink, { force: true });
   await fs.rm(startMenu, { recursive: true, force: true });
 
-  report(45, 'Удаляем NOVA…', 'Удаляем файлы лаунчера');
-  await fs.rm(destination, { recursive: true, force: true, maxRetries: 3, retryDelay: 150 });
+  report(45, 'Закрываем NOVA…', 'Завершаем работу лаунчера перед удалением');
+  // The launcher may still be running from its install folder and lock its own EXE.
+  // Stop only NovaLauncher.exe (not java.exe / Minecraft), then retry deletion.
+  spawnSync('taskkill.exe', ['/IM', 'NovaLauncher.exe', '/T', '/F'], { windowsHide: true, encoding: 'utf8' });
+  await new Promise(resolve => setTimeout(resolve, 500));
+  report(55, 'Удаляем NOVA…', 'Удаляем файлы лаунчера');
+  let directoryRemoved = false;
+  let lastRemoveError;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    try {
+      await fs.rm(destination, { recursive: true, force: true, maxRetries: 2, retryDelay: 250 });
+      directoryRemoved = true;
+      break;
+    } catch (error) {
+      lastRemoveError = error;
+      if (!['EBUSY', 'EPERM', 'ENOTEMPTY'].includes(error.code)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+  }
+  // If Windows/Defender still holds a file open, let a hidden PowerShell
+  // cleanup finish after this uninstaller exits instead of showing an error.
+  if (!directoryRemoved) {
+    const deferred = "for ($i=0; $i -lt 40; $i++) { try { Remove-Item -LiteralPath '" + destination.replace(/'/g, "''") + "' -Recurse -Force -ErrorAction Stop; break } catch { Start-Sleep -Milliseconds 750 } }";
+    const deferredCleanup = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', deferred], { detached: true, stdio: 'ignore', windowsHide: true });
+    deferredCleanup.unref();
+    report(68, 'Завершаем удаление…', 'Windows временно удерживает файлы. Очистка продолжится автоматически после закрытия удаляющей программы.');
+  }
 
   if (options.removeMinecraftData === true) {
     report(72, 'Удаляем Minecraft…', 'Удаляем .minecraft, миры, моды и настройки');
@@ -242,7 +266,7 @@ ipcMain.handle('installer:uninstall', async (_event, options = {}) => {
   await fs.rm(locationFile, { force: true });
   const uninstallerDir = path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'NovaLauncherUninstaller');
   report(100, 'Удаление завершено!', 'NOVA удалена. Это окно закроется автоматически.');
-  const cleanupCommand = "Start-Sleep -Seconds 2; Remove-Item -LiteralPath '" + uninstallerDir.replace(/'/g, "''") + "' -Recurse -Force -ErrorAction SilentlyContinue";
+  const cleanupCommand = "Start-Sleep -Seconds 3; for ($i=0; $i -lt 30; $i++) { try { Remove-Item -LiteralPath '" + uninstallerDir.replace(/'/g, "''") + "' -Recurse -Force -ErrorAction Stop; break } catch { Start-Sleep -Milliseconds 750 } }";
   const cleanup = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', cleanupCommand], { detached: true, stdio: 'ignore', windowsHide: true });
   cleanup.unref();
   await new Promise(resolve => setTimeout(resolve, 900));
