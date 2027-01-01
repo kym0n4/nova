@@ -612,5 +612,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .nv-skin-delete:disabled{opacity:.42;cursor:not-allowed}
 
 .nv-skin-model-stage{position:relative;perspective:1100px;perspective-origin:50% 48%;overflow:hidden}
-.nv-skin-camera{position:absolute;inset:0;display:grid;place-items:center;transform:scale(1);transform-origin:50% 50%;pointer-events:none;will-change:transform}
-.nv-skin-camera .nv-skin-model{position:relative;transform-origin:50% 50%;pointer-events:none}
+.nv-skin-camera{position:absolute;inset:0;display:grid;place-items:center;transform:scale(1);transform-origin:50% 50%;pointer-events:auto;will-change:transform;touch-action:none}
+.nv-skin-camera .nv-skin-model{position:relative;transform-origin:50% 50%;pointer-events:auto;touch-action:none}
+
+.nv-skin-face{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-drag:none}
