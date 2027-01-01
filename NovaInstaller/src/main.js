@@ -191,7 +191,7 @@ ipcMain.handle('installer:launch', async (_event, executable) => {
 });
 
 
-ipcMain.handle('installer:uninstall', async () => {
+ipcMain.handle('installer:uninstall', async (_event, options = {}) => {
   if (installing) throw new Error('Дождись завершения установки.');
   const defaultDestination = path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), 'Programs', 'NovaLauncher');
   const locationFile = path.join(app.getPath('userData'), 'install-location.json');
@@ -216,6 +216,10 @@ ipcMain.handle('installer:uninstall', async () => {
   await fs.rm(desktopLink, { force: true });
   await fs.rm(startMenu, { recursive: true, force: true });
   await fs.rm(destination, { recursive: true, force: true });
+  if (options.removeMinecraftData === true) {
+    const minecraftDirectory = path.join(app.getPath('appData'), '.minecraft');
+    await fs.rm(minecraftDirectory, { recursive: true, force: true });
+  }
   await fs.rm(locationFile, { force: true });
   const uninstallerDir = path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'NovaLauncherUninstaller');
   const cleanup = spawn('cmd.exe', ['/d', '/s', '/c', 'timeout /t 2 /nobreak >nul & rmdir /s /q "' + uninstallerDir + '"'], { detached: true, stdio: 'ignore', windowsHide: true });
