@@ -1217,6 +1217,72 @@ $('savePaperPluginFile').onclick=async()=>{
   const [u,v]=p[layer],[w,h,d]=p.size;
   return {right:[u,v+d,d,h],front:[u+d,v+d,w,h],left:[u+d+w,v+d,d,h],back:[u+2*d+w,v+d,w,h],top:[u+d,v,d,d],bottom:[u+d+w,v,d,d]}[face];
  }
+
+ function applyBasePreset(kind){
+  ctx.clearRect(0,0,64,64);
+  if(kind==='empty'){syncModel();say('Пустой скин выбран. Это чистый холст 64×64 — рисуй с нуля.');return;}
+  const alex=kind==='alex';
+  const skin=alex?'#c98b68':'#bd815e';
+  const skinLight=alex?'#e0a27c':'#d99a72';
+  const hair=alex?'#c96a32':'#493027';
+  const shirt=alex?'#55a66a':'#3976b8';
+  const shirtDark=alex?'#34794d':'#28558c';
+  const pants=alex?'#765039':'#344b83';
+  const pantsDark=alex?'#543a30':'#26365f';
+  const shoe='#292d31';
+  function face(partName,faceName,base,shade){
+   const [u,v,w,h]=uvFor(parts[partName],faceName);
+   ctx.fillStyle=base;ctx.fillRect(u,v,w,h);
+   if(shade){ctx.fillStyle=shade;ctx.fillRect(u,v,w,1);ctx.fillRect(u,v+h-1,w,1);}
+  }
+  for(const name of Object.keys(parts)){
+   const isHead=name==='head',isBody=name==='body',isArm=name.toLowerCase().includes('arm');
+   const base=isHead?skin:isBody||isArm?shirt:pants;
+   for(const side of faceDefs)face(name,side,base,isHead?skinLight:isBody||isArm?shirtDark:pantsDark);
+  }
+  function px(partName,side,x,y,c){
+   const [u,v,w,h]=uvFor(parts[partName],side);
+   if(x>=0&&x<w&&y>=0&&y<h){ctx.fillStyle=c;ctx.fillRect(u+x,v+y,1,1);}
+  }
+  // Волосы и лицо на передней стороне головы.
+  for(let x=0;x<8;x++){px('head','front',x,0,hair);px('head','front',x,1,hair);}
+  for(let x=0;x<8;x++){px('head','top',x,0,hair);px('head','back',x,0,hair);}
+  for(let x=0;x<8;x++){px('head','front',x,2,hair);}
+  for(const x of [2,5]){px('head','front',x,4,'#f2eee0');px('head','front',x+ (x===2?1:-1),4,'#f2eee0');px('head','front',x,4+0,'#263b58');}
+  px('head','front',3,6,'#754637');px('head','front',4,6,'#754637');
+  // Передняя часть торса: ворот, ремень и небольшие детали одежды.
+  for(let x=2;x<6;x++)px('body','front',x,0,skin);
+  px('body','front',3,1,skin);px('body','front',4,1,skin);
+  for(let y=3;y<10;y++){px('body','front',2,y,shirtDark);px('body','front',5,y,shirtDark);}
+  for(let x=0;x<8;x++)px('body','front',x,11,shirtDark);
+  // Руки и ноги получают рукава, кисти и обувь.
+  for(const arm of ['rightArm','leftArm']){
+   for(let y=0;y<8;y++)for(let x=0;x<parts[arm].size[0];x++)if(y<2)px(arm,'front',x,y,skin);
+   for(let y=8;y<12;y++)for(let x=0;x<parts[arm].size[0];x++)px(arm,'front',x,y,skin);
+  }
+  for(const leg of ['rightLeg','leftLeg']){
+   for(let x=0;x<4;x++){px(leg,'front',x,10,pantsDark);px(leg,'front',x,11,shoe);}
+  }
+  if(alex){
+   // Характерная рыжая причёска и зелёная одежда Алекса.
+   for(let x=0;x<8;x++){px('head','front',x,0,'#e17a35');px('head','front',x,1,'#d66b2e');}
+   for(let y=2;y<5;y++)px('head','front',0,y,'#d66b2e');
+   px('head','front',7,2,'#d66b2e');
+  }
+  syncModel();
+  say(alex?'Основа Алекс загружена. Теперь можно раскрашивать любую часть модели.':'Основа Стив загружена. Теперь можно раскрашивать любую часть модели.');
+ }
+ document.getElementById('nvSkinChooseBase').addEventListener('click',()=>{
+  const panel=document.getElementById('nvSkinBaseOptions');
+  panel.hidden=!panel.hidden;
+ });
+ document.querySelectorAll('[data-skin-base]').forEach(button=>button.addEventListener('click',()=>{
+  const kind=button.dataset.skinBase;
+  layer='base';
+  document.querySelectorAll('[data-skin-layer]').forEach(x=>x.classList.toggle('active',x.dataset.skinLayer==='base'));
+  document.getElementById('nvSkinBaseOptions').hidden=true;
+  applyBasePreset(kind);
+ }));
  function syncModel(){
   Object.entries(parts).forEach(([name,p])=>{
    const group=model.querySelector('[data-part="'+name+'"]');
