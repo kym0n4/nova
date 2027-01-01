@@ -19,12 +19,16 @@ $('toUninstall').addEventListener('click', () => showScreen('uninstallScreen', 2
 $('backWelcomeUninstall').addEventListener('click', () => showScreen('welcomeScreen', 1));
 $('startUninstall').addEventListener('click', async () => {
   if (busy) return;
-  if (!confirm('Удалить Nova Launcher с этого компьютера?')) return;
+  const removeMinecraftData = $('removeMinecraftData').checked;
+  const confirmation = removeMinecraftData
+    ? 'Удалить Nova Launcher, Minecraft, все миры, моды и настройки? Это действие нельзя отменить.'
+    : 'Удалить только Nova Launcher? Minecraft и все игровые миры останутся на компьютере.';
+  if (!confirm(confirmation)) return;
   busy = true;
   $('startUninstall').disabled = true;
   $('uninstallStatus').textContent = 'Удаляем файлы NOVA и ярлыки…';
   try {
-    await window.novaSetup.uninstall();
+    await window.novaSetup.uninstall({ removeMinecraftData });
     $('uninstallStatus').textContent = 'Nova Launcher полностью удалена.';
     $('startUninstall').textContent = 'Удалено ✓';
   } catch (error) {
