@@ -29,7 +29,7 @@ async function loadFriendsPage(){
  if(status)status.textContent='Подключение к общему серверу Nova Friends…';
  if(mods)mods.textContent='Проверяем установку модов…';
  const checks=await Promise.allSettled([window.nova.friendsModsStatus()]);
- if(status)status.textContent='Общий сервер Nova Friends: '+$('friendsServerUrl').value.trim();
+ if(status)status.textContent='Общий сервер Nova Friends настроен автоматически.';
  if(checks[0].status==='fulfilled'){
   const result=checks[0].value;
   const forge=document.querySelector('[data-download-url*="nova-friends-forge"]');
@@ -1066,7 +1066,7 @@ $('savePaperPluginFile').onclick=async()=>{
  el('friendsGroupCancel')?.addEventListener('click',()=>{el('friendsGroupForm').hidden=true;});
  el('friendsGroupSave')?.addEventListener('click',async()=>{try{const name=el('friendsGroupName').value.trim(),memberIds=[...el('friendsGroupMembers').querySelectorAll('input:checked')].map(x=>x.value);const result=await api('/v1/groups','POST',{name,memberIds});el('friendsGroupForm').hidden=true;await refreshGroups();await openGroup(result.group.id,result.group.name);note('Группа создана.');}catch(e){note(e.message,true);}});
  async function auth(register){
-  const nick=el('friendsAuthNick').value.trim(),password=el('friendsAuthPassword').value,baseUrl=el('friendsServerUrl').value.trim();
+  const nick=el('friendsAuthNick').value.trim(),password=el('friendsAuthPassword').value,baseUrl='https://nova-production-cff19682.up.railway.app';
   if(password.length<6||password.length>128){note('Пароль должен содержать от 6 до 128 символов.',true);return;}
   try{
    note(register?'Создаём аккаунт…':'Выполняем вход…');
@@ -1074,7 +1074,7 @@ $('savePaperPluginFile').onclick=async()=>{
    const data=await window.nova.friendsAuth({register,nick,password,baseUrl});
    window.__novaFriendsUserId=data.user.id;el('friendsAuthStatus').textContent='Вошёл как '+data.user.nick;
    el('friendsAuthNick').disabled=true;el('friendsAuthPassword').value='';el('friendsAuthPassword').disabled=true;
-   el('friendsServerUrl').disabled=true;el('friendsRegister').hidden=true;el('friendsLogin').hidden=true;el('friendsLogout').hidden=false;
+   el('friendsRegister').hidden=true;el('friendsLogin').hidden=true;el('friendsLogout').hidden=false;
    note('Аккаунт подключён. Конфигурация Nova Friends сохранена для Forge-мода Minecraft.');
    await refreshFriends();startPolling();
   }catch(e){note(e.message,true);}
@@ -1084,8 +1084,9 @@ $('savePaperPluginFile').onclick=async()=>{
  el('novaFriendAdd').onclick=async()=>{try{const nick=el('novaFriendNick').value.trim();await api('/v1/friends/request','POST',{nick});el('novaFriendNick').value='';note('Заявка отправлена.');await refreshFriends();}catch(e){note(e.message,true);}};
  el('friendsSend').onclick=async()=>{try{if(!selectedFriend)return;const input=el('friendsMessageInput'),text=input.value.trim();if(!text)return;await api(selectedFriend.type==='group'?'/v1/groups/'+selectedFriend.id+'/messages':'/v1/messages/'+selectedFriend.id,'POST',{text});input.value='';await refreshMessages();}catch(e){note(e.message,true);}};
  el('friendsMessageInput').addEventListener('keydown',e=>{if(e.key==='Enter')el('friendsSend').click();});
- el('friendsLogout').onclick=async()=>{if(pollHandle)clearInterval(pollHandle);await window.nova.friendsLogout();selectedFriend=null;window.__novaFriendsUserId=null;el('friendsGroupEdit').hidden=true;el('friendsGroupEditForm').hidden=true;el('friendsAuthStatus').textContent='Не выполнен вход';el('friendsAuthNick').disabled=false;el('friendsAuthPassword').disabled=false;el('friendsServerUrl').disabled=false;el('friendsRegister').hidden=false;el('friendsLogin').hidden=false;el('friendsLogout').hidden=true;el('friendsChatView').hidden=true;el('friendsChatEmpty').hidden=false;note('Вы вышли из Nova Friends.');el('novaFriendsList').innerHTML='<div class="friends-empty">Войди в аккаунт, чтобы увидеть друзей.</div>';};
- window.nova.friendsSession().then(s=>{if(s.baseUrl)el('friendsServerUrl').value=s.baseUrl;if(s.connected){el('friendsAuthStatus').textContent='Сессия сохранена — войди повторно для обновления';}}).catch(()=>{});
+ el('friendsLogout').onclick=async()=>{if(pollHandle)clearInterval(pollHandle);await window.nova.friendsLogout();selectedFriend=null;window.__novaFriendsUserId=null;el('friendsGroupEdit').hidden=true;el('friendsGroupEditForm').hidden=true;el('friendsAuthStatus').textContent='Не выполнен вход';el('friendsAuthNick').disabled=false;el('friendsAuthPassword').disabled=false;el('friendsRegister').hidden=false;el('friendsLogin').hidden=false;el('friendsLogout').hidden=true;el('friendsChatView').hidden=true;el('friendsChatEmpty').hidden=false;note('Вы вышли из Nova Friends.');el('novaFriendsList').innerHTML='<div class="friends-empty">Войди в аккаунт, чтобы увидеть друзей.</div>';};
+ window.nova.friendsSetServer('https://nova-production-cff19682.up.railway.app').catch(()=>{});
+ window.nova.friendsSession().then(s=>{if(s.connected){el('friendsAuthStatus').textContent='Сессия сохранена — войди повторно для обновления';}}).catch(()=>{});
 })();
 
 (function initLauncherUpdates(){
