@@ -20,9 +20,12 @@ function saveNick(){
  localStorage.setItem('nova-nick',n);setNick(n);msg('homeMessage',`Ник ${n} сохранён.`);return true
 }
 function navigate(page){
+ const requestedPage=page;
+ if(page==='skins')page='visuals';
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));
- document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===requestedPage));
  if(page==='addons')loadFiles(document.querySelector('[data-addon-tab].active')?.dataset.addonTab||'mods');if(page==='visuals')loadVisuals();if(page==='folder')loadMinecraftFolder();if(page==='servers')loadPaperServers();if(page==='friends')loadFriendsPage();
+ if(requestedPage==='skins')document.querySelector('[data-nv-tab="cosmetics"]')?.click();
 }
 async function loadFriendsPage(){
  const status=$('friendsServerStatus'),mods=$('friendsModsStatus');
