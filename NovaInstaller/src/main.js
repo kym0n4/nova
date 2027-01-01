@@ -69,7 +69,7 @@ async function collectFiles(root, relative = '') {
 async function copyWithProgress(source, destination, files) {
   let completed = 0;
   let nextIndex = 0;
-  const workerCount = Math.min(4, Math.max(1, files.length));
+  const workerCount = Math.min(8, Math.max(1, files.length));
   const report = relative => {
     completed++;
     if (completed === 1 || completed === files.length || completed % 2 === 0) {
