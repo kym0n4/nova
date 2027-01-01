@@ -74,7 +74,6 @@
    <button class="nv-side-tab" data-nv-tab="markers"><i>⌖</i> Метки</button>
    <button class="nv-side-tab" data-nv-tab="party"><i>♧</i> PARTY</button>
    <div class="nv-rail-label">CUSTOMIZE</div>
-   <button class="nv-side-tab" data-nv-tab="cosmetics"><i>✦</i> Косметика</button>
    <button class="nv-side-tab" data-nv-tab="schematics"><i>▧</i> Схематики</button>
    <button class="nv-side-tab" data-nv-tab="configs"><i>☷</i> Конфиги</button>
    <button class="nv-side-tab" data-nv-tab="studio"><i>◈</i> Visual Studio</button>
@@ -106,18 +105,7 @@
    </section>
    <section class="nv-tab-panel" data-nv-panel="markers" hidden><div class="nv-section-heading"><div><small>WORLD NAVIGATION</small><h2>Метки</h2><p>Система точек интереса — локальные маркеры и навигация.</p></div></div><div class="nv-coming-card"><span>⌖</span><b>Система меток Nova</b><p>Для полноценной работы нужны игровые координаты, сохранение мировых точек и отображение меток в самом Fabric-моде. Этот раздел не будет выдавать макет за готовую функцию.</p></div></section>
    <section class="nv-tab-panel" data-nv-panel="party" hidden><div class="nv-section-heading"><div><small>PLAY TOGETHER</small><h2>PARTY</h2><p>Группы игроков и совместные метки.</p></div></div><div class="nv-coming-card"><span>♧</span><b>Nova PARTY</b><p>Для синхронизации между игроками потребуется сетевой сервис и серверная часть. Интерфейс появится вместе с рабочей синхронизацией.</p></div></section>
-   <section class="nv-tab-panel" data-nv-panel="cosmetics" hidden>
-    <div class="nv-section-heading"><div><small>PERSONAL STYLE · LOCAL</small><h2>Редактор скинов</h2><p>Создавай скин 64×64 или загружай готовый PNG. Файлы остаются на этом компьютере.</p></div></div>
-    <div class="nv-skin-layout">
-     <div class="nv-skin-editor-card">
-      <div class="nv-skin-toolbar"><label class="nv-skin-color-label">Часть <select id="nvSkinPart"><option value="all">Весь скин</option><option value="head">Голова</option><option value="body">Тело</option><option value="rightArm">Правая рука</option><option value="leftArm">Левая рука</option><option value="rightLeg">Правая нога</option><option value="leftLeg">Левая нога</option></select></label><label class="nv-skin-color-label">Цвет <input id="nvSkinColor" type="color" value="#65e572"></label><button type="button" class="nv-skin-tool active" data-skin-tool="pen">✎ Кисть</button><button type="button" class="nv-skin-tool" data-skin-tool="eraser">⌫ Ластик</button><button type="button" class="nv-skin-tool" data-skin-tool="fill">▨ Заливка</button><button type="button" class="nv-skin-tool" id="nvSkinClear">Очистить</button></div><div class="nv-skin-layers"><span>Слой:</span><button type="button" class="nv-skin-tool active" data-skin-layer="base">Основной</button><button type="button" class="nv-skin-tool" data-skin-layer="overlay">Внешний (2-й слой)</button></div>
-      <div class="nv-skin-canvas-wrap"><canvas id="nvSkinCanvas" width="64" height="64" aria-label="Холст скина 64 на 64"></canvas></div>
-      <div class="nv-skin-actions"><label class="nv-skin-upload">ЗАГРУЗИТЬ PNG<input id="nvSkinUpload" type="file" accept="image/png" hidden></label><button class="nv-primary-button" id="nvSkinSave" type="button">СОХРАНИТЬ И ПРИМЕНИТЬ В ИГРЕ</button><button class="nv-secondary-button" id="nvSkinInstallMod" type="button">УСТАНОВИТЬ МОД</button><button class="nv-secondary-button" id="nvSkinExport" type="button">ЭКСПОРТ PNG</button></div>
-      <p class="nv-inline-message" id="nvSkinMessage">Формат Minecraft: PNG 64×64. Можно импортировать существующий скин.</p>
-     </div>
-     <div class="nv-skin-info"><div class="nv-skin-preview-head"><b>Предпросмотр текстуры</b><span>64 × 64</span></div><canvas id="nvSkinPreview" width="256" height="256"></canvas><p>Выбирай часть тела и слой, чтобы рисовать только на нужной области UV-текстуры. Для отображения в игре нужен установленный локальный Fabric-мод Nova.</p></div>
-    </div>
-   </section>
+
    <section class="nv-tab-panel" data-nv-panel="schematics" hidden><div class="nv-section-heading"><div><small>BUILDING TOOLS</small><h2>Схематики</h2><p>Работа со схемами построек.</p></div></div><div class="nv-coming-card"><span>▧</span><b>Schematic Studio</b><p>Импорт, предпросмотр, размещение и управление схемами будут связаны с файловой системой лаунчера и игровым модулем.</p></div></section>
    <section class="nv-tab-panel" data-nv-panel="configs" hidden><div class="nv-section-heading"><div><small>PRESETS</small><h2>Конфигурации</h2><p>Сохраняй разные наборы настроек Nova Visuals.</p></div></div><div class="nv-config-workspace"><div class="nv-config-create"><b>Текущий профиль</b><small>Создай снимок активных настроек и вернись к нему позже.</small><div class="nv-config-actions"><input id="nvConfigName" maxlength="32" placeholder="Название профиля"><button id="nvSaveConfig" class="nv-primary-button">СОХРАНИТЬ ПРОФИЛЬ</button></div></div><div id="nvConfigList" class="nv-config-list"></div><div class="nv-config-actions"><button id="nvExportConfig" class="nv-secondary-button">ЭКСПОРТ JSON</button><button id="nvImportConfig" class="nv-secondary-button">ИМПОРТ JSON</button><input id="nvImportConfigFile" type="file" accept="application/json,.json" hidden></div><p class="nv-inline-message" id="nvConfigMessage">Профили сохраняются локально на этом компьютере.</p></div></section>
    <section class="nv-tab-panel" data-nv-panel="studio" hidden><div class="nv-section-heading"><div><small>VISUAL CREATION</small><h2>Visual Studio</h2><p>Творческая студия оформления интерфейса Nova.</p></div></div><div id="nvThemeMount"></div></section>
@@ -208,6 +196,19 @@
   </div>
   <div class="hint" id="visualsProfileMessage">Настройки профиля Nova Visuals.</div>
  </div>
+</section>
+
+<section class="page" id="page-skins">
+ <div class="page-head"><div><small>NOVA · PERSONAL STYLE</small><h1>Редактор скинов</h1><p>Создавай Minecraft-скины 64×64, устанавливай локальный мод и применяй текстуру в игре.</p></div></div>
+     <div class="nv-skin-layout">
+     <div class="nv-skin-editor-card">
+      <div class="nv-skin-toolbar"><label class="nv-skin-color-label">Часть <select id="nvSkinPart"><option value="all">Весь скин</option><option value="head">Голова</option><option value="body">Тело</option><option value="rightArm">Правая рука</option><option value="leftArm">Левая рука</option><option value="rightLeg">Правая нога</option><option value="leftLeg">Левая нога</option></select></label><label class="nv-skin-color-label">Цвет <input id="nvSkinColor" type="color" value="#65e572"></label><button type="button" class="nv-skin-tool active" data-skin-tool="pen">✎ Кисть</button><button type="button" class="nv-skin-tool" data-skin-tool="eraser">⌫ Ластик</button><button type="button" class="nv-skin-tool" data-skin-tool="fill">▨ Заливка</button><button type="button" class="nv-skin-tool" id="nvSkinClear">Очистить</button></div><div class="nv-skin-layers"><span>Слой:</span><button type="button" class="nv-skin-tool active" data-skin-layer="base">Основной</button><button type="button" class="nv-skin-tool" data-skin-layer="overlay">Внешний (2-й слой)</button></div>
+      <div class="nv-skin-canvas-wrap"><canvas id="nvSkinCanvas" width="64" height="64" aria-label="Холст скина 64 на 64"></canvas></div>
+      <div class="nv-skin-actions"><label class="nv-skin-upload">ЗАГРУЗИТЬ PNG<input id="nvSkinUpload" type="file" accept="image/png" hidden></label><button class="nv-primary-button" id="nvSkinSave" type="button">СОХРАНИТЬ И ПРИМЕНИТЬ В ИГРЕ</button><button class="nv-secondary-button" id="nvSkinInstallMod" type="button">УСТАНОВИТЬ МОД</button><button class="nv-secondary-button" id="nvSkinExport" type="button">ЭКСПОРТ PNG</button></div>
+      <p class="nv-inline-message" id="nvSkinMessage">Формат Minecraft: PNG 64×64. Можно импортировать существующий скин.</p>
+     </div>
+     <div class="nv-skin-info"><div class="nv-skin-preview-head"><b>Предпросмотр текстуры</b><span>64 × 64</span></div><canvas id="nvSkinPreview" width="256" height="256"></canvas><p>Выбирай часть тела и слой, чтобы рисовать только на нужной области UV-текстуры. Для отображения в игре нужен установленный локальный Fabric-мод Nova.</p></div>
+    </div>
 </section>
 
 <section class="page" id="page-servers">
