@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { spawn, spawnSync } = require('node:child_process');
+const { randomUUID } = require('node:crypto');
 const uninstallKey = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NovaLauncher';
 
 let windowRef;
@@ -154,8 +155,10 @@ ipcMain.handle('installer:install', async (_event, options) => {
     if (!portableExe) throw new Error('Не удалось определить файл установщика для регистрации удаления.');
     const uninstallerDir = path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'NovaLauncherUninstaller');
     await fs.mkdir(uninstallerDir, { recursive: true });
-    const uninstallerExe = path.join(uninstallerDir, 'NovaLauncher-Uninstall.exe');
-    await fs.copyFile(portableExe, uninstallerExe);
+    // Never overwrite the previous uninstaller: Windows may still have it open
+    // (or Defender may be scanning it), which causes EPERM on copyFile.
+    const uninstallerExe = path.join(uninstallerDir, 'NovaLauncher-Uninstall-' + randomUUID() + '.exe');
+    await fs.copyFile(portableExe, uninstallerExe, fs.constants?.COPYFILE_EXCL || 1);
     const uninstallCommand = '"' + uninstallerExe + '" --uninstall';
     const registryValues = [
       ['DisplayName', 'Nova Launcher'],
