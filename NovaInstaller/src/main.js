@@ -16,18 +16,21 @@ function createWindow() {
     resizable: true,
     maximizable: false,
     backgroundColor: '#07100b',
-    show: false,
+    show: true,
     title: 'Установщик NOVA',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      backgroundThrottling: false
     }
   });
-  windowRef.loadFile(path.join(__dirname, 'index.html'));
-  windowRef.once('ready-to-show', () => windowRef.show());
+  windowRef.loadFile(path.join(__dirname, 'index.html')).catch(error => {
+    dialog.showErrorBox('Не удалось открыть установщик NOVA', error.message);
+    app.quit();
+  });
 }
 app.setAppUserModelId('com.novalauncher.installer');
 app.whenReady().then(createWindow);
@@ -62,13 +65,11 @@ async function collectFiles(root, relative = '') {
 
 async function copyWithProgress(source, destination, files) {
   let completed = 0;
-  for (const relative of files) {
-    const from = path.join(source, relative);
-    const to = path.join(destination, relative);
-    await fs.mkdir(path.dirname(to), { recursive: true });
-    await fs.copyFile(from, to);
+  let nextIndex = 0;
+  const workerCount = Math.min(4, Math.max(1, files.length));
+  const report = relative => {
     completed++;
-    if (completed === 1 || completed === files.length || completed % 3 === 0) {
+    if (completed === 1 || completed === files.length || completed % 2 === 0) {
       windowRef.webContents.send('installer:progress', {
         completed,
         total: files.length,
@@ -76,7 +77,34 @@ async function copyWithProgress(source, destination, files) {
         file: path.basename(relative)
       });
     }
+  };
+  async function worker() {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= files.length) return;
+      const relative = files[index];
+      const from = path.join(source, relative);
+      const to = path.join(destination, relative);
+      await fs.mkdir(path.dirname(to), { recursive: true });
+      let lastError;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          await fs.copyFile(from, to);
+          lastError = null;
+          break;
+        } catch (error) {
+          lastError = error;
+          if (error.code !== 'EBUSY' && error.code !== 'EPERM' && error.code !== 'ENOENT') break;
+          await new Promise(resolve => setTimeout(resolve, 150 * (attempt + 1)));
+        }
+      }
+      if (lastError) {
+        throw new Error('Не удалось скопировать файл "' + relative + '": ' + lastError.message);
+      }
+      report(relative);
+    }
   }
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
 }
 
 ipcMain.handle('installer:install', async (_event, options) => {
