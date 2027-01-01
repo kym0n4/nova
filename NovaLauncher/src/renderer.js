@@ -1346,14 +1346,33 @@ $('savePaperPluginFile').onclick=async()=>{
  document.getElementById('nvSkinUpload').addEventListener('change',e=>{loadImage(e.target.files[0]);e.target.value='';});
  const savedSelect=document.getElementById('nvSkinSavedSelect');
  function getCollection(){try{const v=JSON.parse(localStorage.getItem(collectionKey)||'[]');return Array.isArray(v)?v:[];}catch{return [];}}
- function refreshCollection(selected){if(!savedSelect)return;const items=getCollection();savedSelect.innerHTML='<option value="">Мои скины…</option>';items.forEach(item=>{const o=document.createElement('option');o.value=item.id;o.textContent=item.name;savedSelect.appendChild(o);});if(selected)savedSelect.value=selected;}
+ const deleteSavedButton=document.getElementById('nvSkinDelete');
+ function refreshCollection(selected){
+  if(!savedSelect)return;
+  const items=getCollection();
+  savedSelect.innerHTML='<option value="">Мои скины…</option>';
+  items.forEach(item=>{const o=document.createElement('option');o.value=item.id;o.textContent=item.name;savedSelect.appendChild(o);});
+  if(selected)savedSelect.value=selected;
+  if(deleteSavedButton)deleteSavedButton.disabled=!savedSelect.value;
+ }
  document.getElementById('nvSkinSaveCopy').addEventListener('click',()=>{
   const name=prompt('Название нового скина:','Мой скин');if(!name||!name.trim())return;
   const items=getCollection(),id='skin-'+Date.now();items.push({id,name:name.trim().slice(0,40),image:data()});localStorage.setItem(collectionKey,JSON.stringify(items));localStorage.setItem(storageKey,data());refreshCollection(id);say('Скин «'+name.trim()+'» сохранён в коллекцию.');
  });
  savedSelect.addEventListener('change',()=>{
+  if(deleteSavedButton)deleteSavedButton.disabled=!savedSelect.value;
   const item=getCollection().find(x=>x.id===savedSelect.value);if(!item)return;
   const img=new Image();img.onload=()=>{ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0,64,64);localStorage.setItem(storageKey,item.image);render();syncModel();say('Загружен скин «'+item.name+'».');};img.src=item.image;
+ });
+ if(deleteSavedButton)deleteSavedButton.addEventListener('click',()=>{
+  const id=savedSelect.value;
+  if(!id){say('Сначала выбери сохранённый скин, который нужно удалить.');return;}
+  const items=getCollection(),item=items.find(x=>x.id===id);
+  if(!item)return;
+  if(!confirm('Удалить скин «'+item.name+'» из коллекции?'))return;
+  localStorage.setItem(collectionKey,JSON.stringify(items.filter(x=>x.id!==id)));
+  refreshCollection();
+  say('Скин «'+item.name+'» удалён из коллекции. Текущий рисунок на холсте не изменён.');
  });
  document.getElementById('nvSkinNew').addEventListener('click',()=>{ctx.clearRect(0,0,64,64);savedSelect.value='';part='all';partSelect.value='all';layer='base';document.querySelectorAll('[data-skin-layer]').forEach(x=>x.classList.toggle('active',x.dataset.skinLayer==='base'));render();syncModel();say('Новый пустой скин. Можно рисовать и сохранить его отдельно.');});
  document.getElementById('nvSkinSave').addEventListener('click',async()=>{try{localStorage.setItem(storageKey,data());if(!window.nova?.saveLocalSkin){say('Скин сохранён в лаунчере, но запись в Minecraft недоступна.');return;}const result=await window.nova.saveLocalSkin(data());say('Скин сохранён для '+result.files+' профилей Minecraft. Перезапусти игру, чтобы обновить текстуру.');}catch(error){say('Не удалось применить скин: '+(error.message||error));}});
