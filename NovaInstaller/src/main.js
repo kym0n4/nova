@@ -35,6 +35,7 @@ app.on('window-all-closed', () => app.quit());
 
 ipcMain.handle('window:minimize', () => windowRef?.minimize());
 ipcMain.handle('window:close', () => { if (!installing) app.quit(); });
+ipcMain.handle('installer:defaultPath', () => path.join(app.getPath('localAppData'), 'Programs', 'NovaLauncher'));
 ipcMain.handle('installer:chooseFolder', async () => {
   const result = await dialog.showOpenDialog(windowRef, {
     title: 'Выберите папку для установки NOVA',
@@ -81,8 +82,10 @@ async function copyWithProgress(source, destination, files) {
 ipcMain.handle('installer:install', async (_event, options) => {
   if (installing) throw new Error('Установка уже выполняется.');
   if (process.platform !== 'win32') throw new Error('Этот установщик предназначен для Windows.');
-  const destination = path.resolve(String(options?.destination || ''));
-  if (!destination || destination === path.parse(destination).root) throw new Error('Выбери отдельную папку для NOVA.');
+  const requestedDestination = String(options?.destination || '').trim();
+  if (!requestedDestination) throw new Error('Выбери папку для установки NOVA.');
+  const destination = path.resolve(requestedDestination);
+  if (destination === path.parse(destination).root) throw new Error('Выбери отдельную папку для NOVA.');
   installing = true;
   try {
     const payload = path.join(process.resourcesPath, 'payload');
