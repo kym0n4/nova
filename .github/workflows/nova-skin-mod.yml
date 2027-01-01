@@ -5,6 +5,7 @@ on:
     paths:
       - 'NovaSkinMod/**'
       - 'NovaSkinMod-legacy-1.16.5/**'
+      - 'NovaLauncher/src/main.js'
       - '.github/workflows/nova-skin-mod.yml'
 permissions:
   contents: write
