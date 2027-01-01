@@ -207,6 +207,14 @@
     <label class="nv-skin-color-label">Цвет <input id="nvSkinColor" type="color" value="#65e572"></label>
     <button type="button" class="nv-skin-tool active" data-skin-tool="pen">✎ Кисть</button><button type="button" class="nv-skin-tool" data-skin-tool="eraser">⌫ Ластик</button><button type="button" class="nv-skin-tool" data-skin-tool="fill">▨ Заливка</button><button type="button" class="nv-skin-tool" id="nvSkinClear">Очистить</button>
    </div>
+   <div class="nv-skin-base-row">
+    <button type="button" class="nv-primary-button" id="nvSkinChooseBase">ВЗЯТЬ СКИН ЗА ОСНОВУ</button>
+    <div class="nv-skin-base-options" id="nvSkinBaseOptions" hidden>
+     <button type="button" data-skin-base="steve">Стив</button>
+     <button type="button" data-skin-base="alex">Алекс</button>
+     <button type="button" data-skin-base="empty">Пустой скин</button>
+    </div>
+   </div>
    <div class="nv-skin-layers"><span>Слой:</span><button type="button" class="nv-skin-tool active" data-skin-layer="base">Основной</button><button type="button" class="nv-skin-tool" data-skin-layer="overlay">Внешний (2-й слой)</button></div>
    <div class="nv-skin-collection"><label>Мои скины <select id="nvSkinSavedSelect"><option value="">Мои скины…</option></select></label><button class="nv-secondary-button" id="nvSkinNew" type="button">＋ НОВЫЙ СКИН</button><button class="nv-secondary-button" id="nvSkinSaveCopy" type="button">СОХРАНИТЬ КОПИЮ</button></div>
    <div class="nv-skin-canvas-wrap"><div class="nv-skin-model-stage" id="nvSkinModelStage"><div class="nv-skin-model" id="nvSkinModel" aria-label="Вращаемая 3D-модель скина Minecraft"></div><canvas id="nvSkinCanvas" width="64" height="64" aria-label="Текстура скина 64 на 64" hidden></canvas></div></div>
