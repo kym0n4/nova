@@ -1219,14 +1219,14 @@ $('savePaperPluginFile').onclick=async()=>{
    el.width=fw*8;el.height=fh*8;
    const depth=p.size[2]*8,width=p.size[0]*8,height=p.size[1]*8;
    const transforms={
-    front:'translateZ('+depth+'px)',
-    back:'rotateY(180deg) translateZ(0px)',
-    right:'rotateY(90deg) translateZ('+width+'px)',
-    left:'rotateY(-90deg) translateZ('+depth+'px)',
-    top:'rotateX(90deg) translateZ('+depth+'px)',
-    bottom:'rotateX(-90deg) translateZ('+height+'px)'
+    front:'translateZ('+(depth/2)+'px)',
+    back:'rotateY(180deg) translateZ('+(depth/2)+'px)',
+    right:'rotateY(90deg) translateZ('+(width/2)+'px)',
+    left:'rotateY(-90deg) translateZ('+(width/2)+'px)',
+    top:'rotateX(90deg) translateZ('+(height/2)+'px)',
+    bottom:'rotateX(-90deg) translateZ('+(height/2)+'px)'
    };
-   el.style.cssText='position:absolute;display:block;width:'+fw*8+'px;height:'+fh*8+'px;left:0;top:0;image-rendering:pixelated;backface-visibility:visible;transform-origin:center center;transform:'+transforms[faceName]+';';
+   const faceLeft=(faceName==='right'||faceName==='left')?(p.size[0]-p.size[2])*4:0;const faceTop=(faceName==='top'||faceName==='bottom')?(p.size[1]-p.size[2])*4:0;\n   el.style.cssText='position:absolute;display:block;width:'+fw*8+'px;height:'+fh*8+'px;left:'+faceLeft+'px;top:'+faceTop+'px;image-rendering:pixelated;backface-visibility:visible;transform-origin:center center;transform:'+transforms[faceName]+';';
    group.appendChild(el);
    (modelFaces[name]||(modelFaces[name]={}))[faceName]=el;
   });
