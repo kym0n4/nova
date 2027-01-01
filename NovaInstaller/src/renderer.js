@@ -15,15 +15,10 @@ function showScreen(name, step) {
 $('minimize').addEventListener('click', () => window.novaSetup.minimize());
 $('close').addEventListener('click', () => window.novaSetup.close());
 $('toOptions').addEventListener('click', () => showScreen('optionsScreen', 2));
-$('toUninstall').addEventListener('click', () => showScreen('uninstallScreen', 2));
 $('backWelcomeUninstall').addEventListener('click', () => showScreen('welcomeScreen', 1));
 $('startUninstall').addEventListener('click', async () => {
   if (busy) return;
   const removeMinecraftData = $('removeMinecraftData').checked;
-  const confirmation = removeMinecraftData
-    ? 'Удалить Nova Launcher, Minecraft, все миры, моды и настройки? Это действие нельзя отменить.'
-    : 'Удалить только Nova Launcher? Minecraft и все игровые миры останутся на компьютере.';
-  if (!confirm(confirmation)) return;
   busy = true;
   showScreen('installScreen', 3);
   $('installTitle').textContent = 'Удаляем NOVA…';
