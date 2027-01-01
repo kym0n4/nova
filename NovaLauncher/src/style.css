@@ -555,3 +555,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .nv-skin-cuboid.right-leg{left:32px}.nv-skin-cuboid.left-leg{left:80px}
 .nv-skin-model-help{font-size:9px;color:#829287;text-align:center;margin-top:10px;line-height:1.6}
 @media(max-width:700px){.nv-skin-model-stage{height:380px}.nv-skin-model{transform:scale(.8)}}
+
+
+/* True six-sided voxel skin geometry */
+.nv-skin-model{width:160px;height:320px;pointer-events:none;transform-style:preserve-3d}
+.nv-skin-part{transform-style:preserve-3d;pointer-events:none}
+.nv-skin-face{pointer-events:auto;cursor:crosshair;background-color:#526457;outline:1px solid #ffffff18;outline-offset:-1px}
+.nv-skin-part.selected .nv-skin-face.front{outline:2px solid #7de99a;outline-offset:-2px}
+.nv-skin-model-stage{user-select:none;-webkit-user-select:none}
