@@ -1226,7 +1226,8 @@ $('savePaperPluginFile').onclick=async()=>{
     top:'rotateX(90deg) translateZ('+(height/2)+'px)',
     bottom:'rotateX(-90deg) translateZ('+(height/2)+'px)'
    };
-   const faceLeft=(faceName==='right'||faceName==='left')?(p.size[0]-p.size[2])*4:0;const faceTop=(faceName==='top'||faceName==='bottom')?(p.size[1]-p.size[2])*4:0;\n   el.style.cssText='position:absolute;display:block;width:'+fw*8+'px;height:'+fh*8+'px;left:'+faceLeft+'px;top:'+faceTop+'px;image-rendering:pixelated;backface-visibility:visible;transform-origin:center center;transform:'+transforms[faceName]+';';
+   const faceLeft=(faceName==='right'||faceName==='left')?(p.size[0]-p.size[2])*4:0;const faceTop=(faceName==='top'||faceName==='bottom')?(p.size[1]-p.size[2])*4:0;
+   el.style.cssText='position:absolute;display:block;width:'+fw*8+'px;height:'+fh*8+'px;left:'+faceLeft+'px;top:'+faceTop+'px;image-rendering:pixelated;backface-visibility:visible;transform-origin:center center;transform:'+transforms[faceName]+';';
    group.appendChild(el);
    (modelFaces[name]||(modelFaces[name]={}))[faceName]=el;
   });
