@@ -1213,8 +1213,8 @@ $('savePaperPluginFile').onclick=async()=>{
   });
   model.appendChild(group);
  });
- function uvFor(p,face){
-  const [u,v]=p[layer],[w,h,d]=p.size;
+ function uvFor(p,face,layerName=layer){
+  const [u,v]=p[layerName],[w,h,d]=p.size;
   return {right:[u,v+d,d,h],front:[u+d,v+d,w,h],left:[u+d+w,v+d,d,h],back:[u+2*d+w,v+d,w,h],top:[u+d,v,d,d],bottom:[u+d+w,v,d,d]}[face];
  }
 
@@ -1293,7 +1293,7 @@ $('savePaperPluginFile').onclick=async()=>{
     fctx.clearRect(0,0,el.width,el.height);fctx.imageSmoothingEnabled=false;
     // The preview always composites the base texture and the outer layer.
     // The editable PNG remains untouched and keeps its native 64x64 dimensions.
-    const baseUV=uvFor(p,'base'),overlayUV=uvFor(p,'overlay');
+    const baseUV=uvFor(p,face,'base'),overlayUV=uvFor(p,face,'overlay');
     fctx.drawImage(canvas,baseUV[0],baseUV[1],baseUV[2],baseUV[3],0,0,el.width,el.height);
     fctx.drawImage(canvas,overlayUV[0],overlayUV[1],overlayUV[2],overlayUV[3],0,0,el.width,el.height);
     // Keep an unobtrusive mannequin visible when the skin/selected layer is empty.
