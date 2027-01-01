@@ -129,17 +129,17 @@ ipcMain.handle('installer:install', async (_event, options) => {
     const shortcutOptions = {
       target: installedExe,
       cwd: destination,
-      description: 'Запуск игрового лаунчера NOVA',
+      description: 'Nova Launcher — игровой лаунчер',
       icon: installedExe,
       iconIndex: 0
     };
     if (options?.desktopShortcut !== false) {
-      const desktopLink = path.join(app.getPath('desktop'), 'NOVA.lnk');
+      const desktopLink = path.join(app.getPath('desktop'), 'Nova Launcher.lnk');
       shell.writeShortcutLink(desktopLink, 'create', shortcutOptions);
     }
-    const startMenu = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'NOVA');
+    const startMenu = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Nova Launcher');
     await fs.mkdir(startMenu, { recursive: true });
-    shell.writeShortcutLink(path.join(startMenu, 'NOVA.lnk'), 'create', shortcutOptions);
+    shell.writeShortcutLink(path.join(startMenu, 'Nova Launcher.lnk'), 'create', shortcutOptions);
     await fs.writeFile(path.join(destination, 'nova-install.json'), JSON.stringify({
       product: 'NovaLauncher',
       version: app.getVersion(),
