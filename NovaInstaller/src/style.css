@@ -50,3 +50,7 @@
 .done-path b{font-size:12px}
 .done-path button{font-size:11px}
 .footer{font-size:9px}
+
+/* Быстрый первый показ окна и прогресса удаления */
+.screen.active{animation:none}
+.progress-track div{will-change:width}
