@@ -26,23 +26,18 @@ function navigate(page){
 }
 async function loadFriendsPage(){
  const status=$('friendsServerStatus'),mods=$('friendsModsStatus');
- if(status)status.textContent='Запускаем и проверяем Nova Friends Server…';
+ if(status)status.textContent='Подключение к общему серверу Nova Friends…';
  if(mods)mods.textContent='Проверяем установку модов…';
- const checks=await Promise.allSettled([window.nova.ensureFriendsServer(),window.nova.friendsModsStatus()]);
+ const checks=await Promise.allSettled([window.nova.friendsModsStatus()]);
+ if(status)status.textContent='Общий сервер Nova Friends: '+$('friendsServerUrl').value.trim();
  if(checks[0].status==='fulfilled'){
-  if(status)status.textContent='✓ Nova Friends Server работает: '+checks[0].value.url;
- }else{
-  if(status)status.textContent='Ошибка запуска Nova Friends Server: '+checks[0].reason.message;
-  if($('friendsAuthMessage')){ $('friendsAuthMessage').textContent='Сначала не удалось запустить локальный сервер: '+checks[0].reason.message; $('friendsAuthMessage').style.color='#ff9b86'; }
- }
- if(checks[1].status==='fulfilled'){
-  const result=checks[1].value;
+  const result=checks[0].value;
   const forge=document.querySelector('[data-download-url*="nova-friends-forge"]');
   const fabric=document.querySelector('[data-download-url*="nova-friends-fabric"]');
   if(forge){forge.disabled=!!result.forge;forge.textContent=result.forge?'✓ УСТАНОВЛЕНО ДЛЯ FORGE':'⬇ СКАЧАТЬ ДЛЯ FORGE';}
   if(fabric){fabric.disabled=!!result.fabric;fabric.textContent=result.fabric?'✓ УСТАНОВЛЕНО ДЛЯ FABRIC':'⬇ СКАЧАТЬ ДЛЯ FABRIC';}
   if(mods)mods.textContent='Forge: '+(result.forge?'установлен ('+result.forge.file+')':'не найден')+' · Fabric: '+(result.fabric?'установлен ('+result.fabric.file+')':'не найден');
- }else if(mods){mods.textContent='Не удалось проверить моды: '+checks[1].reason.message;}
+ }else if(mods){mods.textContent='Не удалось проверить моды: '+checks[0].reason.message;}
 }
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('saveNick').onclick=saveNick;$('saveSettingsNick').onclick=()=>{$('nickname').value=$('settingsNick').value;saveNick()};
