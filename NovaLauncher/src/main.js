@@ -185,26 +185,92 @@ const visualsConfigPaths = async () => {
 };
 
 
+const NOVA_SKIN_BUILDS = {
+  '1.16.5': {
+    fabric: {
+      file: 'nova-local-skin-fabric-1.16.5-0.1.0+1.16.5.jar',
+      url: 'https://github.com/kym0n4/nova/releases/download/nova-local-skin-fabric-1.16.5-v0.1.0/nova-local-skin-fabric-1.16.5-0.1.0%2B1.16.5.jar'
+    }
+  },
+  '1.21.11': {
+    fabric: {
+      file: 'nova-local-skin-0.1.0.jar',
+      url: 'https://github.com/kym0n4/nova/releases/download/nova-local-skin-v0.1.0/nova-local-skin-0.1.0.jar'
+    }
+  }
+};
+function parseNovaInstance(name) {
+  const match = String(name).match(/^(\\d+\\.\\d+(?:\\.\\d+)?)(?:-(fabric|forge|neoforge)-(.+))?$/);
+  if (!match) return null;
+  return { version: match[1], loader: match[2] || 'vanilla', loaderVersion: match[3] || '' };
+}
 ipcMain.handle('skin:saveLocal', async (_event, dataUrl) => {
   if (typeof dataUrl !== 'string' || dataUrl.length > 2_000_000) throw new Error('Некорректный PNG-файл скина.');
-  const match = dataUrl.match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
+  const match = dataUrl.match(/^data:image\\/png;base64,([A-Za-z0-9+/=]+)$/);
   if (!match) throw new Error('Скин должен быть PNG-файлом.');
   const bytes = Buffer.from(match[1], 'base64');
   if (bytes.length > 1024 * 1024 || bytes.length < 64 || bytes.subarray(0,8).toString('hex') !== '89504e470d0a1a0a') throw new Error('PNG повреждён или слишком большой.');
+
   const root = mcDir();
-  const skinTargets = [path.join(root, 'config', 'nova-skin.png')];
-  const modsTargets = [];
   const instancesRoot = path.join(root, 'instances', 'NovaLauncher');
-  try { for (const name of await fsp.readdir(instancesRoot)) { const folder = path.join(instancesRoot, name); if (!(await fsp.stat(folder)).isDirectory()) continue; if (name.includes('-fabric-')) { skinTargets.push(path.join(folder, 'config', 'nova-skin.png')); modsTargets.push(path.join(folder, 'mods', 'nova-local-skin-0.1.0.jar')); } } } catch {}
-  const loader = await resolveModloader('1.21.11', 'fabric');
-  const defaultInstance = path.join(instancesRoot, '1.21.11-fabric-' + loader.version);
-  skinTargets.push(path.join(defaultInstance, 'config', 'nova-skin.png'));
-  modsTargets.push(path.join(defaultInstance, 'mods', 'nova-local-skin-0.1.0.jar'));
-  for (const file of skinTargets) { await fsp.mkdir(path.dirname(file), {recursive:true}); await fsp.writeFile(file, bytes); }
-  const modUrl = 'https://github.com/kym0n4/nova/releases/download/nova-local-skin-v0.1.0/nova-local-skin-0.1.0.jar';
+  const targets = [];
+  try {
+    for (const name of await fsp.readdir(instancesRoot)) {
+      const folder = path.join(instancesRoot, name);
+      let stat;
+      try { stat = await fsp.stat(folder); } catch { continue; }
+      if (!stat.isDirectory()) continue;
+      const profile = parseNovaInstance(name);
+      if (profile) targets.push({ folder, ...profile });
+    }
+  } catch {}
+  if (!targets.length) {
+    const loader = await resolveModloader('1.21.11', 'fabric');
+    targets.push({ folder: path.join(instancesRoot, '1.21.11-fabric-' + loader.version), version: '1.21.11', loader: 'fabric' });
+  }
+
+  const skinTargets = [path.join(root, 'config', 'nova-skin.png')];
+  for (const target of targets) skinTargets.push(path.join(target.folder, 'config', 'nova-skin.png'));
+  for (const file of skinTargets) {
+    await fsp.mkdir(path.dirname(file), { recursive: true });
+    await fsp.writeFile(file, bytes);
+  }
+
+  const unsupported = [];
   let installedMods = 0;
-  for (const file of [...new Set(modsTargets)]) { await fsp.mkdir(path.dirname(file), {recursive:true}); if (!fs.existsSync(file)) { const temp = file + '.download'; try { await download(modUrl, temp); const fd = await fsp.open(temp, 'r'); try { const head = Buffer.alloc(4); await fd.read(head,0,4,0); if (head[0]!==0x50||head[1]!==0x4b) throw new Error('Файл мода не является JAR.'); } finally { await fd.close(); } await fsp.rename(temp,file); } catch (error) { await fsp.rm(temp,{force:true}); throw new Error('Скин сохранён, но Fabric-мод ещё не опубликован или не скачался. Запусти Minecraft 1.21.11 с Fabric после публикации мода. '+error.message); } } installedMods++; }
-  return {saved:true, files:skinTargets.length, mods:installedMods, path:skinTargets[0]};
+  const modTargets = new Map();
+  for (const target of targets) {
+    const build = NOVA_SKIN_BUILDS[target.version]?.[target.loader];
+    if (!build) {
+      unsupported.push(target.version + ' (' + target.loader + ')');
+      continue;
+    }
+    modTargets.set(path.join(target.folder, 'mods', build.file), build);
+  }
+  for (const [file, build] of modTargets) {
+    await fsp.mkdir(path.dirname(file), { recursive: true });
+    if (!fs.existsSync(file)) {
+      const temp = file + '.download';
+      try {
+        await download(build.url, temp);
+        const fd = await fsp.open(temp, 'r');
+        try {
+          const head = Buffer.alloc(4);
+          await fd.read(head, 0, 4, 0);
+          if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('Файл мода не является JAR.');
+        } finally { await fd.close(); }
+        await fsp.rename(temp, file);
+      } catch (error) {
+        await fsp.rm(temp, { force: true });
+        throw new Error('Скин сохранён, но мод для Minecraft ' + build.file + ' не удалось установить: ' + error.message);
+      }
+    }
+    installedMods++;
+  }
+  if (unsupported.length) {
+    throw new Error('PNG скина сохранён, но для этих профилей пока нет совместимого мода: ' + unsupported.join(', ') + '. Установлены сборки для поддерживаемых профилей.');
+  }
+  return { saved: true, files: skinTargets.length, mods: installedMods, path: skinTargets[0] };
 });
 ipcMain.handle('visuals:getConfig', async () => {
  const files=await visualsConfigPaths();let saved={};
