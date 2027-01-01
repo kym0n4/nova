@@ -27,7 +27,7 @@
     "win": {
       "target": [
         {
-          "target": "nsis",
+          "target": "dir",
           "arch": [
             "x64"
           ]
@@ -35,24 +35,6 @@
       ],
       "icon": "build/icon.ico",
       "artifactName": "NovaLauncher-Setup-${version}.${ext}"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowElevation": true,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "NovaLauncher",
-      "menuCategory": "LINE TEAM",
-      "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false,
-      "language": "1049",
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico",
-      "installerHeader": "build/installerHeader.bmp",
-      "installerSidebar": "build/installerSidebar.bmp",
-      "include": "build/installer.nsh"
     },
     "extraResources": [
       {
