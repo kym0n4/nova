@@ -78,3 +78,6 @@ $('openFolder').addEventListener('click', () => window.novaSetup.openFolder(inst
 $('launchNova').addEventListener('click', () => window.novaSetup.launch(installedExecutable));
 
 window.novaSetup.defaultPath().then(folder => { $('installPath').value = folder; });
+window.novaSetup.isUninstallMode().then(enabled => {
+  if (enabled) showScreen('uninstallScreen', 2);
+});
