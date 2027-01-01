@@ -1,7 +1,8 @@
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
+const uninstallKey = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NovaLauncher';
 
 let windowRef;
 let installing = false;
@@ -38,6 +39,7 @@ app.on('window-all-closed', () => app.quit());
 
 ipcMain.handle('window:minimize', () => windowRef?.minimize());
 ipcMain.handle('window:close', () => { if (!installing) app.quit(); });
+ipcMain.handle('installer:isUninstallMode', () => process.argv.includes('--uninstall'));
 ipcMain.handle('installer:defaultPath', () => path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), 'Programs', 'NovaLauncher'));
 ipcMain.handle('installer:chooseFolder', async () => {
   const result = await dialog.showOpenDialog(windowRef, {
@@ -147,6 +149,29 @@ ipcMain.handle('installer:install', async (_event, options) => {
     }, null, 2), 'utf8');
     await fs.mkdir(app.getPath('userData'), { recursive: true });
     await fs.writeFile(path.join(app.getPath('userData'), 'install-location.json'), JSON.stringify({ destination }, null, 2), 'utf8');
+    const portableExe = process.env.PORTABLE_EXECUTABLE_FILE;
+    if (!portableExe) throw new Error('Не удалось определить файл установщика для регистрации удаления.');
+    const uninstallerDir = path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'NovaLauncherUninstaller');
+    await fs.mkdir(uninstallerDir, { recursive: true });
+    const uninstallerExe = path.join(uninstallerDir, 'NovaLauncher-Uninstall.exe');
+    await fs.copyFile(portableExe, uninstallerExe);
+    const uninstallCommand = '"' + uninstallerExe + '" --uninstall';
+    const registryValues = [
+      ['DisplayName', 'Nova Launcher'],
+      ['DisplayVersion', app.getVersion()],
+      ['Publisher', 'LINE TEAM'],
+      ['InstallLocation', destination],
+      ['DisplayIcon', installedExe],
+      ['UninstallString', uninstallCommand],
+      ['QuietUninstallString', uninstallCommand],
+      ['NoModify', '1'],
+      ['NoRepair', '1']
+    ];
+    for (const [name, value] of registryValues) {
+      const result = spawnSync('reg.exe', ['add', uninstallKey, '/v', name, '/t', 'REG_SZ', '/d', String(value), '/f'], { windowsHide: true, encoding: 'utf8' });
+      if (result.status !== 0) throw new Error('Не удалось зарегистрировать Nova Launcher в списке приложений: ' + (result.stderr || result.stdout || 'ошибка реестра'));
+    }
+
 
     windowRef.webContents.send('installer:stage', { title: 'Всё готово!', detail: 'NOVA установлена и ждёт тебя' });
     return { destination, files: files.length, executable: installedExe };
@@ -186,9 +211,15 @@ ipcMain.handle('installer:uninstall', async () => {
   }
   const desktopLink = path.join(app.getPath('desktop'), 'Nova Launcher.lnk');
   const startMenu = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Nova Launcher');
+  const registryResult = spawnSync('reg.exe', ['delete', uninstallKey, '/f'], { windowsHide: true, encoding: 'utf8' });
+  if (registryResult.status !== 0 && registryResult.status !== 1) throw new Error('Не удалось удалить запись NOVA из списка приложений.');
   await fs.rm(desktopLink, { force: true });
   await fs.rm(startMenu, { recursive: true, force: true });
   await fs.rm(destination, { recursive: true, force: true });
   await fs.rm(locationFile, { force: true });
+  const uninstallerDir = path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'NovaLauncherUninstaller');
+  const cleanup = spawn('cmd.exe', ['/d', '/s', '/c', 'timeout /t 2 /nobreak >nul & rmdir /s /q "' + uninstallerDir + '"'], { detached: true, stdio: 'ignore', windowsHide: true });
+  cleanup.unref();
+  app.quit();
   return { removed: true };
 });
