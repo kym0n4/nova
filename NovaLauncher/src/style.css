@@ -616,3 +616,15 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .nv-skin-camera .nv-skin-model{position:relative;transform-origin:50% 50%;pointer-events:auto;touch-action:none}
 
 .nv-skin-face{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-drag:none}
+
+.nv-skin-palette{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:520px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#0d1711}
+.nv-skin-palette-presets{display:grid;grid-template-columns:repeat(14,17px);gap:5px}
+.nv-skin-palette-custom{display:flex;gap:5px;flex-wrap:wrap}
+.nv-skin-color-chip{width:17px;height:17px;min-width:17px;padding:0;border:1px solid #ffffff55;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1px #0005}
+.nv-skin-color-chip:hover{outline:2px solid #ffffff99;outline-offset:1px}
+.nv-skin-color-chip.selected{outline:2px solid #fff;outline-offset:2px}
+.nv-skin-custom-chip.empty{background:transparent;border:1px dashed #829087}
+.nv-skin-save-color{border:1px solid #45634d;background:#14251a;color:#d9f3df;border-radius:6px;padding:6px 9px;font:600 10px Inter;cursor:pointer}
+.nv-skin-history{display:flex;gap:6px;align-items:center}
+.nv-skin-history .nv-skin-tool:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:850px){.nv-skin-palette{max-width:100%}.nv-skin-palette-presets{grid-template-columns:repeat(10,17px)}}
