@@ -610,3 +610,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .nv-skin-delete{border-color:#6b3438!important;color:#ff9a9f!important}
 .nv-skin-delete:hover:not(:disabled){background:#35191c!important;border-color:#e05b65!important}
 .nv-skin-delete:disabled{opacity:.42;cursor:not-allowed}
+
+.nv-skin-model-stage{position:relative;perspective:1100px;perspective-origin:50% 48%;overflow:hidden}
+.nv-skin-camera{position:absolute;inset:0;display:grid;place-items:center;transform:scale(1);transform-origin:50% 50%;pointer-events:none;will-change:transform}
+.nv-skin-camera .nv-skin-model{position:relative;transform-origin:50% 50%;pointer-events:none}
