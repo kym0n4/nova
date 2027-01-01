@@ -1304,7 +1304,7 @@ $('savePaperPluginFile').onclick=async()=>{
     fctx.globalCompositeOperation='source-over';
    });
   });
-  model.style.transform='rotateX('+pitch+'deg) rotateY('+yaw+'deg) scale('+zoom+')';
+  model.style.transform='translateZ(0) rotateX('+pitch+'deg) rotateY('+yaw+'deg) scale('+zoom+')';
  }
  function setZoom(value){zoom=Math.max(.5,Math.min(2.5,Number(value)||1));if(zoomInput)zoomInput.value=String(Math.round(zoom*100));if(zoomValue)zoomValue.textContent=Math.round(zoom*100)+'%';syncModel()}
  if(zoomInput)zoomInput.addEventListener('input',e=>setZoom(Number(e.target.value)/100));
