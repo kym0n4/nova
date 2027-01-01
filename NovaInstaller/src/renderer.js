@@ -1,5 +1,4 @@
 const $ = id => document.getElementById(id);
-const defaultFolder = '';
 let installedExecutable = '';
 let installedFolder = '';
 let busy = false;
@@ -60,4 +59,4 @@ window.novaSetup.onStage(data => {
 $('openFolder').addEventListener('click', () => window.novaSetup.openFolder(installedFolder));
 $('launchNova').addEventListener('click', () => window.novaSetup.launch(installedExecutable));
 
-$('installPath').value = defaultFolder;
+window.novaSetup.defaultPath().then(folder => { $('installPath').value = folder; });
