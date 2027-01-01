@@ -1308,10 +1308,15 @@ $('savePaperPluginFile').onclick=async()=>{
   if(tool==='fill'){fillAt(q.x,q.y);render();syncModel();return;}
   paintPixel(q.x,q.y);lastPixel=q;render();syncModel();
  }
+ let rotateAxis=null;
+ stage.addEventListener('contextmenu',e=>e.preventDefault());
  stage.addEventListener('pointerdown',e=>{
   const face=e.target.closest('.nv-skin-face');
-  if(face){e.preventDefault();drawing=tool!=='fill';stage.setPointerCapture(e.pointerId);paintFaceEvent(e,face);return;}
-  rotating=true;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId);
+  // Left mouse paints on a model face; left-drag on empty space rotates horizontally.
+  if(e.button===0&&face){e.preventDefault();drawing=tool!=='fill';stage.setPointerCapture(e.pointerId);paintFaceEvent(e,face);return;}
+  // Right mouse drag rotates vertically, regardless of whether the pointer starts on a face.
+  if(e.button===2){e.preventDefault();rotating=true;rotateAxis='vertical';lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId);return;}
+  if(e.button===0){rotating=true;rotateAxis='horizontal';lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId);}
  });
  stage.addEventListener('pointermove',e=>{
   if(drawing){
@@ -1320,9 +1325,11 @@ $('savePaperPluginFile').onclick=async()=>{
    return;
   }
   if(!rotating)return;
-  yaw+=(e.clientX-lastX)*.65;pitch=Math.max(-80,Math.min(80,pitch-(e.clientY-lastY)*.55));lastX=e.clientX;lastY=e.clientY;syncModel();
+  if(rotateAxis==='horizontal')yaw+=(e.clientX-lastX)*.65;
+  if(rotateAxis==='vertical')pitch=Math.max(-80,Math.min(80,pitch+(e.clientY-lastY)*.65));
+  lastX=e.clientX;lastY=e.clientY;syncModel();
  });
- const stop=()=>{drawing=false;rotating=false;lastPixel=null};
+ const stop=()=>{drawing=false;rotating=false;rotateAxis=null;lastPixel=null};
  stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);stage.addEventListener('lostpointercapture',stop);
  document.querySelectorAll('[data-skin-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.skinTool;document.querySelectorAll('[data-skin-tool]').forEach(x=>x.classList.toggle('active',x===b));say(tool==='pen'?'Кисть: зажми и веди по модели.':tool==='eraser'?'Ластик: зажми и веди по модели.':'Заливка: нажми на грань модели.');}));
  partSelect.addEventListener('change',e=>{part=e.target.value;syncModel();say(part==='all'?'Показан весь скин.':'Выбрана часть: '+e.target.options[e.target.selectedIndex].text+'. Остальные части скрыты.');});
