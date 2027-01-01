@@ -32,14 +32,16 @@
       "target": [
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "../NovaLauncher/build/icon.ico",
-      "artifactName": "NOVA-Установщик-${version}.${ext}"
+      "artifactName": "NovaLauncher-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "NOVA-Установщик-${version}.${ext}"
+      "artifactName": "NovaLauncher-Setup-${version}.${ext}"
     }
   }
 }
