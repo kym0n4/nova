@@ -1291,7 +1291,17 @@ $('savePaperPluginFile').onclick=async()=>{
    faceDefs.forEach(face=>{
     const el=modelFaces[name][face],[u,v,w,h]=uvFor(p,face),fctx=el.getContext('2d');
     fctx.clearRect(0,0,el.width,el.height);fctx.imageSmoothingEnabled=false;
-    fctx.drawImage(canvas,u,v,w,h,0,0,el.width,el.height);
+    // The preview always composites the base texture and the outer layer.
+    // The editable PNG remains untouched and keeps its native 64x64 dimensions.
+    const baseUV=uvFor(p,'base'),overlayUV=uvFor(p,'overlay');
+    fctx.drawImage(canvas,baseUV[0],baseUV[1],baseUV[2],baseUV[3],0,0,el.width,el.height);
+    fctx.drawImage(canvas,overlayUV[0],overlayUV[1],overlayUV[2],overlayUV[3],0,0,el.width,el.height);
+    // Keep an unobtrusive mannequin visible when the skin/selected layer is empty.
+    fctx.globalCompositeOperation='destination-over';
+    const previewColors={head:'#b98b70',body:'#526b5a',rightArm:'#b98b70',leftArm:'#b98b70',rightLeg:'#35465b',leftLeg:'#35465b'};
+    fctx.fillStyle=previewColors[name]||'#65736a';
+    fctx.fillRect(0,0,el.width,el.height);
+    fctx.globalCompositeOperation='source-over';
    });
   });
   model.style.transform='rotateX('+pitch+'deg) rotateY('+yaw+'deg) scale('+zoom+')';
