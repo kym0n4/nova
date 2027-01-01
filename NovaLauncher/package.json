@@ -45,7 +45,8 @@
           "package.json"
         ]
       }
-    ]
+    ],
+    "asar": false
   },
   "author": "LINE TEAM",
   "dependencies": {
