@@ -1259,6 +1259,7 @@ $('savePaperPluginFile').onclick=async()=>{
   const p=parts[name],[u,v,w,h]=uvFor(p,face.dataset.face),r=face.getBoundingClientRect();
   const x=u+Math.min(w-1,Math.floor((e.clientX-r.left)*w/r.width));
   const y=v+Math.min(h-1,Math.floor((e.clientY-r.top)*h/r.height));
+  if(tool==='fill'){const cr=canvas.getBoundingClientRect();paint({clientX:cr.left+(x+.5)*cr.width/64,clientY:cr.top+(y+.5)*cr.height/64});return}
   if(tool==='eraser')ctx.clearRect(x,y,1,1);else{ctx.fillStyle=color.value;ctx.fillRect(x,y,1,1)}
   render();syncModel();
  }
