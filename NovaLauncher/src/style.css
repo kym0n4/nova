@@ -588,3 +588,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .nv-skin-face.front,.nv-skin-face.back{image-rendering:pixelated}
 .nv-skin-face.right,.nv-skin-face.left,.nv-skin-face.top,.nv-skin-face.bottom{image-rendering:pixelated}
 .nv-skin-canvas-wrap #nvSkinCanvas[hidden]{display:none!important}
+
+/* Minecraft skin model geometry and pixel seam fixes */
+.nv-skin-model-stage{perspective:1100px;perspective-origin:50% 48%;overflow:hidden}
+.nv-skin-model{transform-style:preserve-3d;transform-origin:50% 50%;backface-visibility:hidden}
+.nv-skin-part{transform-style:preserve-3d;backface-visibility:hidden;overflow:visible}
+.nv-skin-face{padding:0!important;margin:0!important;border:0!important;outline:0!important;box-sizing:border-box!important;image-rendering:pixelated!important;image-rendering:crisp-edges!important;backface-visibility:hidden;object-fit:fill;display:block}
+.nv-skin-face.front,.nv-skin-face.back,.nv-skin-face.left,.nv-skin-face.right,.nv-skin-face.top,.nv-skin-face.bottom{background:transparent!important}
