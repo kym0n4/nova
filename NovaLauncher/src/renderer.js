@@ -1182,7 +1182,20 @@ $('savePaperPluginFile').onclick=async()=>{
  const color=document.getElementById('nvSkinColor'),message=document.getElementById('nvSkinMessage');
  const partSelect=document.getElementById('nvSkinPart'),zoomInput=document.getElementById('nvSkinZoom'),zoomValue=document.getElementById('nvSkinZoomValue');
  let tool='pen',drawing=false,layer='base',part='all',yaw=-24,pitch=-8,rotating=false,lastX=0,lastY=0,zoom=1,lastPixel=null;
- const storageKey='nova-local-skin-v1',collectionKey='nova-saved-skins-v1';
+ const storageKey='nova-local-skin-v1',collectionKey='nova-saved-skins-v1',paletteKey='nova-skin-custom-colors-v1';
+ const undoButton=document.getElementById('nvSkinUndo'),redoButton=document.getElementById('nvSkinRedo'),undoStack=[],redoStack=[];
+ function updateHistoryButtons(){undoButton.disabled=!undoStack.length;redoButton.disabled=!redoStack.length;}
+ function checkpoint(){undoStack.push(ctx.getImageData(0,0,64,64));if(undoStack.length>80)undoStack.shift();redoStack.length=0;updateHistoryButtons();}
+ function restoreHistory(from,to){if(!from.length)return;to.push(ctx.getImageData(0,0,64,64));ctx.putImageData(from.pop(),0,0);render();syncModel();updateHistoryButtons();say(from===undoStack?'Изменение отменено.':'Изменение восстановлено.');}
+ undoButton.onclick=()=>restoreHistory(undoStack,redoStack);redoButton.onclick=()=>restoreHistory(redoStack,undoStack);
+ document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||!['z','y'].includes(e.key.toLowerCase())||['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;e.preventDefault();const undo=e.key.toLowerCase()==='z';restoreHistory(undo?undoStack:redoStack,undo?redoStack:undoStack);});
+ const presetColors=['#000000','#ffffff','#7f7f7f','#c3c3c3','#880015','#b97a57','#ed1c24','#ff7f27','#ffca18','#fff200','#a8e61d','#22b14c','#00a2e8','#3f48cc','#a349a4','#ffc0cb','#f4a460','#f8d568','#c8e6c9','#87ceeb','#9370db','#663399','#2f4f4f','#708090','#8b4513','#d2691e','#ff69b4','#40e0d0'];
+ const presetWrap=document.getElementById('nvSkinPalettePresets'),customWrap=document.getElementById('nvSkinPaletteCustom');
+ function customColors(){try{const a=JSON.parse(localStorage.getItem(paletteKey)||'[]');return Array.isArray(a)?a.slice(0,10):[];}catch{return [];}}
+ function updatePaletteSelection(){document.querySelectorAll('.nv-skin-color-chip').forEach(b=>b.classList.toggle('selected',b.dataset.color?.toLowerCase()===color.value.toLowerCase()));}
+ function saveCustomColor(i){const a=customColors();a[i]=color.value;localStorage.setItem(paletteKey,JSON.stringify(a));renderPalette();say('Цвет '+color.value+' сохранён в палитру.');}
+ function renderPalette(){presetWrap.innerHTML='';presetColors.forEach(hex=>{const b=document.createElement('button');b.type='button';b.className='nv-skin-color-chip';b.dataset.color=hex;b.style.backgroundColor=hex;b.title=hex;b.onclick=()=>{color.value=hex;updatePaletteSelection();};presetWrap.appendChild(b);});customWrap.innerHTML='';const a=customColors();for(let i=0;i<10;i++){const hex=a[i],b=document.createElement('button');b.type='button';b.className='nv-skin-color-chip nv-skin-custom-chip'+(hex?'':' empty');if(hex){b.dataset.color=hex;b.style.backgroundColor=hex;b.title=hex;b.onclick=()=>{color.value=hex;updatePaletteSelection();};}else b.onclick=()=>saveCustomColor(i);b.oncontextmenu=e=>{e.preventDefault();saveCustomColor(i);};customWrap.appendChild(b);}updatePaletteSelection();}
+ document.getElementById('nvSkinSaveColor').onclick=()=>{const a=customColors(),i=Array.from({length:10},(_,n)=>n).find(n=>!a[n]);saveCustomColor(i===undefined?9:i);};color.addEventListener('input',updatePaletteSelection);renderPalette();
  function say(t){if(message)message.textContent=t}
  function render(){/* The editable 64×64 texture stays transparent; the 3D model is the live preview. */}
  function data(){return canvas.toDataURL('image/png')}
@@ -1253,7 +1266,7 @@ $('savePaperPluginFile').onclick=async()=>{
   panel.hidden=!panel.hidden;
  });
  document.querySelectorAll('[data-skin-base]').forEach(button=>button.addEventListener('click',()=>{
-  const kind=button.dataset.skinBase;
+  const kind=button.dataset.skinBase;checkpoint();
   layer='base';
   document.querySelectorAll('[data-skin-layer]').forEach(x=>x.classList.toggle('active',x.dataset.skinLayer==='base'));
   document.getElementById('nvSkinBaseOptions').hidden=true;
@@ -1319,6 +1332,7 @@ $('savePaperPluginFile').onclick=async()=>{
   lastX=e.clientX;lastY=e.clientY;lastPaintKey='';
   stage.setPointerCapture(e.pointerId);
   if(pointerMode==='paint'){
+   checkpoint();
    if(tool==='fill'){paintFaceEvent(e,face);pointerMode='idle';}
    else {drawing=true;paintFaceEvent(e,face);lastPaintKey=face.dataset.part+':'+face.dataset.face;}
   }
@@ -1350,8 +1364,8 @@ $('savePaperPluginFile').onclick=async()=>{
  document.querySelectorAll('[data-skin-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.skinTool;document.querySelectorAll('[data-skin-tool]').forEach(x=>x.classList.toggle('active',x===b));say(tool==='pen'?'Кисть: зажми и веди по модели.':tool==='eraser'?'Ластик: зажми и веди по модели.':'Заливка: нажми на грань модели.');}));
  partSelect.addEventListener('change',e=>{part=e.target.value;syncModel();say(part==='all'?'Показан весь скин.':'Выбрана часть: '+e.target.options[e.target.selectedIndex].text+'. Остальные части скрыты.');});
  document.querySelectorAll('[data-skin-layer]').forEach(b=>b.addEventListener('click',()=>{layer=b.dataset.skinLayer;document.querySelectorAll('[data-skin-layer]').forEach(x=>x.classList.toggle('active',x===b));syncModel();say(layer==='base'?'Редактируется основной слой.':'Редактируется внешний слой (оверлей).');}));
- document.getElementById('nvSkinClear').addEventListener('click',()=>{ctx.clearRect(0,0,64,64);render();syncModel();say('Холст очищен. Можно сразу рисовать заново.');});
- function loadImage(file){if(!file||file.type!=='image/png'){say('Выбери PNG-файл.');return;}if(file.size>5*1024*1024){say('Файл больше 5 МБ.');return;}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{if(img.width!==64||img.height!==64){URL.revokeObjectURL(url);say('Нужен PNG размером ровно 64×64 пикселя.');return;}ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0);render();syncModel();URL.revokeObjectURL(url);say('Скин загружен. Не забудь сохранить его.');};img.onerror=()=>{URL.revokeObjectURL(url);say('Не удалось открыть PNG.');};img.src=url;}
+ document.getElementById('nvSkinClear').addEventListener('click',()=>{checkpoint();ctx.clearRect(0,0,64,64);render();syncModel();say('Холст очищен. Можно сразу рисовать заново.');});
+ function loadImage(file){if(!file||file.type!=='image/png'){say('Выбери PNG-файл.');return;}if(file.size>5*1024*1024){say('Файл больше 5 МБ.');return;}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{if(img.width!==64||img.height!==64){URL.revokeObjectURL(url);say('Нужен PNG размером ровно 64×64 пикселя.');return;}checkpoint();ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0);render();syncModel();URL.revokeObjectURL(url);say('Скин загружен. Не забудь сохранить его.');};img.onerror=()=>{URL.revokeObjectURL(url);say('Не удалось открыть PNG.');};img.src=url;}
  document.getElementById('nvSkinUpload').addEventListener('change',e=>{loadImage(e.target.files[0]);e.target.value='';});
  const savedSelect=document.getElementById('nvSkinSavedSelect');
  function getCollection(){try{const v=JSON.parse(localStorage.getItem(collectionKey)||'[]');return Array.isArray(v)?v:[];}catch{return [];}}
@@ -1371,7 +1385,7 @@ $('savePaperPluginFile').onclick=async()=>{
  savedSelect.addEventListener('change',()=>{
   if(deleteSavedButton)deleteSavedButton.disabled=!savedSelect.value;
   const item=getCollection().find(x=>x.id===savedSelect.value);if(!item)return;
-  const img=new Image();img.onload=()=>{ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0,64,64);localStorage.setItem(storageKey,item.image);render();syncModel();say('Загружен скин «'+item.name+'».');};img.src=item.image;
+  const img=new Image();img.onload=()=>{checkpoint();ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0,64,64);localStorage.setItem(storageKey,item.image);render();syncModel();say('Загружен скин «'+item.name+'».');};img.src=item.image;
  });
  if(deleteSavedButton)deleteSavedButton.addEventListener('click',()=>{
   const id=savedSelect.value;
@@ -1383,7 +1397,7 @@ $('savePaperPluginFile').onclick=async()=>{
   refreshCollection();
   say('Скин «'+item.name+'» удалён из коллекции. Текущий рисунок на холсте не изменён.');
  });
- document.getElementById('nvSkinNew').addEventListener('click',()=>{ctx.clearRect(0,0,64,64);savedSelect.value='';part='all';partSelect.value='all';layer='base';document.querySelectorAll('[data-skin-layer]').forEach(x=>x.classList.toggle('active',x.dataset.skinLayer==='base'));render();syncModel();say('Новый пустой скин. Можно рисовать и сохранить его отдельно.');});
+ document.getElementById('nvSkinNew').addEventListener('click',()=>{checkpoint();ctx.clearRect(0,0,64,64);savedSelect.value='';part='all';partSelect.value='all';layer='base';document.querySelectorAll('[data-skin-layer]').forEach(x=>x.classList.toggle('active',x.dataset.skinLayer==='base'));render();syncModel();say('Новый пустой скин. Можно рисовать и сохранить его отдельно.');});
  document.getElementById('nvSkinSave').addEventListener('click',async()=>{try{localStorage.setItem(storageKey,data());if(!window.nova?.saveLocalSkin){say('Скин сохранён в лаунчере, но запись в Minecraft недоступна.');return;}const result=await window.nova.saveLocalSkin(data());say('Скин сохранён для '+result.files+' профилей Minecraft. Перезапусти игру, чтобы обновить текстуру.');}catch(error){say('Не удалось применить скин: '+(error.message||error));}});
  document.getElementById('nvSkinInstallMod').addEventListener('click',async e=>{const button=e.currentTarget;button.disabled=true;say('Устанавливаю Nova Skin Mod в поддерживаемые профили…');try{if(!window.nova?.installLocalSkinMod)throw new Error('Установка мода недоступна в этой версии лаунчера.');const result=await window.nova.installLocalSkinMod();let status='Мод установлен в '+result.installed+' профилях. Перезапусти игру.';if(result.unsupported?.length)status+=' Без поддержки: '+result.unsupported.join(', ')+'.';say(status);}catch(error){say('Не удалось установить мод: '+(error.message||error));}finally{button.disabled=false;}});
  document.getElementById('nvSkinExport').addEventListener('click',()=>{const a=document.createElement('a');a.href=data();a.download='nova-skin.png';a.click();say('PNG подготовлен для экспорта.');});
