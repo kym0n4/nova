@@ -42,7 +42,7 @@ ipcMain.handle('installer:defaultPath', () => path.join(process.env.LOCALAPPDATA
 ipcMain.handle('installer:chooseFolder', async () => {
   const result = await dialog.showOpenDialog(windowRef, {
     title: 'Выберите папку для установки NOVA',
-    defaultPath: path.join(app.getPath('localAppData'), 'Programs', 'NovaLauncher'),
+    defaultPath: path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), 'Programs', 'NovaLauncher'),
     properties: ['openDirectory', 'createDirectory']
   });
   return result.canceled ? null : result.filePaths[0];
