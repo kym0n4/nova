@@ -187,7 +187,7 @@ const visualsConfigPaths = async () => {
 
 ipcMain.handle('skin:saveLocal', async (_event, dataUrl) => {
   if (typeof dataUrl !== 'string' || dataUrl.length > 2_000_000) throw new Error('Некорректный PNG-файл скина.');
-  const match = dataUrl.match(/^data:image\\/png;base64,([A-Za-z0-9+/=]+)$/);
+  const match = dataUrl.match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
   if (!match) throw new Error('Скин должен быть PNG-файлом.');
   const bytes = Buffer.from(match[1], 'base64');
   if (bytes.length > 1024 * 1024 || bytes.length < 64 || bytes.subarray(0,8).toString('hex') !== '89504e470d0a1a0a') throw new Error('PNG повреждён или слишком большой.');
