@@ -1200,7 +1200,7 @@ $('savePaperPluginFile').onclick=async()=>{
  model.innerHTML='';
  Object.entries(parts).forEach(([name,p])=>{
   const group=document.createElement('div');group.className='nv-skin-part';group.dataset.part=name;
-  group.style.cssText='position:absolute;left:'+p.pos[0]*8+'px;top:'+p.pos[1]*8+'px;width:'+p.size[0]*8+'px;height:'+p.size[1]*8+'px;transform-style:preserve-3d;';
+  group.style.cssText='position:absolute;left:'+p.pos[0]*8+'px;top:'+p.pos[1]*8+'px;width:'+p.size[0]*8+'px;height:'+p.size[1]*8+'px;transform-style:preserve-3d;backface-visibility:hidden;';
   faceDefs.forEach(faceName=>{
    const el=document.createElement('canvas');el.className='nv-skin-face '+faceName;el.dataset.face=faceName;el.dataset.part=name;
    const fw=(faceName==='front'||faceName==='back')?p.size[0]:p.size[2],fh=(faceName==='top'||faceName==='bottom')?p.size[2]:p.size[1];
@@ -1208,7 +1208,7 @@ $('savePaperPluginFile').onclick=async()=>{
    const depth=p.size[2]*8,width=p.size[0]*8,height=p.size[1]*8;
    const transforms={front:'translateZ('+(depth/2)+'px)',back:'rotateY(180deg) translateZ('+(depth/2)+'px)',right:'rotateY(90deg) translateZ('+(width/2)+'px)',left:'rotateY(-90deg) translateZ('+(width/2)+'px)',top:'rotateX(90deg) translateZ('+(height/2)+'px)',bottom:'rotateX(-90deg) translateZ('+(height/2)+'px)'};
    const faceLeft=(faceName==='right'||faceName==='left')?(p.size[0]-p.size[2])*4:0,faceTop=(faceName==='top'||faceName==='bottom')?(p.size[1]-p.size[2])*4:0;
-   el.style.cssText='position:absolute;display:block;width:'+fw*8+'px;height:'+fh*8+'px;left:'+faceLeft+'px;top:'+faceTop+'px;image-rendering:pixelated;backface-visibility:visible;transform-origin:center center;transform:'+transforms[faceName]+';';
+   el.style.cssText='position:absolute;display:block;box-sizing:border-box;width:'+fw*8+'px;height:'+fh*8+'px;left:'+faceLeft+'px;top:'+faceTop+'px;image-rendering:pixelated;backface-visibility:hidden;transform-origin:center center;transform:'+transforms[faceName]+' translateZ(0.35px);';
    group.appendChild(el);(modelFaces[name]||(modelFaces[name]={}))[faceName]=el;
   });
   model.appendChild(group);
