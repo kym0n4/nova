@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Установщик NOVA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="window">
+    <header class="titlebar">
+      <div class="brand-mini"><span class="brand-mark">N</span><span>NOVA <small>УСТАНОВЩИК</small></span></div>
+      <div class="window-actions"><button id="minimize" aria-label="Свернуть">—</button><button id="close" aria-label="Закрыть">×</button></div>
+    </header>
+    <main class="layout">
+      <aside class="visual">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="cube-wrap"><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="cube-glow"></div></div>
+        <div class="visual-copy"><div class="overline"><span class="live-dot"></span> НОВОЕ ПОКОЛЕНИЕ</div><h1>ТВОЙ МИР.<br><em>ТВОИ ПРАВИЛА.</em></h1><p>Всё необходимое для твоей игры — в одном месте.</p></div>
+        <div class="side-bottom"><span>LINE TEAM</span><span>НОВАЯ ЭРА НАЧИНАЕТСЯ ЗДЕСЬ</span></div>
+      </aside>
+      <section class="content">
+        <div class="step-line"><span class="step active" id="stepDot1">01</span><i></i><span class="step" id="stepDot2">02</span><i></i><span class="step" id="stepDot3">03</span></div>
+        <section class="screen active" id="welcomeScreen">
+          <div class="eyebrow">РАДЫ ТЕБЯ ВИДЕТЬ</div>
+          <h2>Добро пожаловать<br>в <em>NOVA</em></h2>
+          <p class="muted">Сейчас мы подготовим всё необходимое. Установка займёт всего несколько минут.</p>
+          <div class="feature-list">
+            <div class="feature"><span>✦</span><div><b>Быстрый запуск</b><small>Твой Minecraft всегда под рукой</small></div></div>
+            <div class="feature"><span>◈</span><div><b>Всё в одном месте</b><small>Версии, дополнения, серверы и друзья</small></div></div>
+            <div class="feature"><span>⌁</span><div><b>Твой стиль</b><small>Настраивай игру под себя</small></div></div>
+          </div>
+          <div class="actions"><button class="button primary" id="toOptions">Начать установку <span>→</span></button><div class="hint">БЕСПЛАТНО · WINDOWS 64-БИТ</div></div>
+        </section>
+        <section class="screen" id="optionsScreen">
+          <div class="eyebrow">ПОЧТИ ГОТОВО К СТАРТУ</div>
+          <h2>Куда установить<br><em>NOVA?</em></h2>
+          <p class="muted">Выбери папку, в которой будет находиться лаунчер.</p>
+          <label class="field-label" for="installPath">ПАПКА УСТАНОВКИ</label>
+          <div class="path-row"><input id="installPath" spellcheck="false"><button id="browseFolder" class="browse">Обзор</button></div>
+          <label class="check-row"><input id="desktopShortcut" type="checkbox" checked><span class="checkmark"></span><span><b>Создать ярлык на рабочем столе</b><small>Запускай NOVA одним нажатием</small></span></label>
+          <div class="info-card"><span>✦</span><p>Мы бережно установим файлы NOVA. Твои игровые миры и папка Minecraft останутся на месте.</p></div>
+          <div class="actions split"><button class="button ghost" id="backWelcome">← Назад</button><button class="button primary" id="startInstall">Установить NOVA <span>→</span></button></div>
+        </section>
+        <section class="screen" id="installScreen">
+          <div class="eyebrow">ИДЁТ УСТАНОВКА</div>
+          <h2 id="installTitle">Готовим<br><em>NOVA…</em></h2>
+          <p class="muted" id="installDetail">Подготавливаем файлы к установке</p>
+          <div class="progress-card">
+            <div class="progress-top"><b id="progressPercent">0%</b><span id="progressCount">0 из 0 файлов</span></div>
+            <div class="progress-track"><div id="progressBar"></div></div>
+            <div class="file-line"><span class="spinner"></span><span id="currentFile">Подготовка…</span></div>
+          </div>
+          <div class="install-note"><span>✦</span> Не закрывай установщик до завершения процесса.</div>
+          <div class="actions"><button class="button primary disabled" disabled>Установка…</button></div>
+        </section>
+        <section class="screen" id="doneScreen">
+          <div class="success-mark"><span>✓</span></div>
+          <div class="eyebrow">МИССИЯ ВЫПОЛНЕНА</div>
+          <h2>NOVA<br><em>УСТАНОВЛЕНА!</em></h2>
+          <p class="muted">Всё готово. Добро пожаловать в новый игровой мир.</p>
+          <div class="done-path"><small>ПАПКА УСТАНОВКИ</small><b id="donePath"></b><button id="openFolder">Открыть папку ↗</button></div>
+          <div class="actions"><button class="button primary" id="launchNova">Запустить NOVA <span>→</span></button><div class="hint">ПРИЯТНОЙ ИГРЫ!</div></div>
+        </section>
+        <div class="footer"><span>© NOVA · LINE TEAM</span><span>СОЗДАНО ДЛЯ ИГРОКОВ</span></div>
+      </section>
+    </main>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>
