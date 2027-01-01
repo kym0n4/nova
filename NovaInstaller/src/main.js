@@ -162,3 +162,24 @@ ipcMain.handle('installer:launch', async (_event, executable) => {
   child.unref();
   app.quit();
 });
+
+
+ipcMain.handle('installer:uninstall', async () => {
+  if (installing) throw new Error('Дождись завершения установки.');
+  const destination = path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), 'Programs', 'NovaLauncher');
+  const markerPath = path.join(destination, 'nova-install.json');
+  const executablePath = path.join(destination, 'NovaLauncher.exe');
+  try {
+    const marker = JSON.parse(await fs.readFile(markerPath, 'utf8'));
+    if (marker.product !== 'NovaLauncher') throw new Error('Не удалось подтвердить, что это папка NOVA.');
+    await fs.access(executablePath);
+  } catch (error) {
+    throw new Error('Установка NOVA не найдена в стандартной папке. Если ты устанавливал её в другое место, сначала удали её вручную. ' + error.message);
+  }
+  const desktopLink = path.join(app.getPath('desktop'), 'Nova Launcher.lnk');
+  const startMenu = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Nova Launcher');
+  await fs.rm(desktopLink, { force: true });
+  await fs.rm(startMenu, { recursive: true, force: true });
+  await fs.rm(destination, { recursive: true, force: true });
+  return { removed: true };
+});
