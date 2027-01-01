@@ -204,6 +204,61 @@ function parseNovaInstance(name) {
   if (!match) return null;
   return { version: match[1], loader: match[2] || 'vanilla', loaderVersion: match[3] || '' };
 }
+ipcMain.handle('skin:installMod', async () => {
+  const root = mcDir();
+  const instancesRoot = path.join(root, 'instances', 'NovaLauncher');
+  const targets = [];
+  try {
+    for (const name of await fsp.readdir(instancesRoot)) {
+      const folder = path.join(instancesRoot, name);
+      let stat;
+      try { stat = await fsp.stat(folder); } catch { continue; }
+      if (!stat.isDirectory()) continue;
+      const profile = parseNovaInstance(name);
+      if (profile && profile.loader !== 'vanilla') targets.push({ folder, ...profile });
+    }
+  } catch {}
+  if (!targets.length) {
+    const loader = await resolveModloader('1.21.11', 'fabric');
+    targets.push({ folder: path.join(instancesRoot, '1.21.11-fabric-' + loader.version), version: '1.21.11', loader: 'fabric' });
+  }
+
+  const unsupported = [];
+  const modTargets = new Map();
+  for (const target of targets) {
+    const build = NOVA_SKIN_BUILDS[target.version]?.[target.loader];
+    if (!build) {
+      unsupported.push(target.version + ' (' + target.loader + ')');
+      continue;
+    }
+    modTargets.set(path.join(target.folder, 'mods', build.file), build);
+  }
+  if (!modTargets.size) {
+    throw new Error('Для найденных профилей пока нет совместимой сборки мода.' + (unsupported.length ? ' Не поддерживаются: ' + unsupported.join(', ') : ''));
+  }
+  let installed = 0;
+  for (const [file, build] of modTargets) {
+    await fsp.mkdir(path.dirname(file), { recursive: true });
+    if (!fs.existsSync(file)) {
+      const temp = file + '.download';
+      try {
+        await download(build.url, temp);
+        const fd = await fsp.open(temp, 'r');
+        try {
+          const head = Buffer.alloc(4);
+          await fd.read(head, 0, 4, 0);
+          if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('Файл мода не является JAR.');
+        } finally { await fd.close(); }
+        await fsp.rename(temp, file);
+      } catch (error) {
+        await fsp.rm(temp, { force: true });
+        throw new Error('Не удалось установить ' + build.file + ': ' + error.message);
+      }
+    }
+    installed++;
+  }
+  return { installed, unsupported };
+});
 ipcMain.handle('skin:saveLocal', async (_event, dataUrl) => {
   if (typeof dataUrl !== 'string' || dataUrl.length > 2_000_000) throw new Error('Некорректный PNG-файл скина.');
   const match = dataUrl.match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
