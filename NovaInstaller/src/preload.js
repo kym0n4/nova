@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('novaSetup', {
   minimize: () => ipcRenderer.invoke('window:minimize'),
   close: () => ipcRenderer.invoke('window:close'),
+  defaultPath: () => ipcRenderer.invoke('installer:defaultPath'),
   chooseFolder: () => ipcRenderer.invoke('installer:chooseFolder'),
   openFolder: folder => ipcRenderer.invoke('installer:openFolder', folder),
   install: options => ipcRenderer.invoke('installer:install', options),
