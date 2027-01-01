@@ -1282,7 +1282,7 @@ $('savePaperPluginFile').onclick=async()=>{
   });
   model.style.transform='translateZ(0) rotateX('+pitch+'deg) rotateY('+yaw+'deg) scale('+zoom+')';
  }
- function setZoom(value){zoom=Math.max(.5,Math.min(2.5,Number(value)||1));if(zoomInput)zoomInput.value=String(Math.round(zoom*100));if(zoomValue)zoomValue.textContent=Math.round(zoom*100)+'%';/* Keep the camera perspective proportional to zoom so the model grows without being squeezed by perspective distortion. */stage.style.perspective=(1100*zoom)+'px';syncModel()}
+ function setZoom(value){zoom=Math.max(.5,Math.min(2.5,Number(value)||1));if(zoomInput)zoomInput.value=String(Math.round(zoom*100));if(zoomValue)zoomValue.textContent=Math.round(zoom*100)+'%';/* Use a long, fixed camera focal distance: zoom must scale the complete model uniformly, never change its apparent width through perspective. */stage.style.perspective='4000px';syncModel()}
  if(zoomInput)zoomInput.addEventListener('input',e=>setZoom(Number(e.target.value)/100));
  stage.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom+(e.deltaY<0?.1:-.1));},{passive:false});
  function paintPixel(x,y){
