@@ -35,7 +35,7 @@ app.on('window-all-closed', () => app.quit());
 
 ipcMain.handle('window:minimize', () => windowRef?.minimize());
 ipcMain.handle('window:close', () => { if (!installing) app.quit(); });
-ipcMain.handle('installer:defaultPath', () => path.join(app.getPath('localAppData'), 'Programs', 'NovaLauncher'));
+ipcMain.handle('installer:defaultPath', () => path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), 'Programs', 'NovaLauncher'));
 ipcMain.handle('installer:chooseFolder', async () => {
   const result = await dialog.showOpenDialog(windowRef, {
     title: 'Выберите папку для установки NOVA',
