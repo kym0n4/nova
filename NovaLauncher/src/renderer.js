@@ -1200,6 +1200,19 @@ $('savePaperPluginFile').onclick=async()=>{
  document.getElementById('nvSkinUpload').addEventListener('change',e=>loadImage(e.target.files[0]));
  function data(){return canvas.toDataURL('image/png')}
  document.getElementById('nvSkinSave').addEventListener('click',async()=>{try{localStorage.setItem(storageKey,data());if(!window.nova?.saveLocalSkin){say('Скин сохранён в лаунчере, но запись в Minecraft недоступна.');return}const result=await window.nova.saveLocalSkin(data());say('Скин сохранён для '+result.files+' профилей Minecraft. Перезапусти игру, чтобы обновить текстуру.')}catch(error){say('Не удалось применить скин: '+(error.message||error))}});
+ document.getElementById('nvSkinInstallMod').addEventListener('click',async e=>{
+  const button=e.currentTarget;
+  button.disabled=true;
+  say('Устанавливаю Nova Skin Mod в поддерживаемые профили…');
+  try{
+   if(!window.nova?.installLocalSkinMod)throw new Error('Установка мода недоступна в этой версии лаунчера.');
+   const result=await window.nova.installLocalSkinMod();
+   let status='Мод установлен в '+result.installed+' профилях. Перезапусти игру.';
+   if(result.unsupported?.length)status+=' Без поддержки: '+result.unsupported.join(', ')+'.';
+   say(status);
+  }catch(error){say('Не удалось установить мод: '+(error.message||error))}
+  finally{button.disabled=false}
+ });
  document.getElementById('nvSkinExport').addEventListener('click',()=>{const a=document.createElement('a');a.href=data();a.download='nova-skin.png';a.click();say('PNG подготовлен для экспорта.')});
  try{const saved=localStorage.getItem(storageKey);if(saved){const img=new Image();img.onload=()=>{ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0);render()};img.src=saved}else grid()}catch{grid()}render();
 })();
