@@ -42,6 +42,7 @@
     },
     "portable": {
       "artifactName": "NovaLauncher-Setup-${version}.${ext}"
-    }
+    },
+    "compression": "store"
   }
 }
