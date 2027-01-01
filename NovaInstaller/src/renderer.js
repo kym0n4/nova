@@ -25,14 +25,25 @@ $('startUninstall').addEventListener('click', async () => {
     : 'Удалить только Nova Launcher? Minecraft и все игровые миры останутся на компьютере.';
   if (!confirm(confirmation)) return;
   busy = true;
+  showScreen('installScreen', 3);
+  $('installTitle').textContent = 'Удаляем NOVA…';
+  $('installDetail').textContent = 'Подготавливаем удаление';
+  $('progressPercent').textContent = '0%';
+  $('progressBar').style.width = '0%';
+  $('progressCount').textContent = '0 из 100 этапов';
+  $('currentFile').textContent = 'Подготовка…';
   $('startUninstall').disabled = true;
   $('uninstallStatus').textContent = 'Удаляем файлы NOVA и ярлыки…';
   try {
     await window.novaSetup.uninstall({ removeMinecraftData });
-    $('uninstallStatus').textContent = 'Nova Launcher полностью удалена.';
-    $('startUninstall').textContent = 'Удалено ✓';
+    $('installTitle').textContent = 'NOVA удалена!';
+    $('installDetail').textContent = 'Удаление успешно завершено.';
+    $('progressPercent').textContent = '100%';
+    $('progressBar').style.width = '100%';
+    $('currentFile').textContent = 'Готово';
   } catch (error) {
-    $('uninstallStatus').textContent = error.message || 'Не удалось удалить NOVA.';
+    alert(error.message || 'Не удалось удалить NOVA.');
+    showScreen('uninstallScreen', 2);
     $('startUninstall').disabled = false;
     busy = false;
   }
@@ -71,8 +82,8 @@ $('startInstall').addEventListener('click', async () => {
 window.novaSetup.onProgress(data => {
   $('progressPercent').textContent = data.percent + '%';
   $('progressBar').style.width = data.percent + '%';
-  $('progressCount').textContent = data.completed + ' из ' + data.total + ' файлов';
-  $('currentFile').textContent = 'Установка: ' + data.file;
+  $('progressCount').textContent = data.completed + ' из ' + data.total + (data.total === 100 ? ' этапов' : ' файлов');
+  $('currentFile').textContent = data.total === 100 ? data.file : 'Установка: ' + data.file;
 });
 window.novaSetup.onStage(data => {
   $('installTitle').textContent = data.title;
