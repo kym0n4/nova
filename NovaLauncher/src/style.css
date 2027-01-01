@@ -606,3 +606,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .nv-skin-base-options button[data-skin-base="alex"]{border-color:#d18b9c}
 .nv-skin-model-stage{background-color:#0b160e}
 .nv-skin-model-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#9cffad08 1px,transparent 1px),linear-gradient(90deg,#9cffad08 1px,transparent 1px);background-size:24px 24px;z-index:-1}
+
+.nv-skin-delete{border-color:#6b3438!important;color:#ff9a9f!important}
+.nv-skin-delete:hover:not(:disabled){background:#35191c!important;border-color:#e05b65!important}
+.nv-skin-delete:disabled{opacity:.42;cursor:not-allowed}
