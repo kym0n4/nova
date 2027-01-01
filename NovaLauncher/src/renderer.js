@@ -1171,3 +1171,28 @@ $('savePaperPluginFile').onclick=async()=>{
  window.nova.getHiddenMode().then(result=>{toggle.checked=Boolean(result.enabled);status.textContent=result.supported?'Автозагрузка включена. Окно скрыто; правый Shift показывает или снова прячет лаунчер.':'Скрытый режим доступен только в Windows.';toggle.disabled=!result.supported;}).catch(error=>{status.textContent='Не удалось загрузить настройку: '+error.message;});
  toggle.addEventListener('change',async()=>{toggle.disabled=true;try{const result=await window.nova.setHiddenMode(toggle.checked);toggle.checked=result.enabled;status.textContent=result.enabled?'Включено: лаунчер добавлен в автозагрузку и скрыт. Правый Shift показывает или прячет его.':'Выключено: автозагрузка скрытого режима отключена.';}catch(error){toggle.checked=!toggle.checked;status.textContent='Ошибка: '+error.message;}finally{toggle.disabled=false;}});
 })();
+
+
+/* Nova local Minecraft skin editor (64x64 PNG). */
+(()=>{
+ const canvas=document.getElementById('nvSkinCanvas'),preview=document.getElementById('nvSkinPreview');
+ if(!canvas||!preview)return;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true}),pctx=preview.getContext('2d');
+ const color=document.getElementById('nvSkinColor'),message=document.getElementById('nvSkinMessage');
+ let tool='pen',drawing=false;
+ const storageKey='nova-local-skin-v1';
+ function say(t){message.textContent=t}
+ function grid(){ctx.clearRect(0,0,64,64);ctx.fillStyle='#d8e1da';ctx.fillRect(0,0,64,64);for(let y=0;y<64;y++)for(let x=0;x<64;x++){if((x+y)%2===0){ctx.fillStyle='#c5d0c8';ctx.fillRect(x,y,1,1)}}}
+ function render(){pctx.imageSmoothingEnabled=false;pctx.clearRect(0,0,256,256);pctx.fillStyle='#111b14';pctx.fillRect(0,0,256,256);pctx.drawImage(canvas,0,0,256,256);pctx.strokeStyle='rgba(255,255,255,.12)';pctx.lineWidth=1;for(let i=0;i<=64;i++){pctx.beginPath();pctx.moveTo(i*4,0);pctx.lineTo(i*4,256);pctx.stroke();pctx.beginPath();pctx.moveTo(0,i*4);pctx.lineTo(256,i*4);pctx.stroke()}}
+ function pos(e){const r=canvas.getBoundingClientRect();return [Math.max(0,Math.min(63,Math.floor((e.clientX-r.left)*64/r.width))),Math.max(0,Math.min(63,Math.floor((e.clientY-r.top)*64/r.height)))]}
+ function paint(e){const [x,y]=pos(e);if(tool==='fill'){ctx.fillStyle=color.value;ctx.fillRect(0,0,64,64)}else{ctx.fillStyle=tool==='eraser'?'rgba(0,0,0,0)':color.value;if(tool==='eraser')ctx.clearRect(x,y,1,1);else ctx.fillRect(x,y,1,1)}render()}
+ canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);paint(e)});canvas.addEventListener('pointermove',e=>{if(drawing&&tool!=='fill')paint(e)});canvas.addEventListener('pointerup',()=>drawing=false);canvas.addEventListener('pointercancel',()=>drawing=false);
+ document.querySelectorAll('[data-skin-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.skinTool;document.querySelectorAll('[data-skin-tool]').forEach(x=>x.classList.toggle('active',x===b))}));
+ document.getElementById('nvSkinClear').addEventListener('click',()=>{ctx.clearRect(0,0,64,64);render();say('Холст очищен.')});
+ function loadImage(file){if(!file||file.type!=='image/png'){say('Выбери PNG-файл.');return}if(file.size>5*1024*1024){say('Файл больше 5 МБ.');return}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{if(img.width!==64||img.height!==64){URL.revokeObjectURL(url);say('Нужен PNG размером ровно 64×64 пикселя.');return}ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0);render();URL.revokeObjectURL(url);say('Скин загружен. Не забудь сохранить его.')};img.onerror=()=>{URL.revokeObjectURL(url);say('Не удалось открыть PNG.')};img.src=url}
+ document.getElementById('nvSkinUpload').addEventListener('change',e=>loadImage(e.target.files[0]));
+ function data(){return canvas.toDataURL('image/png')}
+ document.getElementById('nvSkinSave').addEventListener('click',()=>{try{localStorage.setItem(storageKey,data());say('Скин сохранён локально в NovaLauncher.')}catch{say('Не удалось сохранить скин: недостаточно места в хранилище.')}});
+ document.getElementById('nvSkinExport').addEventListener('click',()=>{const a=document.createElement('a');a.href=data();a.download='nova-skin.png';a.click();say('PNG подготовлен для экспорта.')});
+ try{const saved=localStorage.getItem(storageKey);if(saved){const img=new Image();img.onload=()=>{ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0);render()};img.src=saved}else grid()}catch{grid()}render();
+})();
