@@ -1267,22 +1267,23 @@ $('savePaperPluginFile').onclick=async()=>{
    faceDefs.forEach(face=>{
     const el=modelFaces[name][face],[u,v,w,h]=uvFor(p,face),fctx=el.getContext('2d');
     fctx.clearRect(0,0,el.width,el.height);fctx.imageSmoothingEnabled=false;
-    // The preview always composites the base texture and the outer layer.
-    // The editable PNG remains untouched and keeps its native 64x64 dimensions.
     const baseUV=uvFor(p,face,'base'),overlayUV=uvFor(p,face,'overlay');
     fctx.drawImage(canvas,baseUV[0],baseUV[1],baseUV[2],baseUV[3],0,0,el.width,el.height);
     fctx.drawImage(canvas,overlayUV[0],overlayUV[1],overlayUV[2],overlayUV[3],0,0,el.width,el.height);
-    // Keep an unobtrusive mannequin visible when the skin/selected layer is empty.
     fctx.globalCompositeOperation='destination-over';
     const previewColors={head:'#b98b70',body:'#526b5a',rightArm:'#b98b70',leftArm:'#b98b70',rightLeg:'#35465b',leftLeg:'#35465b'};
-    fctx.fillStyle=previewColors[name]||'#65736a';
-    fctx.fillRect(0,0,el.width,el.height);
+    fctx.fillStyle=previewColors[name]||'#65736a';fctx.fillRect(0,0,el.width,el.height);
     fctx.globalCompositeOperation='source-over';
    });
   });
-  model.style.transform='translateZ(0) rotateX('+pitch+'deg) rotateY('+yaw+'deg) scale('+zoom+')';
+  model.style.transform='translateZ(0) rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
  }
- function setZoom(value){zoom=Math.max(.5,Math.min(2.5,Number(value)||1));if(zoomInput)zoomInput.value=String(Math.round(zoom*100));if(zoomValue)zoomValue.textContent=Math.round(zoom*100)+'%';/* Use a long, fixed camera focal distance: zoom must scale the complete model uniformly, never change its apparent width through perspective. */stage.style.perspective='4000px';syncModel()}
+ function setZoom(value){
+  zoom=Math.max(.5,Math.min(2.5,Number(value)||1));
+  if(zoomInput)zoomInput.value=String(Math.round(zoom*100));
+  if(zoomValue)zoomValue.textContent=Math.round(zoom*100)+'%';
+  camera.style.transform='scale('+zoom+')';
+ }
  if(zoomInput)zoomInput.addEventListener('input',e=>setZoom(Number(e.target.value)/100));
  stage.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom+(e.deltaY<0?.1:-.1));},{passive:false});
  function paintPixel(x,y){
@@ -1308,29 +1309,33 @@ $('savePaperPluginFile').onclick=async()=>{
   if(tool==='fill'){fillAt(q.x,q.y);render();syncModel();return;}
   paintPixel(q.x,q.y);lastPixel=q;render();syncModel();
  }
- let rotateAxis=null;
+ let dragging=false,dragMoved=false,downX=0,downY=0,pendingFace=null;
  stage.addEventListener('contextmenu',e=>e.preventDefault());
  stage.addEventListener('pointerdown',e=>{
-  const face=e.target.closest('.nv-skin-face');
-  // Left mouse paints on a model face; left-drag on empty space rotates horizontally.
-  if(e.button===0&&face){e.preventDefault();drawing=tool!=='fill';stage.setPointerCapture(e.pointerId);paintFaceEvent(e,face);return;}
-  // Right mouse drag rotates vertically, regardless of whether the pointer starts on a face.
-  if(e.button===2){e.preventDefault();rotating=true;rotateAxis='vertical';lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId);return;}
-  if(e.button===0){rotating=true;rotateAxis='horizontal';lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId);}
+  if(e.button!==0)return;
+  e.preventDefault();
+  dragging=true;dragMoved=false;downX=lastX=e.clientX;downY=lastY=e.clientY;
+  pendingFace=e.target.closest('.nv-skin-face');
+  stage.setPointerCapture(e.pointerId);
  });
  stage.addEventListener('pointermove',e=>{
-  if(drawing){
-   const face=document.elementFromPoint(e.clientX,e.clientY)?.closest('.nv-skin-face');
-   if(face){const q=facePixel(e,face);if(!lastPixel||q.x!==lastPixel.x||q.y!==lastPixel.y){paintPixel(q.x,q.y);lastPixel=q;render();syncModel();}}
-   return;
-  }
-  if(!rotating)return;
-  if(rotateAxis==='horizontal')yaw+=(e.clientX-lastX)*.65;
-  if(rotateAxis==='vertical')pitch=Math.max(-80,Math.min(80,pitch+(e.clientY-lastY)*.65));
-  lastX=e.clientX;lastY=e.clientY;syncModel();
+  if(!dragging)return;
+  const dx=e.clientX-lastX,dy=e.clientY-lastY;
+  if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>3)dragMoved=true;
+  if(dragMoved){yaw+=dx*.65;pitch=Math.max(-85,Math.min(85,pitch+dy*.65));syncModel();}
+  lastX=e.clientX;lastY=e.clientY;
  });
- const stop=()=>{drawing=false;rotating=false;rotateAxis=null;lastPixel=null};
- stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);stage.addEventListener('lostpointercapture',stop);
+ const stop=e=>{
+  if(!dragging)return;
+  if(!dragMoved&&pendingFace){
+   const face=pendingFace;
+   if(tool==='fill'){const q=facePixel(e,face);fillAt(q.x,q.y);render();syncModel();}
+   else paintFaceEvent(e,face);
+  }
+  dragging=false;pendingFace=null;
+ };
+ stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',()=>{dragging=false;pendingFace=null;});
+ stage.addEventListener('lostpointercapture',()=>{dragging=false;pendingFace=null;});
  document.querySelectorAll('[data-skin-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.skinTool;document.querySelectorAll('[data-skin-tool]').forEach(x=>x.classList.toggle('active',x===b));say(tool==='pen'?'Кисть: зажми и веди по модели.':tool==='eraser'?'Ластик: зажми и веди по модели.':'Заливка: нажми на грань модели.');}));
  partSelect.addEventListener('change',e=>{part=e.target.value;syncModel();say(part==='all'?'Показан весь скин.':'Выбрана часть: '+e.target.options[e.target.selectedIndex].text+'. Остальные части скрыты.');});
  document.querySelectorAll('[data-skin-layer]').forEach(b=>b.addEventListener('click',()=>{layer=b.dataset.skinLayer;document.querySelectorAll('[data-skin-layer]').forEach(x=>x.classList.toggle('active',x===b));syncModel();say(layer==='base'?'Редактируется основной слой.':'Редактируется внешний слой (оверлей).');}));
