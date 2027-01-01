@@ -1233,10 +1233,9 @@ $('savePaperPluginFile').onclick=async()=>{
   parts.rightArm.pos[0]=alex?1:0;parts.leftArm.pos[0]=12;
   buildModel();
   const url=alex
-   ? 'https://assets.mojang.com/SkinTemplates/alex.png'
-   : 'https://assets.mojang.com/SkinTemplates/steve.png';
+   ? 'assets/skins/alex.png'
+   : 'assets/skins/steve.png';
   const image=new Image();
-  image.crossOrigin='anonymous';
   image.onload=()=>{
    if(image.naturalWidth!==64||image.naturalHeight!==64){say('Официальный шаблон скина имеет неожиданный размер.');return;}
    ctx.clearRect(0,0,64,64);
