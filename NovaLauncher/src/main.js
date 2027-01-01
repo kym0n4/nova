@@ -192,13 +192,20 @@ ipcMain.handle('skin:saveLocal', async (_event, dataUrl) => {
   const bytes = Buffer.from(match[1], 'base64');
   if (bytes.length > 1024 * 1024 || bytes.length < 64 || bytes.subarray(0,8).toString('hex') !== '89504e470d0a1a0a') throw new Error('PNG повреждён или слишком большой.');
   const root = mcDir();
-  const targets = [path.join(root, 'config', 'nova-skin.png')];
+  const skinTargets = [path.join(root, 'config', 'nova-skin.png')];
+  const modsTargets = [];
   const instancesRoot = path.join(root, 'instances', 'NovaLauncher');
-  try { for (const name of await fsp.readdir(instancesRoot)) { const folder = path.join(instancesRoot, name); if ((await fsp.stat(folder)).isDirectory()) targets.push(path.join(folder, 'config', 'nova-skin.png')); } } catch {}
-  for (const file of targets) { await fsp.mkdir(path.dirname(file), {recursive:true}); await fsp.writeFile(file, bytes); }
-  return {saved:true, files:targets.length, path:targets[0]};
+  try { for (const name of await fsp.readdir(instancesRoot)) { const folder = path.join(instancesRoot, name); if (!(await fsp.stat(folder)).isDirectory()) continue; if (name.includes('-fabric-')) { skinTargets.push(path.join(folder, 'config', 'nova-skin.png')); modsTargets.push(path.join(folder, 'mods', 'nova-local-skin-0.1.0.jar')); } } } catch {}
+  const loader = await resolveModloader('1.21.11', 'fabric');
+  const defaultInstance = path.join(instancesRoot, '1.21.11-fabric-' + loader.version);
+  skinTargets.push(path.join(defaultInstance, 'config', 'nova-skin.png'));
+  modsTargets.push(path.join(defaultInstance, 'mods', 'nova-local-skin-0.1.0.jar'));
+  for (const file of skinTargets) { await fsp.mkdir(path.dirname(file), {recursive:true}); await fsp.writeFile(file, bytes); }
+  const modUrl = 'https://github.com/kym0n4/nova/releases/download/nova-local-skin-v0.1.0/nova-local-skin-0.1.0.jar';
+  let installedMods = 0;
+  for (const file of [...new Set(modsTargets)]) { await fsp.mkdir(path.dirname(file), {recursive:true}); if (!fs.existsSync(file)) { const temp = file + '.download'; try { await download(modUrl, temp); const fd = await fsp.open(temp, 'r'); try { const head = Buffer.alloc(4); await fd.read(head,0,4,0); if (head[0]!==0x50||head[1]!==0x4b) throw new Error('Файл мода не является JAR.'); } finally { await fd.close(); } await fsp.rename(temp,file); } catch (error) { await fsp.rm(temp,{force:true}); throw new Error('Скин сохранён, но Fabric-мод ещё не опубликован или не скачался. Запусти Minecraft 1.21.11 с Fabric после публикации мода. '+error.message); } } installedMods++; }
+  return {saved:true, files:skinTargets.length, mods:installedMods, path:skinTargets[0]};
 });
-
 ipcMain.handle('visuals:getConfig', async () => {
  const files=await visualsConfigPaths();let saved={};
  for(const file of files){try{saved=JSON.parse(await fsp.readFile(file,'utf8'));break;}catch{}}
