@@ -1199,34 +1199,74 @@ $('savePaperPluginFile').onclick=async()=>{
  function data(){return canvas.toDataURL('image/png')}
  const model=document.getElementById('nvSkinModel'),stage=document.getElementById('nvSkinModelStage');
  let yaw=-24,pitch=-8,rotating=false,lastX=0,lastY=0;
- const faceRects={head:[8,8,8,8],body:[20,20,8,12],rightArm:[44,20,4,12],leftArm:[36,52,4,12],rightLeg:[4,20,4,12],leftLeg:[20,52,4,12]};
- const dims={head:[8,8,8],body:[8,12,4],rightArm:[4,12,4],leftArm:[4,12,4],rightLeg:[4,12,4],leftLeg:[4,12,4]};
+ const parts={
+  head:{size:[8,8,8],pos:[4,0,0],base:[0,0],overlay:[32,0]},
+  body:{size:[8,12,4],pos:[4,8,0],base:[16,16],overlay:[16,32]},
+  rightArm:{size:[4,12,4],pos:[0,8,0],base:[40,16],overlay:[40,32]},
+  leftArm:{size:[4,12,4],pos:[12,8,0],base:[32,48],overlay:[48,48]},
+  rightLeg:{size:[4,12,4],pos:[4,20,0],base:[0,16],overlay:[0,32]},
+  leftLeg:{size:[4,12,4],pos:[8,20,0],base:[16,48],overlay:[0,48]}
+ };
+ const faceDefs=['front','back','right','left','top','bottom'];
+ const modelFaces={};
+ model.innerHTML='';
+ Object.entries(parts).forEach(([name,p])=>{
+  const group=document.createElement('div');group.className='nv-skin-part';group.dataset.part=name;
+  group.style.cssText='position:absolute;left:'+p.pos[0]*8+'px;top:'+p.pos[1]*8+'px;width:'+p.size[0]*8+'px;height:'+p.size[1]*8+'px;transform-style:preserve-3d;';
+  faceDefs.forEach(faceName=>{
+   const el=document.createElement('canvas');el.className='nv-skin-face '+faceName;el.dataset.face=faceName;el.dataset.part=name;
+   const horizontal=['front','back','left','right'].includes(faceName),fw=horizontal?p.size[0]:p.size[2],fh=faceName==='top'||faceName==='bottom'?p.size[2]:p.size[1];
+   el.width=fw*8;el.height=fh*8;
+   const depth=p.size[2]*8,width=p.size[0]*8,height=p.size[1]*8;
+   const transforms={
+    front:'translateZ('+depth+'px)',
+    back:'rotateY(180deg) translateZ(0px)',
+    right:'rotateY(90deg) translateZ('+width+'px)',
+    left:'rotateY(-90deg) translateZ('+depth+'px)',
+    top:'rotateX(90deg) translateZ('+depth+'px)',
+    bottom:'rotateX(-90deg) translateZ('+height+'px)'
+   };
+   el.style.cssText='position:absolute;display:block;width:'+fw*8+'px;height:'+fh*8+'px;left:0;top:0;image-rendering:pixelated;backface-visibility:visible;transform-origin:center center;transform:'+transforms[faceName]+';';
+   group.appendChild(el);
+   (modelFaces[name]||(modelFaces[name]={}))[faceName]=el;
+  });
+  model.appendChild(group);
+ });
+ function uvFor(p,face){
+  const [u,v]=p[layer], [w,h,d]=p.size;
+  const map={
+   right:[u,v+d,d,h],front:[u+d,v+d,w,h],left:[u+d+w,v+d,d,h],back:[u+2*d+w,v+d,w,h],
+   top:[u+d,v,d,d],bottom:[u+d+w,v,d,d]
+  };
+  return map[face];
+ }
  function syncModel(){
-  Object.entries(faceRects).forEach(([name,rect])=>{
-   const cube=model.querySelector('[data-part="'+name+'"]'),face=cube.querySelector('canvas'),fctx=face.getContext('2d');
-   const [u,v,w,h]=rect;face.width=w*8;face.height=h*8;fctx.imageSmoothingEnabled=false;
-   fctx.clearRect(0,0,face.width,face.height);fctx.drawImage(canvas,u,v,w,h,0,0,face.width,face.height);
-   cube.classList.toggle('selected',part===name);
+  Object.entries(parts).forEach(([name,p])=>{
+   const group=model.querySelector('[data-part="'+name+'"]');
+   group.classList.toggle('selected',part===name);
+   faceDefs.forEach(face=>{
+    const el=modelFaces[name][face],[u,v,w,h]=uvFor(p,face),fctx=el.getContext('2d');
+    el.width=w*8;el.height=h*8;fctx.imageSmoothingEnabled=false;fctx.clearRect(0,0,el.width,el.height);
+    fctx.drawImage(canvas,u,v,w,h,0,0,el.width,el.height);
+   });
   });
   model.style.transform='rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
  }
  function modelPaint(e){
-  const cube=e.target.closest('.nv-skin-cuboid');if(!cube||tool==='fill')return;
-  const name=cube.dataset.part;if(part!=='all'&&part!==name)return;
-  const rect=faceRects[name],r=cube.querySelector('canvas').getBoundingClientRect();
-  const px=Math.max(0,Math.min(r.width-.001,e.clientX-r.left)),py=Math.max(0,Math.min(r.height-.001,e.clientY-r.top));
-  const x=rect[0]+Math.floor(px/r.width*rect[2]),y=rect[1]+Math.floor(py/r.height*rect[3]);
+  const face=e.target.closest('.nv-skin-face');if(!face||tool==='fill')return;
+  const name=face.dataset.part;if(part!=='all'&&part!==name)return;
+  const p=parts[name],[u,v,w,h]=uvFor(p,face.dataset.face),r=face.getBoundingClientRect();
+  const x=u+Math.min(w-1,Math.floor((e.clientX-r.left)*w/r.width));
+  const y=v+Math.min(h-1,Math.floor((e.clientY-r.top)*h/r.height));
   if(tool==='eraser')ctx.clearRect(x,y,1,1);else{ctx.fillStyle=color.value;ctx.fillRect(x,y,1,1)}
   render();syncModel();
  }
  stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.nv-skin-cuboid')){modelPaint(e);return}
+  if(e.target.closest('.nv-skin-face')){modelPaint(e);return}
   rotating=true;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId);
  });
- stage.addEventListener('pointermove',e=>{if(!rotating)return;yaw+=(e.clientX-lastX)*.65;pitch=Math.max(-65,Math.min(65,pitch-(e.clientY-lastY)*.55));lastX=e.clientX;lastY=e.clientY;syncModel()});
+ stage.addEventListener('pointermove',e=>{if(!rotating)return;yaw+=(e.clientX-lastX)*.65;pitch=Math.max(-80,Math.min(80,pitch-(e.clientY-lastY)*.55));lastX=e.clientX;lastY=e.clientY;syncModel()});
  stage.addEventListener('pointerup',()=>rotating=false);stage.addEventListener('pointercancel',()=>rotating=false);
- document.querySelectorAll('.nv-skin-cuboid').forEach(c=>c.addEventListener('pointerdown',e=>{if(e.target===c.querySelector('canvas')){e.stopPropagation();modelPaint(e)}}));
-
  document.getElementById('nvSkinSave').addEventListener('click',async()=>{try{localStorage.setItem(storageKey,data());if(!window.nova?.saveLocalSkin){say('Скин сохранён в лаунчере, но запись в Minecraft недоступна.');return}const result=await window.nova.saveLocalSkin(data());say('Скин сохранён для '+result.files+' профилей Minecraft. Перезапусти игру, чтобы обновить текстуру.')}catch(error){say('Не удалось применить скин: '+(error.message||error))}});
  document.getElementById('nvSkinInstallMod').addEventListener('click',async e=>{
   const button=e.currentTarget;
