@@ -17,7 +17,7 @@ function createWindow() {
     resizable: true,
     maximizable: false,
     backgroundColor: '#07100b',
-    show: true,
+    show: false,
     title: 'Установщик NOVA',
     autoHideMenuBar: true,
     webPreferences: {
@@ -28,6 +28,7 @@ function createWindow() {
       backgroundThrottling: false
     }
   });
+  windowRef.once('ready-to-show', () => windowRef.show());
   windowRef.loadFile(path.join(__dirname, 'index.html')).catch(error => {
     dialog.showErrorBox('Не удалось открыть установщик NOVA', error.message);
     app.quit();
@@ -193,6 +194,11 @@ ipcMain.handle('installer:launch', async (_event, executable) => {
 
 ipcMain.handle('installer:uninstall', async (_event, options = {}) => {
   if (installing) throw new Error('Дождись завершения установки.');
+  const report = (percent, title, detail) => {
+    if (!windowRef || windowRef.isDestroyed()) return;
+    windowRef.webContents.send('installer:progress', { completed: percent, total: 100, percent, file: title });
+    windowRef.webContents.send('installer:stage', { title, detail });
+  };
   const defaultDestination = path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), 'Programs', 'NovaLauncher');
   const locationFile = path.join(app.getPath('userData'), 'install-location.json');
   let destination = defaultDestination;
@@ -209,21 +215,34 @@ ipcMain.handle('installer:uninstall', async (_event, options = {}) => {
   } catch (error) {
     throw new Error('Установка NOVA не найдена в стандартной папке. Если ты устанавливал её в другое место, сначала удали её вручную. ' + error.message);
   }
+
+  report(8, 'Подготавливаем удаление…', 'Проверяем файлы и настройки NOVA');
   const desktopLink = path.join(app.getPath('desktop'), 'Nova Launcher.lnk');
   const startMenu = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Nova Launcher');
   const registryResult = spawnSync('reg.exe', ['delete', uninstallKey, '/f'], { windowsHide: true, encoding: 'utf8' });
   if (registryResult.status !== 0 && registryResult.status !== 1) throw new Error('Не удалось удалить запись NOVA из списка приложений.');
+  report(25, 'Удаляем ярлыки…', 'Убираем ярлыки NOVA с рабочего стола и из меню Пуск');
   await fs.rm(desktopLink, { force: true });
   await fs.rm(startMenu, { recursive: true, force: true });
-  await fs.rm(destination, { recursive: true, force: true });
+
+  report(45, 'Удаляем NOVA…', 'Удаляем файлы лаунчера');
+  await fs.rm(destination, { recursive: true, force: true, maxRetries: 3, retryDelay: 150 });
+
   if (options.removeMinecraftData === true) {
+    report(72, 'Удаляем Minecraft…', 'Удаляем .minecraft, миры, моды и настройки');
     const minecraftDirectory = path.join(app.getPath('appData'), '.minecraft');
-    await fs.rm(minecraftDirectory, { recursive: true, force: true });
+    await fs.rm(minecraftDirectory, { recursive: true, force: true, maxRetries: 3, retryDelay: 250 });
+  } else {
+    report(82, 'Сохраняем Minecraft…', 'Игровые миры и настройки остаются на компьютере');
   }
+
   await fs.rm(locationFile, { force: true });
   const uninstallerDir = path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'NovaLauncherUninstaller');
-  const cleanup = spawn('cmd.exe', ['/d', '/s', '/c', 'timeout /t 2 /nobreak >nul & rmdir /s /q "' + uninstallerDir + '"'], { detached: true, stdio: 'ignore', windowsHide: true });
+  report(100, 'Удаление завершено!', 'NOVA удалена. Это окно закроется автоматически.');
+  const cleanupCommand = "Start-Sleep -Seconds 2; Remove-Item -LiteralPath '" + uninstallerDir.replace(/'/g, "''") + "' -Recurse -Force -ErrorAction SilentlyContinue";
+  const cleanup = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', cleanupCommand], { detached: true, stdio: 'ignore', windowsHide: true });
   cleanup.unref();
+  await new Promise(resolve => setTimeout(resolve, 900));
   app.quit();
   return { removed: true };
 });
