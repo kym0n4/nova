@@ -240,6 +240,7 @@ ipcMain.handle('skin:saveLocal', async (_event, dataUrl) => {
   let installedMods = 0;
   const modTargets = new Map();
   for (const target of targets) {
+    if (target.loader === 'vanilla') continue;
     const build = NOVA_SKIN_BUILDS[target.version]?.[target.loader];
     if (!build) {
       unsupported.push(target.version + ' (' + target.loader + ')');
