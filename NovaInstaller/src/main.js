@@ -145,6 +145,8 @@ ipcMain.handle('installer:install', async (_event, options) => {
       version: app.getVersion(),
       installedAt: new Date().toISOString()
     }, null, 2), 'utf8');
+    await fs.mkdir(app.getPath('userData'), { recursive: true });
+    await fs.writeFile(path.join(app.getPath('userData'), 'install-location.json'), JSON.stringify({ destination }, null, 2), 'utf8');
 
     windowRef.webContents.send('installer:stage', { title: 'Всё готово!', detail: 'NOVA установлена и ждёт тебя' });
     return { destination, files: files.length, executable: installedExe };
@@ -166,7 +168,13 @@ ipcMain.handle('installer:launch', async (_event, executable) => {
 
 ipcMain.handle('installer:uninstall', async () => {
   if (installing) throw new Error('Дождись завершения установки.');
-  const destination = path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), 'Programs', 'NovaLauncher');
+  const defaultDestination = path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), 'Programs', 'NovaLauncher');
+  const locationFile = path.join(app.getPath('userData'), 'install-location.json');
+  let destination = defaultDestination;
+  try {
+    const saved = JSON.parse(await fs.readFile(locationFile, 'utf8'));
+    if (typeof saved.destination === 'string' && saved.destination.trim()) destination = path.resolve(saved.destination);
+  } catch {}
   const markerPath = path.join(destination, 'nova-install.json');
   const executablePath = path.join(destination, 'NovaLauncher.exe');
   try {
@@ -181,5 +189,6 @@ ipcMain.handle('installer:uninstall', async () => {
   await fs.rm(desktopLink, { force: true });
   await fs.rm(startMenu, { recursive: true, force: true });
   await fs.rm(destination, { recursive: true, force: true });
+  await fs.rm(locationFile, { force: true });
   return { removed: true };
 });
