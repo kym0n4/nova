@@ -183,6 +183,22 @@ const visualsConfigPaths = async () => {
  const instance=path.join(root,'instances','NovaLauncher',`1.21.11-fabric-${loader.version}`);
  return [path.join(instance,'config','hova-visuals.json'),path.join(root,'config','hova-visuals.json')];
 };
+
+
+ipcMain.handle('skin:saveLocal', async (_event, dataUrl) => {
+  if (typeof dataUrl !== 'string' || dataUrl.length > 2_000_000) throw new Error('Некорректный PNG-файл скина.');
+  const match = dataUrl.match(/^data:image\\/png;base64,([A-Za-z0-9+/=]+)$/);
+  if (!match) throw new Error('Скин должен быть PNG-файлом.');
+  const bytes = Buffer.from(match[1], 'base64');
+  if (bytes.length > 1024 * 1024 || bytes.length < 64 || bytes.subarray(0,8).toString('hex') !== '89504e470d0a1a0a') throw new Error('PNG повреждён или слишком большой.');
+  const root = mcDir();
+  const targets = [path.join(root, 'config', 'nova-skin.png')];
+  const instancesRoot = path.join(root, 'instances', 'NovaLauncher');
+  try { for (const name of await fsp.readdir(instancesRoot)) { const folder = path.join(instancesRoot, name); if ((await fsp.stat(folder)).isDirectory()) targets.push(path.join(folder, 'config', 'nova-skin.png')); } } catch {}
+  for (const file of targets) { await fsp.mkdir(path.dirname(file), {recursive:true}); await fsp.writeFile(file, bytes); }
+  return {saved:true, files:targets.length, path:targets[0]};
+});
+
 ipcMain.handle('visuals:getConfig', async () => {
  const files=await visualsConfigPaths();let saved={};
  for(const file of files){try{saved=JSON.parse(await fsp.readFile(file,'utf8'));break;}catch{}}
