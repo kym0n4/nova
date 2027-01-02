@@ -1103,7 +1103,8 @@ $('savePaperPluginFile').onclick=async()=>{
  el('friendsMessageInput').addEventListener('keydown',e=>{if(e.key==='Enter')el('friendsSend').click();});
  el('friendsLogout').onclick=async()=>{if(pollHandle)clearInterval(pollHandle);await window.nova.friendsLogout();selectedFriend=null;window.__novaFriendsUserId=null;el('friendsGroupEdit').hidden=true;el('friendsGroupEditForm').hidden=true;el('friendsAuthStatus').textContent='Не выполнен вход';el('friendsAuthNick').disabled=false;el('friendsAuthPassword').disabled=false;el('friendsAuthFields').hidden=false;el('friendsRegister').hidden=false;el('friendsLogin').hidden=false;el('friendsLogout').hidden=true;await renderAccountChooser();el('friendsChatView').hidden=true;el('friendsChatEmpty').hidden=false;note('Вы вышли из Nova Friends.');el('novaFriendsList').innerHTML='<div class="friends-empty">Войди в аккаунт, чтобы увидеть друзей.</div>';};
  window.nova.friendsSetServer('https://nova-production-cff19682.up.railway.app').catch(()=>{});
- renderAccountChooser().catch(()=>{});\n window.nova.friendsSession().then(async s=>{
+ renderAccountChooser().catch(()=>{});
+ window.nova.friendsSession().then(async s=>{
   if(!s.connected)return;
   try{
    note('Восстанавливаем сохранённый аккаунт…');
