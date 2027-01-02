@@ -1443,7 +1443,7 @@ $('savePaperPluginFile').onclick=async()=>{
   const gallery=document.getElementById('nvSkinCatalog'),search=document.getElementById('nvSkinCatalogSearch');
   function renderSkinCatalog(filter=''){
    if(!gallery)return;gallery.innerHTML='';const q=filter.trim().toLowerCase();
-   skinCatalog.filter(item=>(item.name+' '+item.theme[5]).toLowerCase().includes(q)).forEach(item=>{
+   skinCatalog.filter(item=>(item.name+' '+(item.theme?.[5]||'')+' '+(item.username||'')+' '+(item.country||'')).toLowerCase().includes(q)).forEach(item=>{
     const button=document.createElement('button');button.type='button';button.className='nv-skin-catalog-item';button.title='Применить '+item.name;
     const preview=document.createElement('canvas');preview.width=64;preview.height=64;
     if(item.creator){const pg=preview.getContext('2d');pg.fillStyle='#182334';pg.fillRect(0,0,64,64);pg.fillStyle='#e7eef8';pg.font='bold 22px sans-serif';pg.textAlign='center';pg.fillText(item.country,32,39);}
