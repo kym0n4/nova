@@ -1052,7 +1052,8 @@ $('savePaperPluginFile').onclick=async()=>{
  async function refreshInbox(){
   const data=await api('/v1/inbox?since='+lastInbox);
   for(const m of data.messages){lastInbox=Math.max(lastInbox,Date.parse(m.createdAt)||0);if(selectedFriend&&(m.from===selectedFriend.id||m.to===selectedFriend.id))await refreshMessages();}
-  if(data.requests.length)await refreshFriends();
+  // Refresh friend and group membership for both sides, including the sender after acceptance.
+  await refreshFriends();
  }
  async function refreshGroups(){
   const data=await api('/v1/groups'),list=el('novaGroupsList');if(!list)return;cachedGroups=data.groups;
@@ -1087,7 +1088,28 @@ $('savePaperPluginFile').onclick=async()=>{
  el('friendsMessageInput').addEventListener('keydown',e=>{if(e.key==='Enter')el('friendsSend').click();});
  el('friendsLogout').onclick=async()=>{if(pollHandle)clearInterval(pollHandle);await window.nova.friendsLogout();selectedFriend=null;window.__novaFriendsUserId=null;el('friendsGroupEdit').hidden=true;el('friendsGroupEditForm').hidden=true;el('friendsAuthStatus').textContent='Не выполнен вход';el('friendsAuthNick').disabled=false;el('friendsAuthPassword').disabled=false;el('friendsRegister').hidden=false;el('friendsLogin').hidden=false;el('friendsLogout').hidden=true;el('friendsChatView').hidden=true;el('friendsChatEmpty').hidden=false;note('Вы вышли из Nova Friends.');el('novaFriendsList').innerHTML='<div class="friends-empty">Войди в аккаунт, чтобы увидеть друзей.</div>';};
  window.nova.friendsSetServer('https://nova-production-cff19682.up.railway.app').catch(()=>{});
- window.nova.friendsSession().then(s=>{if(s.connected){el('friendsAuthStatus').textContent='Сессия сохранена — войди повторно для обновления';}}).catch(()=>{});
+ window.nova.friendsSession().then(async s=>{
+  if(!s.connected)return;
+  try{
+   note('Восстанавливаем сохранённый аккаунт…');
+   await window.nova.friendsSetServer(s.baseUrl);
+   const data=await api('/v1/me');
+   window.__novaFriendsUserId=data.user.id;
+   el('friendsAuthStatus').textContent='Вошёл как '+data.user.nick;
+   el('friendsAuthNick').value=data.user.nick;
+   el('friendsAuthNick').disabled=true;
+   el('friendsAuthPassword').value='';
+   el('friendsAuthPassword').disabled=true;
+   el('friendsRegister').hidden=true;
+   el('friendsLogin').hidden=true;
+   el('friendsLogout').hidden=false;
+   note('Аккаунт восстановлен автоматически.');
+   await refreshFriends();
+   startPolling();
+  }catch(e){
+   note('Не удалось восстановить сессию: '+e.message,true);
+  }
+ }).catch(e=>note('Не удалось проверить сохранённый аккаунт: '+e.message,true));
 })();
 
 (function initLauncherUpdates(){
