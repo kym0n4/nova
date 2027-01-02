@@ -336,7 +336,7 @@
  <div class="friends-warning"><div class="friends-warning-icon">!</div><div><b>Внимание: может снизиться производительность</b><p>Nova Friends периодически получает новые сообщения и может немного использовать процессор, память и интернет-трафик. Влияние зависит от активности и характеристик компьютера.</p></div></div>
  <div class="panel friends-account" id="friendsAuthPanel">
   <div class="panel-head"><h3>Аккаунт Nova</h3><span class="hint" id="friendsAuthStatus">Не выполнен вход</span></div>
-  <div class="form-grid"><label>Ник Nova<input id="friendsAuthNick" maxlength="16" placeholder="MinecraftNick"></label><label>Пароль<input id="friendsAuthPassword" type="password" minlength="6" maxlength="128" placeholder="Минимум 6 символов"></label></div>
+  <div id="friendsAccountChooser" class="form-grid" hidden><label>Сохранённые аккаунты<select id="friendsAccountSelect"></select></label><button class="outline" type="button" id="friendsSwitchAccount">ПЕРЕКЛЮЧИТЬ АККАУНТ</button></div><div class="form-grid" id="friendsAuthFields"><label>Ник Nova<input id="friendsAuthNick" maxlength="16" placeholder="MinecraftNick"></label><label>Пароль<input id="friendsAuthPassword" type="password" minlength="6" maxlength="128" placeholder="Минимум 6 символов"></label></div>
   <div class="actions"><button class="primary" id="friendsRegister">СОЗДАТЬ АККАУНТ</button><button class="outline" id="friendsLogin">ВОЙТИ</button><button class="outline" id="friendsLogout" hidden>ВЫЙТИ</button></div>
   <div class="hint" id="friendsAuthMessage">Ник регистрируется в Nova отдельно. Пока он не подтверждает владение Microsoft/Minecraft-аккаунтом.</div>
  </div>
