@@ -256,6 +256,25 @@ ipcMain.handle('skin:installMod', async () => {
   }
   return { installed, unsupported };
 });
+ipcMain.handle('skin:getCreatorSkin', async (_event, username) => {
+  const name = String(username || '').trim();
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) throw new Error('Некорректный Minecraft-ник блогера.');
+  const account = await getJson('https://api.mojang.com/users/profiles/minecraft/' + encodeURIComponent(name));
+  if (!account?.id) throw new Error('Minecraft-аккаунт «' + name + '» не найден. Возможно, у блогера другой игровой ник.');
+  const profile = await getJson('https://sessionserver.mojang.com/session/minecraft/profile/' + account.id);
+  const property = (profile.properties || []).find(item => item.name === 'textures');
+  if (!property?.value) throw new Error('У аккаунта «' + name + '» не найдена текстура скина.');
+  let textures;
+  try { textures = JSON.parse(Buffer.from(property.value, 'base64').toString('utf8')); }
+  catch { throw new Error('Не удалось прочитать данные скина аккаунта «' + name + '».'); }
+  const skin = textures?.textures?.SKIN;
+  if (!skin?.url || !skin.url.startsWith('http://textures.minecraft.net/texture/')) throw new Error('У аккаунта «' + name + '» нет доступного оригинального скина.');
+  const response = await fetch(skin.url, { signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error('Сервер текстур Minecraft вернул HTTP ' + response.status + '.');
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length > 1024 * 1024) throw new Error('Файл скина слишком большой.');
+  return { username: account.name, image: 'data:image/png;base64,' + bytes.toString('base64'), model: skin.metadata?.model === 'slim' ? 'slim' : 'classic' };
+});
 ipcMain.handle('skin:saveLocal', async (_event, dataUrl) => {
   if (typeof dataUrl !== 'string' || dataUrl.length > 2_000_000) throw new Error('Некорректный PNG-файл скина.');
   const match = dataUrl.match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
