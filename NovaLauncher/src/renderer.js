@@ -1396,7 +1396,47 @@ $('savePaperPluginFile').onclick=async()=>{
  document.getElementById('nvSkinClear').addEventListener('click',()=>{checkpoint();ctx.clearRect(0,0,64,64);render();syncModel();say('Холст очищен. Можно сразу рисовать заново.');});
  function loadImage(file){if(!file||file.type!=='image/png'){say('Выбери PNG-файл.');return;}if(file.size>5*1024*1024){say('Файл больше 5 МБ.');return;}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{if(img.width!==64||img.height!==64){URL.revokeObjectURL(url);say('Нужен PNG размером ровно 64×64 пикселя.');return;}checkpoint();ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0);render();syncModel();URL.revokeObjectURL(url);say('Скин загружен. Не забудь сохранить его.');};img.onerror=()=>{URL.revokeObjectURL(url);say('Не удалось открыть PNG.');};img.src=url;}
  document.getElementById('nvSkinUpload').addEventListener('change',e=>{loadImage(e.target.files[0]);e.target.value='';});
- const savedSelect=document.getElementById('nvSkinSavedSelect');
+ const skinThemes=[
+ ['Неон-рейсер','#101a36','#23e6ff','#f52b83','#e7b08c','Неон'],['Космонавт','#182b48','#e8f4ff','#48b8ff','#d9a77d','Космос'],['Кибер-ниндзя','#17131f','#8b5cf6','#20e3b2','#c78e70','Киберпанк'],['Лесной рейнджер','#253b2a','#9acb57','#d7b76d','#b98262','Природа'],['Ледяной маг','#172e45','#b9f4ff','#5b9cff','#e8c2ad','Лёд'],['Пустынный странник','#49301f','#e7a84b','#b84e31','#c88f69','Пустыня'],['Рыцарь','#29313b','#b9c5d1','#d5a83f','#d3a27e','Фэнтези'],['Панк-звезда','#29152d','#ff4da6','#f5d547','#e7b08c','Панк'],['Пилот меха','#20252e','#ff784f','#4bd3c8','#d9a17f','Меха'],['Милашка','#49314b','#ffb8d5','#a7e8d1','#f0c3a7','Пастель']
+  ];
+  const skinCatalog=skinThemes.flatMap((theme,t)=>Array.from({length:10},(_,v)=>({id:t*10+v+1,name:theme[5]+' '+String(v+1).padStart(2,'0'),theme,variant:v})));
+  function makeCatalogSkin(item){
+   const [dark,main,accent,skin]=item.theme,v=item.variant;
+   const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');
+   const px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+   const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16),a=[(n>>16)+k,((n>>8)&255)+k,(n&255)+k].map(x=>Math.max(0,Math.min(255,x)));return '#'+a.map(x=>x.toString(16).padStart(2,'0')).join('')};
+   const light=shade(main,18+v*2),deep=shade(dark,-8),hair=[dark,shade(dark,12),accent][v%3];
+   px(0,0,32,16,skin);px(0,0,32,7,hair);px(8,7,8,1,hair);px(0,8,8,8,shade(skin,-12));px(16,8,8,8,shade(skin,-18));px(24,8,8,8,shade(skin,-8));
+   px(8,10,2,1,'#20202a');px(14,10,2,1,'#20202a');px(10,13,4,1,shade(skin,-35));
+   if(v%3===0){px(8,8,8,1,accent);px(8,14,8,1,accent)}else if(v%3===1){px(9,8,6,2,hair);px(11,14,2,1,accent)}else px(8,8,8,1,shade(hair,24));
+   px(16,16,24,16,main);px(16,16,24,2,accent);px(16,30,24,2,deep);px(20,18,8,12,light);px(23,18,2,12,accent);
+   px(40,16,16,16,main);px(40,16,16,3,accent);px(44,19,4,10,light);px(32,48,16,16,main);px(32,48,16,3,accent);px(36,51,4,10,light);
+   px(0,16,16,16,shade(main,-14));px(0,16,16,3,accent);px(4,19,8,10,main);px(16,48,16,16,shade(main,-14));px(16,48,16,3,accent);px(20,51,8,10,main);
+   px(0,32,16,16,deep);px(16,32,16,16,deep);px(40,32,16,16,deep);px(48,48,16,16,deep);
+   for(let k=0;k<4;k++)px(17+((v*3+k*5)%21),20+(k%3)*3,1,1,k%2?accent:light);
+   px(19,27,2,2,accent);px(27,27,2,2,accent);px(4+(v%3),24,2,3,accent);px(22,34,4,2,accent);
+   const t=Math.floor((item.id-1)/10);
+   if(t===1){for(let k=0;k<5;k++)px(18+k*5,2+(k%2)*3,1,1,'#ffffff')}
+   if(t===2){px(21,22,6,6,'#15151b');px(22,23,4,4,accent);px(23,24,2,2,'#ffffff')}
+   if(t===6){px(18,18,20,2,'#cbd5e1');px(22,23,4,4,'#cbd5e1');px(17,29,22,1,'#f5d547')}
+   if(t===7){px(20,21,2,2,'#ffffff');px(28,24,2,2,'#ffffff');px(17,29,3,1,'#ffffff')}
+   if(t===8){px(20,20,4,4,accent);px(28,20,4,4,accent);px(23,27,2,2,'#ffffff')}
+   px(32,0,32,4,hair);px(40,4,8,2,accent);px(16,32,24,2,accent);px(40,32,16,2,accent);
+   return c;
+  }
+  const gallery=document.getElementById('nvSkinCatalog'),search=document.getElementById('nvSkinCatalogSearch');
+  function renderSkinCatalog(filter=''){
+   if(!gallery)return;gallery.innerHTML='';const q=filter.trim().toLowerCase();
+   skinCatalog.filter(item=>(item.name+' '+item.theme[5]).toLowerCase().includes(q)).forEach(item=>{
+    const button=document.createElement('button');button.type='button';button.className='nv-skin-catalog-item';button.title='Применить '+item.name;
+    const preview=document.createElement('canvas');preview.width=64;preview.height=64;preview.getContext('2d').drawImage(makeCatalogSkin(item),0,0);
+    const label=document.createElement('span');label.textContent=item.name;button.append(preview,label);
+    button.onclick=()=>{checkpoint();ctx.clearRect(0,0,64,64);ctx.drawImage(makeCatalogSkin(item),0,0);parts.rightArm.size[0]=4;parts.leftArm.size[0]=4;parts.rightArm.pos[0]=0;parts.leftArm.pos[0]=12;buildModel();render();syncModel();localStorage.setItem(storageKey,data());say('Готовый скин «'+item.name+'» применён. Нажми «СОХРАНИТЬ И ПРИМЕНИТЬ В ИГРЕ».');};
+    gallery.appendChild(button);
+   });
+  }
+  if(search)search.addEventListener('input',()=>renderSkinCatalog(search.value));renderSkinCatalog();
+  const savedSelect=document.getElementById('nvSkinSavedSelect');
  function getCollection(){try{const v=JSON.parse(localStorage.getItem(collectionKey)||'[]');return Array.isArray(v)?v:[];}catch{return [];}}
  const deleteSavedButton=document.getElementById('nvSkinDelete');
  function refreshCollection(selected){
