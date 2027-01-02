@@ -1399,7 +1399,13 @@ $('savePaperPluginFile').onclick=async()=>{
  const skinThemes=[
  ['Неон-рейсер','#101a36','#23e6ff','#f52b83','#e7b08c','Неон'],['Космонавт','#182b48','#e8f4ff','#48b8ff','#d9a77d','Космос'],['Кибер-ниндзя','#17131f','#8b5cf6','#20e3b2','#c78e70','Киберпанк'],['Лесной рейнджер','#253b2a','#9acb57','#d7b76d','#b98262','Природа'],['Ледяной маг','#172e45','#b9f4ff','#5b9cff','#e8c2ad','Лёд'],['Пустынный странник','#49301f','#e7a84b','#b84e31','#c88f69','Пустыня'],['Рыцарь','#29313b','#b9c5d1','#d5a83f','#d3a27e','Фэнтези'],['Панк-звезда','#29152d','#ff4da6','#f5d547','#e7b08c','Панк'],['Пилот меха','#20252e','#ff784f','#4bd3c8','#d9a17f','Меха'],['Милашка','#49314b','#ffb8d5','#a7e8d1','#f0c3a7','Пастель']
   ];
-  const skinCatalog=skinThemes.flatMap((theme,t)=>Array.from({length:10},(_,v)=>({id:t*10+v+1,name:theme[5]+' '+String(v+1).padStart(2,'0'),theme,variant:v})));
+  const creatorThemes=[
+   ['#20252f','#f2f2f2','#45d5a5','#d8a47f','Dream'],['#4b1f26','#d94a55','#f4c95d','#e2ad87','Technoblade'],['#173b66','#e94b4b','#f2d34f','#f0c39b','TommyInnit'],['#284a2c','#7dbb55','#e9c66b','#e6b38e','Grian'],['#34251c','#c78b4b','#e9d8b7','#d6a17b','Mumbo Jumbo'],['#202b48','#ed594f','#f2c14e','#dba17d','Лололошка'],['#182d48','#44a9d8','#e7e7e7','#d8a17e','Фиксай'],['#39214c','#a66be0','#f4a7c7','#e8b99a','Компот'],['#1f3441','#53c7b5','#e7d36b','#c99172','Аид'],['#3c2534','#ed6aa8','#8bd7d1','#edc1a6','Поззи']
+  ];
+  const skinCatalog=[
+   ...skinThemes.flatMap((theme,t)=>Array.from({length:10},(_,v)=>({id:t*10+v+1,name:theme[5]+' '+String(v+1).padStart(2,'0'),theme,variant:v}))),
+   ...creatorThemes.flatMap((creator,t)=>Array.from({length:10},(_,v)=>({id:100+t*10+v+1,name:creator[4]+' · '+String(v+1).padStart(2,'0'),theme:[creator[0],creator[1],creator[2],creator[3],creator[3],creator[4]],variant:v,creator:true})))
+  ];
   function makeCatalogSkin(item){
    const [dark,main,accent,skin]=item.theme,v=item.variant;
    const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');
@@ -1447,9 +1453,14 @@ $('savePaperPluginFile').onclick=async()=>{
   if(selected)savedSelect.value=selected;
   if(deleteSavedButton)deleteSavedButton.disabled=!savedSelect.value;
  }
+ function saveNamedSkin(defaultName='Мой скин'){
+  const name=prompt('Придумай название для скина:',defaultName);if(!name||!name.trim())return null;
+  const cleanName=name.trim().slice(0,40),image=data(),items=getCollection(),id='skin-'+Date.now();
+  items.push({id,name:cleanName,image});localStorage.setItem(collectionKey,JSON.stringify(items));localStorage.setItem(storageKey,image);refreshCollection(id);
+  return cleanName;
+ }
  document.getElementById('nvSkinSaveCopy').addEventListener('click',()=>{
-  const name=prompt('Название нового скина:','Мой скин');if(!name||!name.trim())return;
-  const items=getCollection(),id='skin-'+Date.now();items.push({id,name:name.trim().slice(0,40),image:data()});localStorage.setItem(collectionKey,JSON.stringify(items));localStorage.setItem(storageKey,data());refreshCollection(id);say('Скин «'+name.trim()+'» сохранён в коллекцию.');
+  const name=saveNamedSkin('Мой скин');if(name)say('Скин «'+name+'» сохранён в коллекцию.');
  });
  savedSelect.addEventListener('change',()=>{
   if(deleteSavedButton)deleteSavedButton.disabled=!savedSelect.value;
@@ -1467,7 +1478,14 @@ $('savePaperPluginFile').onclick=async()=>{
   say('Скин «'+item.name+'» удалён из коллекции. Текущий рисунок на холсте не изменён.');
  });
  document.getElementById('nvSkinNew').addEventListener('click',()=>{checkpoint();ctx.clearRect(0,0,64,64);savedSelect.value='';part='all';partSelect.value='all';layer='base';document.querySelectorAll('[data-skin-layer]').forEach(x=>x.classList.toggle('active',x.dataset.skinLayer==='base'));render();syncModel();say('Новый пустой скин. Можно рисовать и сохранить его отдельно.');});
- document.getElementById('nvSkinSave').addEventListener('click',async()=>{try{localStorage.setItem(storageKey,data());if(!window.nova?.saveLocalSkin){say('Скин сохранён в лаунчере, но запись в Minecraft недоступна.');return;}const result=await window.nova.saveLocalSkin(data());say('Скин сохранён для '+result.files+' профилей Minecraft. Перезапусти игру, чтобы обновить текстуру.');}catch(error){say('Не удалось применить скин: '+(error.message||error));}});
+ document.getElementById('nvSkinSave').addEventListener('click',async()=>{
+  const name=saveNamedSkin('Мой скин');if(!name)return;
+  try{
+   if(!window.nova?.saveLocalSkin){say('Скин «'+name+'» сохранён в лаунчере. Применение в Minecraft недоступно в этой версии.');return;}
+   const result=await window.nova.saveLocalSkin(data());
+   say('Скин «'+name+'» сохранён и применён для '+result.files+' профилей Minecraft. Перезапусти игру, чтобы обновить текстуру.');
+  }catch(error){say('Скин «'+name+'» сохранён в коллекцию, но не удалось применить в игре: '+(error.message||error));}
+ });
  document.getElementById('nvSkinInstallMod').addEventListener('click',async e=>{const button=e.currentTarget;button.disabled=true;say('Устанавливаю Nova Skin Mod в поддерживаемые профили…');try{if(!window.nova?.installLocalSkinMod)throw new Error('Установка мода недоступна в этой версии лаунчера.');const result=await window.nova.installLocalSkinMod();let status='Мод установлен в '+result.installed+' профилях. Перезапусти игру.';if(result.unsupported?.length)status+=' Без поддержки: '+result.unsupported.join(', ')+'.';say(status);}catch(error){say('Не удалось установить мод: '+(error.message||error));}finally{button.disabled=false;}});
  document.getElementById('nvSkinExport').addEventListener('click',()=>{const a=document.createElement('a');a.href=data();a.download='nova-skin.png';a.click();say('PNG подготовлен для экспорта.');});
  try{const saved=localStorage.getItem(storageKey);if(saved){const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0,64,64);syncModel();};img.src=saved;}}catch{}
