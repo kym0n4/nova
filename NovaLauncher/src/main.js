@@ -186,19 +186,15 @@ const visualsConfigPaths = async () => {
 
 
 const NOVA_SKIN_BUILDS = {
-  '1.16.5': {
-    fabric: {
-      file: 'nova-local-skin-fabric-1.16.5-0.1.0+1.16.5.jar',
-      url: 'https://github.com/kym0n4/nova/releases/download/nova-local-skin-fabric-1.16.5-v0.1.0/nova-local-skin-fabric-1.16.5-0.1.0%2B1.16.5.jar'
-    }
-  },
-  '1.21.11': {
-    fabric: {
-      file: 'nova-local-skin-0.1.0.jar',
-      url: 'https://github.com/kym0n4/nova/releases/download/nova-local-skin-v0.1.0/nova-local-skin-0.1.0.jar'
-    }
-  }
+  '1.16.5': { fabric: { file: 'nova-local-skin-fabric-1.16.5-0.1.0+1.16.5.jar', tag: 'nova-local-skin-fabric-1.16.5-v0.1.0' } },
+  '1.21.11': { fabric: { file: 'nova-local-skin-0.1.0.jar', tag: 'nova-local-skin-v0.1.0' } }
 };
+async function resolveNovaSkinBuild(build) {
+  const release = await getJson('https://api.github.com/repos/kym0n4/nova/releases/tags/' + encodeURIComponent(build.tag));
+  const asset = (release.assets || []).find(item => item.name === build.file && item.state === 'uploaded');
+  if (!asset?.browser_download_url) throw new Error('В GitHub Release ' + build.tag + ' пока нет файла ' + build.file + '. Сборка мода могла ещё не завершиться.');
+  return asset.browser_download_url;
+}
 function parseNovaInstance(name) {
   const match = String(name).match(/^(\d+\.\d+(?:\.\d+)?)(?:-(fabric|forge|neoforge)-(.+))?$/);
   if (!match) return null;
@@ -242,7 +238,8 @@ ipcMain.handle('skin:installMod', async () => {
     if (!fs.existsSync(file)) {
       const temp = file + '.download';
       try {
-        await download(build.url, temp);
+        const downloadUrl = await resolveNovaSkinBuild(build);
+        await download(downloadUrl, temp);
         const fd = await fsp.open(temp, 'r');
         try {
           const head = Buffer.alloc(4);
