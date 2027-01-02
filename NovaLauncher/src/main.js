@@ -557,26 +557,56 @@ ipcMain.handle('friends:modsStatus', async () => {
 
 /* Nova Friends account/session bridge. The bearer token is encrypted with Electron safeStorage. */
 const friendsSessionFile = () => path.join(app.getPath('userData'), 'nova-friends-session.json');
-async function readFriendsSession() {
+async function readFriendsStore() {
   try {
-    const saved = JSON.parse(await fsp.readFile(friendsSessionFile(), 'utf8'));
-    const token = saved.encryptedToken && safeStorage.isEncryptionAvailable()
-      ? safeStorage.decryptString(Buffer.from(saved.encryptedToken, 'base64')) : '';
-    return { baseUrl: saved.baseUrl || '', token };
-  } catch { return { baseUrl: '', token: '' }; }
+    const store = JSON.parse(await fsp.readFile(friendsSessionFile(), 'utf8'));
+    if (store.accounts && typeof store.accounts === 'object') return store;
+    // Migrate the previous single-account format without exposing its token.
+    if (store.encryptedToken) {
+      const nick = String(store.nick || 'Аккаунт').slice(0, 16);
+      return { activeNick: nick, accounts: { [nick]: { baseUrl: store.baseUrl || '', encryptedToken: store.encryptedToken } } };
+    }
+  } catch {}
+  return { activeNick: '', accounts: {} };
 }
+async function writeFriendsStore(store) {
+  await fsp.mkdir(app.getPath('userData'), { recursive: true });
+  await fsp.writeFile(friendsSessionFile(), JSON.stringify(store), { mode: 0o600 });
+}
+async function readFriendsSession() {
+  const store = await readFriendsStore();
+  const entry = store.accounts?.[store.activeNick] || null;
+  let token = '';
+  try {
+    if (entry?.encryptedToken && safeStorage.isEncryptionAvailable()) token = safeStorage.decryptString(Buffer.from(entry.encryptedToken, 'base64'));
+  } catch {}
+  return { baseUrl: entry?.baseUrl || '', token, nick: store.activeNick || '' };
+}
+ipcMain.handle('friends:accounts', async () => {
+  const store = await readFriendsStore();
+  return { activeNick: store.activeNick || '', accounts: Object.entries(store.accounts || {}).map(([nick, value]) => ({ nick, baseUrl: value.baseUrl || '' })) };
+});
+ipcMain.handle('friends:selectAccount', async (_e, nick) => {
+  const store = await readFriendsStore();
+  const key = String(nick || '');
+  if (!store.accounts?.[key]) throw new Error('Сохранённый аккаунт не найден.');
+  store.activeNick = key;
+  await writeFriendsStore(store);
+  return { nick: key, baseUrl: store.accounts[key].baseUrl };
+});
 ipcMain.handle('friends:setServer', async (_e, baseUrl) => {
   const url = new URL(String(baseUrl || '').trim());
   if (!['https:', 'http:'].includes(url.protocol) || (url.protocol === 'http:' && !['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('Для интернет-сервера нужен HTTPS. HTTP разрешён только на localhost.');
-  const old = await readFriendsSession();
-  const encryptedToken = old.token && safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(old.token).toString('base64') : '';
-  await fsp.writeFile(friendsSessionFile(), JSON.stringify({ baseUrl: url.origin, encryptedToken }), { mode: 0o600 });
+  const store = await readFriendsStore();
+  const nick = store.activeNick;
+  if (nick && store.accounts?.[nick]) store.accounts[nick].baseUrl = url.origin;
+  await writeFriendsStore(store);
   return { baseUrl: url.origin };
 });
 ipcMain.handle('friends:auth', async (_e, cfg) => {
   const password = String(cfg.password || '');
   if (password.length < 6 || password.length > 128) throw new Error('Пароль должен содержать от 6 до 128 символов.');
-  let baseUrl = String(cfg.baseUrl || '').replace(/\/+$/, '');
+  let baseUrl = String(cfg.baseUrl || '').replace(/\\/+$/, '');
   let url = new URL(baseUrl);
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('Укажи HTTPS-адрес Nova Friends Server.');
   if (url.protocol === 'http:' && url.hostname === 'localhost' && url.port === '47832') { baseUrl = 'http://127.0.0.1:47832'; url = new URL(baseUrl); }
@@ -589,14 +619,18 @@ ipcMain.handle('friends:auth', async (_e, cfg) => {
       signal: AbortSignal.timeout(10000)
     });
   } catch (error) {
-    throw new Error('Не удалось подключиться к Nova Friends Server по адресу ' + url.origin + '. Если указан localhost, сначала запусти сервер Nova Friends на этом компьютере. Для общения с друзьями через интернет нужен работающий HTTPS-сервер и его адрес.');
+    throw new Error('Не удалось подключиться к Nova Friends Server по адресу ' + url.origin + '. Проверь подключение и адрес сервера.');
   }
   let data;
-  try { data = await response.json(); }
-  catch { throw new Error('Сервер Nova Friends вернул некорректный ответ. Проверь адрес сервера.'); }
+  try { data = await response.json(); } catch { throw new Error('Сервер Nova Friends вернул некорректный ответ.'); }
   if (!response.ok) throw new Error(data.error || 'Ошибка входа.');
   if (!safeStorage.isEncryptionAvailable()) throw new Error('Защищённое хранилище недоступно в этой системе.');
-  await fsp.writeFile(friendsSessionFile(), JSON.stringify({ baseUrl: url.origin, encryptedToken: safeStorage.encryptString(data.token).toString('base64') }), { mode: 0o600 });
+  const store = await readFriendsStore();
+  const nick = String(data.user?.nick || cfg.nick || '').trim();
+  store.accounts = store.accounts || {};
+  store.accounts[nick] = { baseUrl: url.origin, encryptedToken: safeStorage.encryptString(data.token).toString('base64') };
+  store.activeNick = nick;
+  await writeFriendsStore(store);
   const mcConfig = path.join(mcDir(), 'config', 'nova-social.json');
   await fsp.mkdir(path.dirname(mcConfig), { recursive: true });
   await fsp.writeFile(mcConfig, JSON.stringify({ serverUrl: url.origin, token: data.token }, null, 2), { mode: 0o600 });
@@ -621,11 +655,10 @@ ipcMain.handle('friends:session', async () => {
   return { connected: !!(saved.baseUrl && saved.token), baseUrl: saved.baseUrl };
 });
 ipcMain.handle('friends:logout', async () => {
-  const saved = await readFriendsSession();
-  if (saved.baseUrl && saved.token) {
-    try { await fetch(saved.baseUrl + '/v1/logout', { method:'POST', headers:{ authorization:'Bearer '+saved.token } }); } catch {}
-  }
-  await fsp.rm(friendsSessionFile(), { force: true });
+  // Sign out locally but retain encrypted accounts for quick switching.
+  const store = await readFriendsStore();
+  store.activeNick = '';
+  await writeFriendsStore(store);
   try { await fsp.rm(path.join(mcDir(),'config','nova-social.json'), { force:true }); } catch {}
   return { ok:true };
 });
