@@ -33,11 +33,8 @@ async function loadFriendsPage(){
  if(status)status.textContent='Общий сервер Nova Friends настроен автоматически.';
  if(checks[0].status==='fulfilled'){
   const result=checks[0].value;
-  const forge=document.querySelector('[data-download-url*="nova-friends-forge"]');
   const fabric=document.querySelector('[data-download-url*="nova-friends-fabric"]');
-  if(forge){forge.disabled=!!result.forge;forge.textContent=result.forge?'✓ УСТАНОВЛЕНО ДЛЯ FORGE':'⬇ СКАЧАТЬ ДЛЯ FORGE';}
   if(fabric){fabric.disabled=!!result.fabric;fabric.textContent=result.fabric?'✓ УСТАНОВЛЕНО ДЛЯ FABRIC':'⬇ СКАЧАТЬ ДЛЯ FABRIC';}
-  if(mods)mods.textContent='Forge: '+(result.forge?'установлен ('+result.forge.file+')':'не найден')+' · Fabric: '+(result.fabric?'установлен ('+result.fabric.file+')':'не найден');
  }else if(mods){mods.textContent='Не удалось проверить моды: '+checks[0].reason.message;}
 }
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
