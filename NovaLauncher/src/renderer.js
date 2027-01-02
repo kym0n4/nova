@@ -1067,6 +1067,24 @@ $('savePaperPluginFile').onclick=async()=>{
  el('friendsCreateGroup')?.addEventListener('click',()=>{el('friendsGroupForm').hidden=false;el('friendsGroupName').value='';el('friendsGroupMembers').innerHTML=cachedFriends.map(f=>'<label class="friends-group-member"><input type="checkbox" value="'+esc(f.id)+'"> '+esc(f.nick)+'</label>').join('')||'<p class="hint">Сначала добавь друзей.</p>';});
  el('friendsGroupCancel')?.addEventListener('click',()=>{el('friendsGroupForm').hidden=true;});
  el('friendsGroupSave')?.addEventListener('click',async()=>{try{const name=el('friendsGroupName').value.trim(),memberIds=[...el('friendsGroupMembers').querySelectorAll('input:checked')].map(x=>x.value);const result=await api('/v1/groups','POST',{name,memberIds});el('friendsGroupForm').hidden=true;await refreshGroups();await openGroup(result.group.id,result.group.name);note('Группа создана.');}catch(e){note(e.message,true);}});
+ async function renderAccountChooser(){
+  const chooser=el('friendsAccountChooser'),select=el('friendsAccountSelect');
+  if(!chooser||!select||!window.nova.friendsAccounts)return;
+  const data=await window.nova.friendsAccounts();
+  select.innerHTML='';
+  (data.accounts||[]).forEach(account=>{const option=document.createElement('option');option.value=account.nick;option.textContent=account.nick;select.appendChild(option);});
+  if(data.activeNick)select.value=data.activeNick;
+  chooser.hidden=!(data.accounts||[]).length;
+ }
+ async function showFriendsSignedIn(user){
+  window.__novaFriendsUserId=user.id;
+  el('friendsAuthStatus').textContent='Вошёл как '+user.nick;
+  el('friendsAuthNick').value=user.nick;
+  el('friendsAuthFields').hidden=true;
+  el('friendsRegister').hidden=true;el('friendsLogin').hidden=true;el('friendsLogout').hidden=false;
+  await renderAccountChooser();
+  await refreshFriends();startPolling();
+ }
  async function auth(register){
   const nick=el('friendsAuthNick').value.trim(),password=el('friendsAuthPassword').value,baseUrl='https://nova-production-cff19682.up.railway.app';
   if(password.length<6||password.length>128){note('Пароль должен содержать от 6 до 128 символов.',true);return;}
@@ -1074,38 +1092,29 @@ $('savePaperPluginFile').onclick=async()=>{
    note(register?'Создаём аккаунт…':'Выполняем вход…');
    await window.nova.friendsSetServer(baseUrl);
    const data=await window.nova.friendsAuth({register,nick,password,baseUrl});
-   window.__novaFriendsUserId=data.user.id;el('friendsAuthStatus').textContent='Вошёл как '+data.user.nick;
-   el('friendsAuthNick').disabled=true;el('friendsAuthPassword').value='';el('friendsAuthPassword').disabled=true;
-   el('friendsRegister').hidden=true;el('friendsLogin').hidden=true;el('friendsLogout').hidden=false;
-   note('Аккаунт подключён. Конфигурация Nova Friends сохранена для Forge-мода Minecraft.');
-   await refreshFriends();startPolling();
+   el('friendsAuthPassword').value='';
+   await showFriendsSignedIn(data.user);
+   note('Аккаунт подключён и сохранён. Его можно выбрать в списке аккаунтов.');
   }catch(e){note(e.message,true);}
  }
  function startPolling(){if(pollHandle)clearInterval(pollHandle);pollHandle=setInterval(()=>refreshInbox().catch(()=>{}),5000);}
  el('friendsRegister').onclick=()=>auth(true);el('friendsLogin').onclick=()=>auth(false);
+ el('friendsSwitchAccount').onclick=async()=>{try{const nick=el('friendsAccountSelect').value;if(!nick)return;await window.nova.friendsSelectAccount(nick);const data=await api('/v1/me');await showFriendsSignedIn(data.user);note('Переключились на аккаунт '+data.user.nick+'.');}catch(e){note('Не удалось переключить аккаунт: '+e.message,true);}};
+
  el('novaFriendAdd').onclick=async()=>{try{const nick=el('novaFriendNick').value.trim();await api('/v1/friends/request','POST',{nick});el('novaFriendNick').value='';note('Заявка отправлена.');await refreshFriends();}catch(e){note(e.message,true);}};
  el('friendsSend').onclick=async()=>{try{if(!selectedFriend)return;const input=el('friendsMessageInput'),text=input.value.trim();if(!text)return;await api(selectedFriend.type==='group'?'/v1/groups/'+selectedFriend.id+'/messages':'/v1/messages/'+selectedFriend.id,'POST',{text});input.value='';await refreshMessages();}catch(e){note(e.message,true);}};
  el('friendsMessageInput').addEventListener('keydown',e=>{if(e.key==='Enter')el('friendsSend').click();});
- el('friendsLogout').onclick=async()=>{if(pollHandle)clearInterval(pollHandle);await window.nova.friendsLogout();selectedFriend=null;window.__novaFriendsUserId=null;el('friendsGroupEdit').hidden=true;el('friendsGroupEditForm').hidden=true;el('friendsAuthStatus').textContent='Не выполнен вход';el('friendsAuthNick').disabled=false;el('friendsAuthPassword').disabled=false;el('friendsRegister').hidden=false;el('friendsLogin').hidden=false;el('friendsLogout').hidden=true;el('friendsChatView').hidden=true;el('friendsChatEmpty').hidden=false;note('Вы вышли из Nova Friends.');el('novaFriendsList').innerHTML='<div class="friends-empty">Войди в аккаунт, чтобы увидеть друзей.</div>';};
+ el('friendsLogout').onclick=async()=>{if(pollHandle)clearInterval(pollHandle);await window.nova.friendsLogout();selectedFriend=null;window.__novaFriendsUserId=null;el('friendsGroupEdit').hidden=true;el('friendsGroupEditForm').hidden=true;el('friendsAuthStatus').textContent='Не выполнен вход';el('friendsAuthNick').disabled=false;el('friendsAuthPassword').disabled=false;el('friendsAuthFields').hidden=false;el('friendsRegister').hidden=false;el('friendsLogin').hidden=false;el('friendsLogout').hidden=true;await renderAccountChooser();el('friendsChatView').hidden=true;el('friendsChatEmpty').hidden=false;note('Вы вышли из Nova Friends.');el('novaFriendsList').innerHTML='<div class="friends-empty">Войди в аккаунт, чтобы увидеть друзей.</div>';};
  window.nova.friendsSetServer('https://nova-production-cff19682.up.railway.app').catch(()=>{});
- window.nova.friendsSession().then(async s=>{
+ renderAccountChooser().catch(()=>{});\n window.nova.friendsSession().then(async s=>{
   if(!s.connected)return;
   try{
    note('Восстанавливаем сохранённый аккаунт…');
    await window.nova.friendsSetServer(s.baseUrl);
    const data=await api('/v1/me');
-   window.__novaFriendsUserId=data.user.id;
-   el('friendsAuthStatus').textContent='Вошёл как '+data.user.nick;
-   el('friendsAuthNick').value=data.user.nick;
-   el('friendsAuthNick').disabled=true;
    el('friendsAuthPassword').value='';
-   el('friendsAuthPassword').disabled=true;
-   el('friendsRegister').hidden=true;
-   el('friendsLogin').hidden=true;
-   el('friendsLogout').hidden=false;
+   await showFriendsSignedIn(data.user);
    note('Аккаунт восстановлен автоматически.');
-   await refreshFriends();
-   startPolling();
   }catch(e){
    note('Не удалось восстановить сессию: '+e.message,true);
   }
