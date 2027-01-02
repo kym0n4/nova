@@ -1399,12 +1399,22 @@ $('savePaperPluginFile').onclick=async()=>{
  const skinThemes=[
  ['Неон-рейсер','#101a36','#23e6ff','#f52b83','#e7b08c','Неон'],['Космонавт','#182b48','#e8f4ff','#48b8ff','#d9a77d','Космос'],['Кибер-ниндзя','#17131f','#8b5cf6','#20e3b2','#c78e70','Киберпанк'],['Лесной рейнджер','#253b2a','#9acb57','#d7b76d','#b98262','Природа'],['Ледяной маг','#172e45','#b9f4ff','#5b9cff','#e8c2ad','Лёд'],['Пустынный странник','#49301f','#e7a84b','#b84e31','#c88f69','Пустыня'],['Рыцарь','#29313b','#b9c5d1','#d5a83f','#d3a27e','Фэнтези'],['Панк-звезда','#29152d','#ff4da6','#f5d547','#e7b08c','Панк'],['Пилот меха','#20252e','#ff784f','#4bd3c8','#d9a17f','Меха'],['Милашка','#49314b','#ffb8d5','#a7e8d1','#f0c3a7','Пастель']
   ];
-  const creatorThemes=[
-   ['#20252f','#f2f2f2','#45d5a5','#d8a47f','Dream'],['#4b1f26','#d94a55','#f4c95d','#e2ad87','Technoblade'],['#173b66','#e94b4b','#f2d34f','#f0c39b','TommyInnit'],['#284a2c','#7dbb55','#e9c66b','#e6b38e','Grian'],['#34251c','#c78b4b','#e9d8b7','#d6a17b','Mumbo Jumbo'],['#202b48','#ed594f','#f2c14e','#dba17d','Лололошка'],['#182d48','#44a9d8','#e7e7e7','#d8a17e','Фиксай'],['#39214c','#a66be0','#f4a7c7','#e8b99a','Компот'],['#1f3441','#53c7b5','#e7d36b','#c99172','Аид'],['#3c2534','#ed6aa8','#8bd7d1','#edc1a6','Поззи']
-  ];
+  const creatorSkins=[
+   ['Dream','Dream','🇺🇸'],['Technoblade','Technoblade','🇺🇸'],['TommyInnit','TommyInnit','🇬🇧'],['Grian','Grian','🇬🇧'],['MumboJumbo','Mumbo Jumbo','🇬🇧'],['DanTDM','DanTDM','🇬🇧'],['Stampylonghead','Stampy','🇬🇧'],['LDShadowLady','LDShadowLady','🇬🇧'],['SmallishBeans','SmallishBeans','🇬🇧'],['CaptainSparklez','CaptainSparklez','🇺🇸'],
+   ['Aphmau','Aphmau','🇺🇸'],['GeorgeNotFound','GeorgeNotFound','🇬🇧'],['Sapnap','Sapnap','🇺🇸'],['BadBoyHalo','BadBoyHalo','🇺🇸'],['Skeppy','Skeppy','🇺🇸'],['Tubbo','Tubbo','🇬🇧'],['Philza','Philza','🇬🇧'],['Ranboo','Ranboo','🇺🇸'],['WilburSoot','Wilbur Soot','🇬🇧'],['Quackity','Quackity','🇲🇽'],
+   ['Fundy','Fundy','🇳🇱'],['Shubble','Shubble','🇺🇸'],['Nihachu','Nihachu','🇩🇪'],['Hannahxxrose','Hannahxxrose','🇺🇸'],['Purpled','Purpled','🇺🇸'],['Fruitberries','Fruitberries','🇨🇦'],['Illumina','Illumina','🇨🇦'],['ClownPierce','ClownPierce','🇳🇱'],['Rekrap2','Rekrap2','🇺🇸'],['camman18','camman18','🇺🇸'],
+   ['Unspeakable','Unspeakable','🇺🇸'],['SSundee','SSundee','🇺🇸'],['PrestonPlayz','PrestonPlayz','🇺🇸'],['PopularMMOs','PopularMMOs','🇺🇸'],['JeromeASF','JeromeASF','🇺🇸'],['ItsFunneh','ItsFunneh','🇨🇦'],['LaurenZSide','LaurenZSide','🇺🇸'],['aCookieGod','aCookieGod','🇺🇸'],['Bedless','Bedless','🇺🇸'],['Branzy','Branzy','🇺🇸'],
+   ['GoodTimesWithScar','GoodTimesWithScar','🇺🇸'],['EthosLab','EthosLab','🇨🇦'],['Xisumavoid','Xisumavoid','🇬🇧'],['BdoubleO100','BdoubleO100','🇺🇸'],['impulseSV','impulseSV','🇺🇸'],['TangoTek','TangoTek','🇺🇸'],['Docm77','Docm77','🇩🇪'],['Rendog','Rendog','🇿🇦'],['FalseSymmetry','FalseSymmetry','🇬🇧'],['GeminiTay','GeminiTay','🇨🇦'],
+   ['Paluten','Paluten','🇩🇪'],['GermanLetsPlay','GermanLetsPlay','🇩🇪'],['Gronkh','Gronkh','🇩🇪'],['Zombey','Zombey','🇩🇪'],['Arazhul','Arazhul','🇩🇪'],['SparkofPhoenix','SparkofPhoenix','🇩🇪'],['BastiGHG','BastiGHG','🇩🇪'],
+   ['MrLololoshka','Лололошка','🇷🇺'],['FixEye','Фиксай','🇷🇺'],['Compot','Компот','🇷🇺'],['Pozzi','Поззи','🇷🇺'],['EdisonPts','Эдисон','🇷🇺'],['Frost','Frost','🇷🇺'],['Windy31','Windy31','🇷🇺'],['VitecPlay','VitecPlay','🇷🇺'],['ShadowPriestok','ShadowPriestok','🇷🇺'],
+   ['BobicraftMC','Bobicraft','🇲🇽'],['VEGETTA777','Vegetta777','🇪🇸'],['Willyrex','Willyrex','🇪🇸'],['Mikecrack','Mikecrack','🇪🇸'],['ElTrollino','ElTrollino','🇪🇸'],['Invictor','Invictor','🇪🇸'],['RaptorGamer','RaptorGamer','🇪🇨'],['Spreen','Spreen','🇦🇷'],['ElRichMC','ElRichMC','🇪🇸'],['TroleroGames','Trolero','🇪🇸'],
+   ['Rezendeevil','Rezendeevil','🇧🇷'],['Jazzghost','Jazzghost','🇧🇷'],['AuthenticGames','AuthenticGames','🇧🇷'],['TazerCraft','TazerCraft','🇧🇷'],['LipaoGamer','Lipão Gamer','🇧🇷'],['JuliaMineGirl','Julia MineGirl','🇧🇷'],['GamesEduUu','GamesEduUu','🇧🇷'],['Geleia0','Geleia','🇧🇷'],['Viniccius13','Viniccius13','🇧🇷'],
+   ['TechnoGamerzOfficial','Techno Gamerz','🇮🇳'],['AnshuBisht','Anshu Bisht','🇮🇳'],['Mythpat','Mythpat','🇮🇳'],['YesSmartyPie','YesSmartyPie','🇮🇳'],['GamerFleet','GamerFleet','🇮🇳'],
+   ['HikakinGames','HikakinGames','🇯🇵'],['KUN','KUN','🇯🇵'],['SeikinGames','SeikinGames','🇯🇵'],['Lachlan','Lachlan','🇦🇺'],['Eystreem','Eystreem','🇦🇺'],['FrostDiamond','Frost Diamond','🇮🇩'],['AzuyaSurya','Azuya Surya','🇮🇩'],['Parotter','Parotter','🇯🇵'],['Anand','Anand','🇮🇳'],['Cadres','Cadres','🇧🇷']
+  ].map((entry,index)=>({id:101+index,name:entry[1],username:entry[0],country:entry[2],creator:true,theme:['#243047','#587da8','#b4cbe5','#e0b18d',entry[1]],variant:index%10}));
   const skinCatalog=[
    ...skinThemes.flatMap((theme,t)=>Array.from({length:10},(_,v)=>({id:t*10+v+1,name:theme[5]+' '+String(v+1).padStart(2,'0'),theme,variant:v}))),
-   ...creatorThemes.flatMap((creator,t)=>Array.from({length:10},(_,v)=>({id:100+t*10+v+1,name:creator[4]+' · '+String(v+1).padStart(2,'0'),theme:[creator[0],creator[1],creator[2],creator[3],creator[3],creator[4]],variant:v,creator:true})))
+   ...creatorSkins
   ];
   function makeCatalogSkin(item){
    const [dark,main,accent,skin]=item.theme,v=item.variant;
@@ -1435,9 +1445,27 @@ $('savePaperPluginFile').onclick=async()=>{
    if(!gallery)return;gallery.innerHTML='';const q=filter.trim().toLowerCase();
    skinCatalog.filter(item=>(item.name+' '+item.theme[5]).toLowerCase().includes(q)).forEach(item=>{
     const button=document.createElement('button');button.type='button';button.className='nv-skin-catalog-item';button.title='Применить '+item.name;
-    const preview=document.createElement('canvas');preview.width=64;preview.height=64;preview.getContext('2d').drawImage(makeCatalogSkin(item),0,0);
-    const label=document.createElement('span');label.textContent=item.name;button.append(preview,label);
-    button.onclick=()=>{checkpoint();ctx.clearRect(0,0,64,64);ctx.drawImage(makeCatalogSkin(item),0,0);parts.rightArm.size[0]=4;parts.leftArm.size[0]=4;parts.rightArm.pos[0]=0;parts.leftArm.pos[0]=12;buildModel();render();syncModel();localStorage.setItem(storageKey,data());say('Готовый скин «'+item.name+'» применён. Нажми «СОХРАНИТЬ И ПРИМЕНИТЬ В ИГРЕ».');};
+    const preview=document.createElement('canvas');preview.width=64;preview.height=64;
+    if(item.creator){const pg=preview.getContext('2d');pg.fillStyle='#182334';pg.fillRect(0,0,64,64);pg.fillStyle='#e7eef8';pg.font='bold 22px sans-serif';pg.textAlign='center';pg.fillText(item.country,32,39);}
+    else preview.getContext('2d').drawImage(makeCatalogSkin(item),0,0);
+    const label=document.createElement('span');label.textContent=(item.creator?item.country+' ':'')+item.name;button.append(preview,label);
+    button.onclick=async()=>{
+     if(item.creator){
+      button.disabled=true;say('Загружаю оригинальный скин аккаунта '+item.username+' из Minecraft…');
+      try{
+       if(!window.nova?.getCreatorSkin)throw new Error('Загрузка оригинальных скинов недоступна в этой версии лаунчера.');
+       const result=await window.nova.getCreatorSkin(item.username),img=new Image();
+       await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Не удалось открыть PNG текстуру.'));img.src=result.image;});
+       checkpoint();ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0,64,64);
+       const slim=result.model==='slim';parts.rightArm.size[0]=slim?3:4;parts.leftArm.size[0]=slim?3:4;parts.rightArm.pos[0]=slim?1:0;parts.leftArm.pos[0]=slim?13:12;
+       buildModel();render();syncModel();localStorage.setItem(storageKey,data());
+       say('Оригинальный скин '+result.username+' загружен из профиля Minecraft. Нажми «СОХРАНИТЬ И ПРИМЕНИТЬ В ИГРЕ», чтобы сохранить его под своим названием.');
+      }catch(error){say('Не удалось загрузить скин '+item.name+': '+(error.message||error));}
+      finally{button.disabled=false;}
+      return;
+     }
+     checkpoint();ctx.clearRect(0,0,64,64);ctx.drawImage(makeCatalogSkin(item),0,0);parts.rightArm.size[0]=4;parts.leftArm.size[0]=4;parts.rightArm.pos[0]=0;parts.leftArm.pos[0]=12;buildModel();render();syncModel();localStorage.setItem(storageKey,data());say('Готовый скин «'+item.name+'» применён. Нажми «СОХРАНИТЬ И ПРИМЕНИТЬ В ИГРЕ».');
+    };
     gallery.appendChild(button);
    });
   }
