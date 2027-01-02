@@ -269,10 +269,13 @@ ipcMain.handle('skin:getCreatorSkin', async (_event, username) => {
   catch { throw new Error('Не удалось прочитать данные скина аккаунта «' + name + '».'); }
   const skin = textures?.textures?.SKIN;
   if (!skin?.url || !skin.url.startsWith('http://textures.minecraft.net/texture/')) throw new Error('У аккаунта «' + name + '» нет доступного оригинального скина.');
-  const response = await fetch(skin.url, { signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error('Сервер текстур Minecraft вернул HTTP ' + response.status + '.');
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length > 1024 * 1024) throw new Error('Файл скина слишком большой.');
+  const temp = path.join(app.getPath('temp'), 'nova-creator-skin-' + Date.now() + '-' + Math.random().toString(16).slice(2) + '.png');
+  let bytes;
+  try {
+    await download(skin.url, temp);
+    bytes = await fsp.readFile(temp);
+  } finally { await fsp.rm(temp, { force: true }).catch(() => {}); }
+  if (!bytes?.length || bytes.length > 1024 * 1024) throw new Error('Файл скина пустой или слишком большой.');
   return { username: account.name, image: 'data:image/png;base64,' + bytes.toString('base64'), model: skin.metadata?.model === 'slim' ? 'slim' : 'classic' };
 });
 ipcMain.handle('skin:saveLocal', async (_event, dataUrl) => {
