@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('nova', {
   friendsAuth: cfg => ipcRenderer.invoke('friends:auth', cfg),
   friendsApi: cfg => ipcRenderer.invoke('friends:api', cfg),
   friendsSession: () => ipcRenderer.invoke('friends:session'),
+  friendsAccounts: () => ipcRenderer.invoke('friends:accounts'),
+  friendsSelectAccount: nick => ipcRenderer.invoke('friends:selectAccount', nick),
   friendsSetServer: url => ipcRenderer.invoke('friends:setServer', url),
   friendsLogout: () => ipcRenderer.invoke('friends:logout'),
   saveLocalSkin: dataUrl => ipcRenderer.invoke('skin:saveLocal', dataUrl),
