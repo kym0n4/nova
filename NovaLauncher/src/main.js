@@ -1232,8 +1232,8 @@ ipcMain.handle('game:launch', async (_e, cfg) => {
     gameProcess = null;
   });
   send('game:state', { running: true });
-  // Оставляем NovaLauncher открытым во время игры. Minecraft получает фокус при запуске,
-  // Клавиша меню обрабатывается Fabric-модом внутри игрового окна.
+  // Hide the launcher while Minecraft is running; restore it when the game process exits.
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.hide();
   return { started: true };
 });
 ipcMain.handle('game:stop', async () => {
